@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Избранное</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+      background: #0e1621;
+      color: #f5f7fa;
+      height: 100vh;
+      overflow: hidden;
+    }
+    .screen {
+      display: none;
+      flex-direction: column;
+      height: 100vh;
+      width: 100%;
+    }
+    .screen.active { display: flex; }
+    .header {
+      height: 56px;
+      background: #17212b;
+      display: flex;
+      align-items: center;
+      padding: 0 14px;
+      gap: 12px;
+      border-bottom: 1px solid #0b1118;
+      font-weight: 600;
+      font-size: 17px;
+    }
+    .back-btn {
+      background: none;
+      border: none;
+      color: #6ab2f2;
+      font-size: 22px;
+      cursor: pointer;
+      padding: 4px 8px;
+    }
+    .chat-list { padding: 8px 0; }
+    .chat-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 16px;
+      cursor: pointer;
+    }
+    .chat-item:active { background: #23303d; }
+    .avatar {
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      background: #2b5278;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 22px;
+    }
+    .chat-meta { flex: 1; min-width: 0; }
+    .chat-title { font-weight: 600; font-size: 16px; }
+    .chat-preview {
+      color: #8b9bb0;
+      font-size: 14px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      margin-top: 2px;
+    }
+    .messages {
+      flex: 1;
+      overflow-y: auto;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      background: #0e1621;
+    }
+    .msg {
+      max-width: 82%;
+      background: #2b5278;
+      padding: 9px 13px;
+      border-radius: 14px;
+      align-self: flex-end;
+      word-wrap: break-word;
+    }
+    .input-bar {
+      display: flex;
+      gap: 8px;
+      padding: 10px;
+      background: #17212b;
+      border-top: 1px solid #0b1118;
+    }
+    input {
+      flex: 1;
+      padding: 11px 14px;
+      border-radius: 20px;
+      border: none;
+      background: #242f3d;
+      color: #fff;
+      font-size: 15px;
+      outline: none;
+    }
+    button.send {
+      padding: 0 16px;
+      border-radius: 20px;
+      border: none;
+      background: #5288c1;
+      color: #fff;
+      font-weight: 600;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <div class="screen active" id="homeScreen">
+    <div class="header">Чаты</div>
+    <div class="chat-list">
+      <div class="chat-item" id="openSaved">
+        <div class="avatar">⭐</div>
+        <div class="chat-meta">
+          <div class="chat-title">Избранное</div>
+          <div class="chat-preview" id="preview">Пока нет сообщений</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="screen" id="chatScreen">
+    <div class="header">
+      <button class="back-btn" id="backBtn" aria-label="Назад">←</button>
+      <span>Избранное</span>
+    </div>
+    <div class="messages" id="messages"></div>
+    <form class="input-bar" id="form">
+      <input id="input" placeholder="Сообщение..." autocomplete="off" />
+      <button class="send" type="submit">Отпр.</button>
+    </form>
+  </div>
+
+  <script>
+    const KEY = 'mini_saved_messages_v1';
+    const homeScreen = document.getElementById('homeScreen');
+    const chatScreen = document.getElementById('chatScreen');
+    const openSaved = document.getElementById('openSaved');
+    const backBtn = document.getElementById('backBtn');
+    const messagesEl = document.getElementById('messages');
+    const previewEl = document.getElementById('preview');
+    const form = document.getElementById('form');
+    const input = document.getElementById('input');
+
+    let items = JSON.parse(localStorage.getItem(KEY) || '[]');
+
+    function render() {
+      messagesEl.innerHTML = '';
+      items.forEach((text) => {
+        const div = document.createElement('div');
+        div.className = 'msg';
+        div.textContent = text;
+        messagesEl.appendChild(div);
+      });
+      messagesEl.scrollTop = messagesEl.scrollHeight;
+      previewEl.textContent = items.length ? items[items.length - 1] : 'Пока нет сообщений';
+    }
+
+    openSaved.addEventListener('click', () => {
+      homeScreen.classList.remove('active');
+      chatScreen.classList.add('active');
+      render();
+    });
+
+    backBtn.addEventListener('click', () => {
+      chatScreen.classList.remove('active');
+      homeScreen.classList.add('active');
+      render();
+    });
+
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const text = input.value.trim();
+      if (!text) return;
+      items.push(text);
+      localStorage.setItem(KEY, JSON.stringify(items));
+      input.value = '';
+      render();
+    });
+
+    render();
+  </script>
+</body>
+</html>
