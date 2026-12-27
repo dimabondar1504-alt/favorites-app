@@ -538,6 +538,9 @@
       font-weight: 600;
       z-index: 70;
       pointer-events: none;
+      max-width: 92vw;
+      overflow: hidden;
+      text-overflow: ellipsis;
       white-space: nowrap;
     }
     .hidden { display: none !important; }
@@ -928,14 +931,21 @@
     }
 
     async function syncNewsFromCloud() {
-      if (!sb) return;
+      if (!sb) {
+        showToast('SB CLIENT NULL', 3500);
+        return;
+      }
       try {
         const { data, error } = await sb
           .from('news_messages')
           .select('*')
           .order('created_at', { ascending: true })
           .limit(200);
-        if (error || !Array.isArray(data)) return;
+        if (error) {
+          showToast('SYNC ERR: ' + error.message, 4000);
+          return;
+        }
+        if (!Array.isArray(data)) return;
 
         const localNews = loadMsgs('news');
         const normalized = data.map((row, i) => {
@@ -953,7 +963,9 @@
         if (currentView === 'chat' && activeChatId === 'news') renderMessages();
         const newsList = loadMsgs('news');
         newsPreview.textContent = newsList.length ? newsList[newsList.length - 1].text : dict[lang].noMsgs;
-      } catch {}
+      } catch (e) {
+        showToast('SYNC EXC: ' + (e && e.message ? e.message : String(e)), 4000);
+      }
     }
 
     function subscribeNewsRealtime() {
@@ -1242,387 +1254,4 @@
         const ta = document.createElement('textarea');
         ta.value = text; ta.setAttribute('readonly', '');
         ta.style.position = 'fixed'; ta.style.top = '-9999px'; ta.style.left = '-9999px';
-        document.body.appendChild(ta); ta.focus(); ta.select();
-        ta.setSelectionRange(0, ta.value.length);
-        const ok = document.execCommand('copy');
-        document.body.removeChild(ta);
-        return ok;
-      } catch { return false; }
-    }
-
-    async function copyText(text) {
-      let ok = false;
-      if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
-        try { await navigator.clipboard.writeText(text); ok = true; }
-        catch { ok = fallbackCopy(text); }
-      } else ok = fallbackCopy(text);
-      showToast(ok ? dict[lang].copied : dict[lang].copyFail, 1500);
-    }
-
-    function toggleReaction(msgIndex, emoji) {
-      const list = loadMsgs(activeChatId);
-      const msg = list[msgIndex];
-      if (!msg) return;
-
-      if (msg.myReaction === emoji) {
-        msg.reactions[emoji] = Math.max(0, (msg.reactions[emoji] || 0) - 1);
-        msg.myReaction = '';
-      } else {
-        if (msg.myReaction) {
-          msg.reactions[msg.myReaction] = Math.max(0, (msg.reactions[msg.myReaction] || 0) - 1);
-        }
-        msg.myReaction = emoji;
-        msg.reactions[emoji] = (msg.reactions[emoji] || 0) + 1;
-      }
-      saveMsgs(list, activeChatId);
-      renderMessages();
-    }
-
-    function renderMessages() {
-      const t = dict[lang];
-      const isNews = activeChatId === 'news';
-      const allowManage = canManageNews();
-      const list = loadMsgs(activeChatId);
-      messagesEl.innerHTML = '';
-
-      if (!list.length) {
-        const empty = document.createElement('div');
-        empty.className = 'empty';
-        empty.textContent = isNews ? t.emptyNewsHint : t.emptyHint;
-        messagesEl.appendChild(empty);
-        return;
-      }
-
-      list.forEach((msg, idx) => {
-        const wrap = document.createElement('div');
-        wrap.className = 'msg-wrap';
-
-        const bubble = document.createElement('div');
-        bubble.className = 'msg' + (activeMsgMenuIndex === idx ? ' selected' : '');
-
-        if (msg.replyTo) {
-          const quote = document.createElement('div');
-          quote.className = 'reply-quote';
-          quote.textContent = msg.replyTo;
-          bubble.appendChild(quote);
-        }
-
-        const textNode = document.createElement('div');
-        textNode.textContent = msg.text;
-        bubble.appendChild(textNode);
-
-        const footer = document.createElement('div');
-        footer.className = 'msg-footer';
-        if (msg.edited) footer.textContent = t.edited;
-        bubble.appendChild(footer);
-
-        bubble.addEventListener('click', (e) => {
-          e.stopPropagation();
-          activeMsgMenuIndex = activeMsgMenuIndex === idx ? null : idx;
-          renderMessages();
-        });
-        wrap.appendChild(bubble);
-
-        const activeChips = REACTIONS.filter(e => (msg.reactions[e] || 0) > 0);
-        if (activeChips.length) {
-          const bar = document.createElement('div');
-          bar.className = 'reactions-bar';
-          activeChips.forEach(emoji => {
-            const chip = document.createElement('button');
-            chip.type = 'button';
-            chip.className = 'reaction-chip' + (msg.myReaction === emoji ? ' active' : '');
-            chip.textContent = emoji + ' ' + msg.reactions[emoji];
-            chip.addEventListener('click', (e) => {
-              e.stopPropagation();
-              toggleReaction(idx, emoji);
-            });
-            bar.appendChild(chip);
-          });
-          wrap.appendChild(bar);
-        }
-
-        if (activeMsgMenuIndex === idx) {
-          const picker = document.createElement('div');
-          picker.className = 'reaction-picker';
-          picker.addEventListener('click', (e) => e.stopPropagation());
-          REACTIONS.forEach(emoji => {
-            const rBtn = document.createElement('button');
-            rBtn.type = 'button';
-            rBtn.className = 'reaction-btn' + (msg.myReaction === emoji ? ' active' : '');
-            rBtn.textContent = emoji;
-            rBtn.addEventListener('click', () => {
-              toggleReaction(idx, emoji);
-              activeMsgMenuIndex = null;
-              renderMessages();
-            });
-            picker.appendChild(rBtn);
-          });
-          wrap.appendChild(picker);
-
-          const actions = document.createElement('div');
-          actions.className = 'msg-actions';
-          actions.addEventListener('click', (e) => e.stopPropagation());
-
-          const copyBtn = document.createElement('button');
-          copyBtn.type = 'button';
-          copyBtn.className = 'msg-act-btn';
-          copyBtn.textContent = t.copy;
-          copyBtn.addEventListener('click', async () => {
-            await copyText(msg.text);
-            activeMsgMenuIndex = null;
-            renderMessages();
-          });
-          actions.appendChild(copyBtn);
-
-          if (allowManage) {
-            const delBtn = document.createElement('button');
-            delBtn.type = 'button';
-            delBtn.className = 'msg-act-btn danger';
-            delBtn.textContent = t.del;
-            delBtn.addEventListener('click', async () => {
-              const next = loadMsgs(activeChatId);
-              const removed = next[idx];
-              next.splice(idx, 1);
-              saveMsgs(next, activeChatId);
-              activeMsgMenuIndex = null;
-              if (editingMsgIndex === idx) { editingMsgIndex = null; msgInput.value = ''; }
-              if (replyToIndex === idx) replyToIndex = null;
-              renderMessages();
-              applyLang();
-              if (activeChatId === 'news' && sb && removed && removed.id != null) {
-                await sb.from('news_messages').delete().eq('id', removed.id);
-              }
-            });
-
-            const replyBtn = document.createElement('button');
-            replyBtn.type = 'button';
-            replyBtn.className = 'msg-act-btn';
-            replyBtn.textContent = t.reply;
-            replyBtn.addEventListener('click', () => {
-              editingMsgIndex = null; replyToIndex = idx; activeMsgMenuIndex = null;
-              renderComposerBanner(); renderMessages(); msgInput.focus();
-            });
-
-            const editBtn = document.createElement('button');
-            editBtn.type = 'button';
-            editBtn.className = 'msg-act-btn';
-            editBtn.textContent = t.edit;
-            editBtn.addEventListener('click', () => {
-              replyToIndex = null; editingMsgIndex = idx; activeMsgMenuIndex = null;
-              msgInput.value = msg.text;
-              renderComposerBanner(); renderMessages(); msgInput.focus();
-            });
-
-            actions.prepend(delBtn);
-            actions.append(replyBtn, editBtn);
-          }
-
-          wrap.appendChild(actions);
-        }
-
-        messagesEl.appendChild(wrap);
-      });
-
-      messagesEl.scrollTop = messagesEl.scrollHeight;
-    }
-
-    document.addEventListener('click', () => {
-      let needRender = false;
-      if (visibleAvatarDeleteIndex !== null) { visibleAvatarDeleteIndex = null; needRender = true; }
-      if (activeMsgMenuIndex !== null) { activeMsgMenuIndex = null; needRender = true; }
-      if (needRender) {
-        if (currentView === 'profile') renderAvatars();
-        if (currentView === 'chat') renderMessages();
-      }
-    });
-
-    secretDotBtn.addEventListener('click', (e) => {
-      e.stopPropagation();
-      codeInput.value = '';
-      codeModal.classList.remove('hidden');
-      codeInput.focus();
-    });
-
-    function closeCodeModal() { codeModal.classList.add('hidden'); codeInput.value = ''; }
-    function submitCodeModal() {
-      const code = codeInput.value.trim();
-      closeCodeModal();
-      if (code === MANAGER_CODE) {
-        localStorage.setItem(MANAGER_ACCESS_KEY, '1');
-        showToast(dict[lang].managerGranted, 2500);
-        applyLang();
-      }
-    }
-
-    codeModalCard.addEventListener('click', (e) => e.stopPropagation());
-    codeModal.addEventListener('click', closeCodeModal);
-    codeCancelBtn.addEventListener('click', closeCodeModal);
-    codeSubmitBtn.addEventListener('click', submitCodeModal);
-    codeInput.addEventListener('keydown', (e) => { if (e.key === 'Enter') submitCodeModal(); });
-
-    renameChatBtn.addEventListener('click', (e) => {
-      e.stopPropagation();
-      if (activeChatId !== 'news' || !hasManagerAccess()) return;
-      renameInput.value = getNewsTitle();
-      renameModal.classList.remove('hidden');
-      renameInput.focus();
-    });
-
-    function closeRenameModal() { renameModal.classList.add('hidden'); }
-    function saveRenameModal() {
-      const val = renameInput.value.trim();
-      if (val) localStorage.setItem(NEWS_TITLE_KEY, val);
-      else localStorage.removeItem(NEWS_TITLE_KEY);
-      closeRenameModal();
-      applyLang();
-    }
-
-    renameModalCard.addEventListener('click', (e) => e.stopPropagation());
-    renameModal.addEventListener('click', closeRenameModal);
-    renameCancelBtn.addEventListener('click', closeRenameModal);
-    renameSaveBtn.addEventListener('click', saveRenameModal);
-    renameInput.addEventListener('keydown', (e) => { if (e.key === 'Enter') saveRenameModal(); });
-
-    composerCancelBtn.addEventListener('click', () => {
-      if (editingMsgIndex !== null) msgInput.value = '';
-      editingMsgIndex = null; replyToIndex = null;
-      renderComposerBanner();
-    });
-
-    pillChats.addEventListener('click', () => setView('chats'));
-    pillSettings.addEventListener('click', () => setView('settings'));
-    pillProfile.addEventListener('click', () => setView('profile'));
-    document.getElementById('openFav').addEventListener('click', () => setView('chat', 'fav'));
-    openNews.addEventListener('click', () => setView('chat', 'news'));
-    backBtn.addEventListener('click', () => setView('chats'));
-
-    document.querySelectorAll('.lang-btn').forEach(btn => {
-      btn.addEventListener('click', () => {
-        lang = btn.dataset.lang;
-        localStorage.setItem(LANG_KEY, lang);
-        applyLang();
-      });
-    });
-
-    themeDarkBtn.addEventListener('click', () => { theme = 'dark'; localStorage.setItem(THEME_KEY, theme); applyTheme(); });
-    themeLightBtn.addEventListener('click', () => { theme = 'light'; localStorage.setItem(THEME_KEY, theme); applyTheme(); });
-
-    function hideAllProfileForms() {
-      nickForm.classList.add('hidden');
-      usernameForm.classList.add('hidden');
-      bioForm.classList.add('hidden');
-      usernameError.classList.add('hidden');
-    }
-
-    nickToggleBtn.addEventListener('click', () => {
-      hideAllProfileForms();
-      nickInput.value = getNick();
-      nickForm.classList.remove('hidden');
-      nickInput.focus();
-    });
-    cancelNickBtn.addEventListener('click', () => nickForm.classList.add('hidden'));
-    function saveNickname() { setNick(nickInput.value.trim()); nickForm.classList.add('hidden'); renderProfile(); }
-    saveNickBtn.addEventListener('click', saveNickname);
-    nickInput.addEventListener('keydown', e => { if (e.key === 'Enter') saveNickname(); });
-
-    usernameToggleBtn.addEventListener('click', () => {
-      hideAllProfileForms();
-      usernameInput.value = getUsername();
-      usernameForm.classList.remove('hidden');
-      usernameInput.focus();
-    });
-    cancelUsernameBtn.addEventListener('click', () => {
-      usernameForm.classList.add('hidden');
-      usernameError.classList.add('hidden');
-    });
-    function saveUsername() {
-      const val = usernameInput.value.trim().replace(/^@+/, '');
-      if (!val) {
-        setUsername('');
-        usernameForm.classList.add('hidden');
-        usernameError.classList.add('hidden');
-        renderProfile();
-        return;
-      }
-      if (!isValidUsername(val)) {
-        usernameError.textContent = dict[lang].usernameErr;
-        usernameError.classList.remove('hidden');
-        return;
-      }
-      setUsername(val);
-      usernameForm.classList.add('hidden');
-      usernameError.classList.add('hidden');
-      renderProfile();
-    }
-    saveUsernameBtn.addEventListener('click', saveUsername);
-    usernameInput.addEventListener('keydown', e => { if (e.key === 'Enter') saveUsername(); });
-
-    bioToggleBtn.addEventListener('click', () => {
-      hideAllProfileForms();
-      bioInput.value = getBio();
-      bioForm.classList.remove('hidden');
-      bioInput.focus();
-    });
-    cancelBioBtn.addEventListener('click', () => bioForm.classList.add('hidden'));
-    function saveBio() { setBio(bioInput.value.trim()); bioForm.classList.add('hidden'); renderProfile(); }
-    saveBioBtn.addEventListener('click', saveBio);
-    bioInput.addEventListener('keydown', e => { if (e.key === 'Enter') saveBio(); });
-
-    async function sendMsg() {
-      if (!canManageNews()) return;
-      const text = msgInput.value.trim();
-      if (!text) return;
-      const list = loadMsgs(activeChatId);
-
-      if (editingMsgIndex !== null && list[editingMsgIndex]) {
-        const target = list[editingMsgIndex];
-        target.text = text;
-        target.edited = true;
-        editingMsgIndex = null;
-        saveMsgs(list, activeChatId);
-        msgInput.value = '';
-        renderComposerBanner();
-        renderMessages();
-        applyLang();
-        if (activeChatId === 'news' && sb && target.id != null) {
-          await sb.from('news_messages').update({ text, edited: true }).eq('id', target.id);
-        }
-        return;
-      }
-
-      const replyQuote = (replyToIndex !== null && list[replyToIndex]) ? list[replyToIndex].text : '';
-      const newItem = { id: null, text, edited: false, replyTo: replyQuote, reactions: normalizeReactions(null), myReaction: '' };
-      list.push(newItem);
-      replyToIndex = null;
-
-      saveMsgs(list, activeChatId);
-      msgInput.value = '';
-      renderComposerBanner();
-      renderMessages();
-      applyLang();
-
-      if (activeChatId === 'news' && sb) {
-        const { data, error } = await sb
-          .from('news_messages')
-          .insert([{ text, reply_to: replyQuote, edited: false }])
-          .select()
-          .single();
-        if (!error && data) {
-          const updated = loadMsgs('news');
-          const last = updated[updated.length - 1];
-          if (last) last.id = data.id;
-          saveMsgs(updated, 'news');
-        }
-      }
-    }
-
-    sendBtn.addEventListener('click', sendMsg);
-    msgInput.addEventListener('keydown', e => { if (e.key === 'Enter') sendMsg(); });
-
-    applyTheme();
-    applyLang();
-    syncNewsFromCloud();
-    subscribeNewsRealtime();
-  </script>
-</body>
-</html>
+        document.body.appendChild(ta); ta.focus();
