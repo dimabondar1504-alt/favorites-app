@@ -191,7 +191,7 @@
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 16px;
+      gap: 14px;
     }
     .avatar-row {
       display: flex;
@@ -262,6 +262,12 @@
       min-height: 26px;
       text-align: center;
     }
+    .username-display {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--accent-hover);
+      text-align: center;
+    }
     .bio-display {
       font-size: 14px;
       color: var(--muted);
@@ -271,6 +277,11 @@
       word-break: break-word;
       line-height: 1.4;
     }
+    .form-error {
+      font-size: 12px;
+      color: #f87171;
+      text-align: center;
+    }
     .profile-actions {
       display: flex;
       gap: 8px;
@@ -278,7 +289,7 @@
       justify-content: center;
     }
     .nick-btn {
-      padding: 11px 18px;
+      padding: 10px 16px;
       border-radius: 16px;
       border: 1px solid var(--accent-hover);
       background: var(--panel);
@@ -540,7 +551,7 @@
     <div class="header-right">
       <button class="icon-btn hidden" id="renameChatBtn" title="Rename">✎</button>
       <span class="badge" id="headerBadge">BETA</span>
-      <span class="version-tag" id="versionTag">1.1.9</span>
+      <span class="version-tag" id="versionTag">1.2.0</span>
     </div>
   </header>
 
@@ -601,10 +612,12 @@
       <input type="file" id="avatarFileInput" accept="image/*" class="hidden" />
 
       <div class="nick-display" id="nickDisplay"></div>
+      <div class="username-display" id="usernameDisplay"></div>
       <div class="bio-display" id="bioDisplay"></div>
 
       <div class="profile-actions">
         <button class="nick-btn" id="nickToggleBtn">Добавить ник</button>
+        <button class="nick-btn" id="usernameToggleBtn">Добавить юз</button>
         <button class="nick-btn" id="bioToggleBtn">Добавить описание</button>
       </div>
 
@@ -613,6 +626,15 @@
         <div class="nick-actions">
           <button class="save-btn" id="saveNickBtn">Сохранить</button>
           <button class="cancel-btn" id="cancelNickBtn">Отмена</button>
+        </div>
+      </div>
+
+      <div class="nick-form hidden" id="usernameForm">
+        <input id="usernameInput" type="text" maxlength="32" placeholder="username_1" />
+        <div class="form-error hidden" id="usernameError"></div>
+        <div class="nick-actions">
+          <button class="save-btn" id="saveUsernameBtn">Сохранить</button>
+          <button class="cancel-btn" id="cancelUsernameBtn">Отмена</button>
         </div>
       </div>
 
@@ -678,6 +700,7 @@
     const AV_CUSTOM_KEY = 'keeper_avatar_custom_v1';
     const THEME_KEY = 'keeper_theme_v1';
     const BIO_KEY = 'keeper_bio_v1';
+    const USERNAME_KEY = 'keeper_username_v1';
     const MANAGER_ACCESS_KEY = 'keeper_manager_access_v1';
     const NEWS_MSGS_KEY = 'keeper_news_messages_v1';
     const NEWS_TITLE_KEY = 'keeper_news_title_v1';
@@ -692,6 +715,9 @@
         emptyHint: 'Пока нет сообщений — напиши первое снизу.',
         emptyNewsHint: 'Пока нет новостей.', placeholder: 'Написать сообщение...',
         addNick: 'Добавить ник', editNick: 'Изменить ник', nickPlaceholder: 'Введите ник...',
+        addUsername: 'Добавить юз', editUsername: 'Изменить юз', usernamePlaceholder: 'Только en, цифры, _ и -',
+        noUsername: 'Юз не задан',
+        usernameErr: 'Минимум 4 символа, только английские буквы, цифры, _ и -, и хотя бы 1 буква.',
         addBio: 'Добавить описание', editBio: 'Изменить описание', bioPlaceholder: 'Введите описание...',
         noBio: 'Описание не задано', save: 'Сохранить', cancel: 'Отмена', noNick: 'Ник не задан',
         del: 'Удалить', reply: 'Ответить', copy: 'Копировать', edit: 'Изменить',
@@ -707,6 +733,9 @@
         emptyHint: 'No messages yet — send the first one below.',
         emptyNewsHint: 'No news yet.', placeholder: 'Write a message...',
         addNick: 'Add nickname', editNick: 'Edit nickname', nickPlaceholder: 'Enter nickname...',
+        addUsername: 'Add username', editUsername: 'Edit username', usernamePlaceholder: 'Only a-z, 0-9, _ and -',
+        noUsername: 'No username set',
+        usernameErr: 'Min 4 chars, only English letters, digits, _ and -, and at least 1 letter.',
         addBio: 'Add bio', editBio: 'Edit bio', bioPlaceholder: 'Enter bio...',
         noBio: 'No bio set', save: 'Save', cancel: 'Cancel', noNick: 'No nickname set',
         del: 'Delete', reply: 'Reply', copy: 'Copy', edit: 'Edit',
@@ -722,6 +751,9 @@
         emptyHint: 'Поки немає повідомлень — напиши перше знизу.',
         emptyNewsHint: 'Поки немає новин.', placeholder: 'Написати повідомлення...',
         addNick: 'Додати нік', editNick: 'Змінити нік', nickPlaceholder: 'Введіть нік...',
+        addUsername: 'Додати юз', editUsername: 'Змінити юз', usernamePlaceholder: 'Тільки en, цифри, _ і -',
+        noUsername: 'Юз не задано',
+        usernameErr: 'Мінімум 4 символи, тільки англійські літери, цифри, _ і -, і хоча б 1 літера.',
         addBio: 'Додати опис', editBio: 'Змінити опис', bioPlaceholder: 'Введіть опис...',
         noBio: 'Опис не задано', save: 'Зберегти', cancel: 'Скасувати', noNick: 'Нік не задано',
         del: 'Видалити', reply: 'Відповісти', copy: 'Копіювати', edit: 'Змінити',
@@ -737,6 +769,9 @@
         emptyHint: '暂无消息 — 在下方发送第一条。',
         emptyNewsHint: '暂无动态。', placeholder: '输入消息...',
         addNick: '添加昵称', editNick: '修改昵称', nickPlaceholder: '输入昵称...',
+        addUsername: '添加用户名', editUsername: '修改用户名', usernamePlaceholder: '仅限英文、数字、_ 和 -',
+        noUsername: '未设置用户名',
+        usernameErr: '至少4个字符，仅限英文字母、数字、_ 和 -，且至少包含1个英文字母。',
         addBio: '添加简介', editBio: '修改简介', bioPlaceholder: '输入简介...',
         noBio: '未设置简介', save: '保存', cancel: '取消', noNick: '未设置昵称',
         del: '删除', reply: '回复', copy: '复制', edit: '编辑',
@@ -798,13 +833,20 @@
     const avatarFileInput = document.getElementById('avatarFileInput');
 
     const nickDisplay = document.getElementById('nickDisplay');
+    const usernameDisplay = document.getElementById('usernameDisplay');
     const bioDisplay = document.getElementById('bioDisplay');
     const nickToggleBtn = document.getElementById('nickToggleBtn');
+    const usernameToggleBtn = document.getElementById('usernameToggleBtn');
     const bioToggleBtn = document.getElementById('bioToggleBtn');
     const nickForm = document.getElementById('nickForm');
     const nickInput = document.getElementById('nickInput');
     const saveNickBtn = document.getElementById('saveNickBtn');
     const cancelNickBtn = document.getElementById('cancelNickBtn');
+    const usernameForm = document.getElementById('usernameForm');
+    const usernameInput = document.getElementById('usernameInput');
+    const usernameError = document.getElementById('usernameError');
+    const saveUsernameBtn = document.getElementById('saveUsernameBtn');
+    const cancelUsernameBtn = document.getElementById('cancelUsernameBtn');
     const bioForm = document.getElementById('bioForm');
     const bioInput = document.getElementById('bioInput');
     const saveBioBtn = document.getElementById('saveBioBtn');
@@ -844,14 +886,20 @@
 
     function normalizeMsg(item) {
       if (typeof item === 'string') {
-        return { text: item, edited: false, replyTo: '', reactions: normalizeReactions(null), myReactions: [] };
+        return { text: item, edited: false, replyTo: '', reactions: normalizeReactions(null), myReaction: '' };
+      }
+      let myReaction = '';
+      if (typeof item.myReaction === 'string' && REACTIONS.includes(item.myReaction)) {
+        myReaction = item.myReaction;
+      } else if (Array.isArray(item.myReactions) && item.myReactions.length > 0 && REACTIONS.includes(item.myReactions[0])) {
+        myReaction = item.myReactions[0];
       }
       return {
         text: String(item && item.text ? item.text : ''),
         edited: Boolean(item && item.edited),
         replyTo: item && item.replyTo ? String(item.replyTo) : '',
         reactions: normalizeReactions(item && item.reactions),
-        myReactions: Array.isArray(item && item.myReactions) ? item.myReactions.filter(e => REACTIONS.includes(e)) : []
+        myReaction
       };
     }
 
@@ -881,8 +929,14 @@
 
     function getNick() { return (localStorage.getItem(NICK_KEY) || '').trim(); }
     function setNick(val) { localStorage.setItem(NICK_KEY, val.trim()); }
+    function getUsername() { return (localStorage.getItem(USERNAME_KEY) || '').trim(); }
+    function setUsername(val) { localStorage.setItem(USERNAME_KEY, val.trim()); }
     function getBio() { return (localStorage.getItem(BIO_KEY) || '').trim(); }
     function setBio(val) { localStorage.setItem(BIO_KEY, val.trim()); }
+
+    function isValidUsername(val) {
+      return /^[A-Za-z0-9_-]{4,}$/.test(val) && /[A-Za-z]/.test(val);
+    }
 
     function loadCustomAvatars() {
       try {
@@ -1022,14 +1076,18 @@
 
     function renderProfile() {
       const t = dict[lang];
-      const nick = getNick(), bio = getBio();
+      const nick = getNick(), username = getUsername(), bio = getBio();
       nickDisplay.textContent = nick || t.noNick;
+      usernameDisplay.textContent = username ? '@' + username : t.noUsername;
       bioDisplay.textContent = bio || t.noBio;
       nickToggleBtn.textContent = nick ? t.editNick : t.addNick;
+      usernameToggleBtn.textContent = username ? t.editUsername : t.addUsername;
       bioToggleBtn.textContent = bio ? t.editBio : t.addBio;
       nickInput.placeholder = t.nickPlaceholder;
+      usernameInput.placeholder = t.usernamePlaceholder;
       bioInput.placeholder = t.bioPlaceholder;
       saveNickBtn.textContent = t.save; cancelNickBtn.textContent = t.cancel;
+      saveUsernameBtn.textContent = t.save; cancelUsernameBtn.textContent = t.cancel;
       saveBioBtn.textContent = t.save; cancelBioBtn.textContent = t.cancel;
       renderAvatars();
     }
@@ -1151,21 +1209,22 @@
     }
 
     function toggleReaction(msgIndex, emoji) {
-      if (activeChatId !== 'news') return;
-      const list = loadMsgs('news');
+      const list = loadMsgs(activeChatId);
       const msg = list[msgIndex];
       if (!msg) return;
-      const hasMine = msg.myReactions.includes(emoji);
-      if (hasMine) {
-        msg.myReactions = msg.myReactions.filter(e => e !== emoji);
+
+      if (msg.myReaction === emoji) {
         msg.reactions[emoji] = Math.max(0, (msg.reactions[emoji] || 0) - 1);
+        msg.myReaction = '';
       } else {
-        msg.myReactions.push(emoji);
+        if (msg.myReaction) {
+          msg.reactions[msg.myReaction] = Math.max(0, (msg.reactions[msg.myReaction] || 0) - 1);
+        }
+        msg.myReaction = emoji;
         msg.reactions[emoji] = (msg.reactions[emoji] || 0) + 1;
       }
-      saveMsgs(list, 'news');
+      saveMsgs(list, activeChatId);
       renderMessages();
-      applyLang();
     }
 
     function renderMessages() {
@@ -1213,45 +1272,41 @@
         });
         wrap.appendChild(bubble);
 
-        if (isNews) {
-          const activeChips = REACTIONS.filter(e => (msg.reactions[e] || 0) > 0);
-          if (activeChips.length) {
-            const bar = document.createElement('div');
-            bar.className = 'reactions-bar';
-            activeChips.forEach(emoji => {
-              const chip = document.createElement('button');
-              chip.type = 'button';
-              chip.className = 'reaction-chip' + (msg.myReactions.includes(emoji) ? ' active' : '');
-              chip.textContent = emoji + ' ' + msg.reactions[emoji];
-              chip.addEventListener('click', (e) => {
-                e.stopPropagation();
-                toggleReaction(idx, emoji);
-              });
-              bar.appendChild(chip);
+        const activeChips = REACTIONS.filter(e => (msg.reactions[e] || 0) > 0);
+        if (activeChips.length) {
+          const bar = document.createElement('div');
+          bar.className = 'reactions-bar';
+          activeChips.forEach(emoji => {
+            const chip = document.createElement('button');
+            chip.type = 'button';
+            chip.className = 'reaction-chip' + (msg.myReaction === emoji ? ' active' : '');
+            chip.textContent = emoji + ' ' + msg.reactions[emoji];
+            chip.addEventListener('click', (e) => {
+              e.stopPropagation();
+              toggleReaction(idx, emoji);
             });
-            wrap.appendChild(bar);
-          }
+            bar.appendChild(chip);
+          });
+          wrap.appendChild(bar);
         }
 
         if (activeMsgMenuIndex === idx) {
-          if (isNews) {
-            const picker = document.createElement('div');
-            picker.className = 'reaction-picker';
-            picker.addEventListener('click', (e) => e.stopPropagation());
-            REACTIONS.forEach(emoji => {
-              const rBtn = document.createElement('button');
-              rBtn.type = 'button';
-              rBtn.className = 'reaction-btn' + (msg.myReactions.includes(emoji) ? ' active' : '');
-              rBtn.textContent = emoji;
-              rBtn.addEventListener('click', () => {
-                toggleReaction(idx, emoji);
-                activeMsgMenuIndex = null;
-                renderMessages();
-              });
-              picker.appendChild(rBtn);
+          const picker = document.createElement('div');
+          picker.className = 'reaction-picker';
+          picker.addEventListener('click', (e) => e.stopPropagation());
+          REACTIONS.forEach(emoji => {
+            const rBtn = document.createElement('button');
+            rBtn.type = 'button';
+            rBtn.className = 'reaction-btn' + (msg.myReaction === emoji ? ' active' : '');
+            rBtn.textContent = emoji;
+            rBtn.addEventListener('click', () => {
+              toggleReaction(idx, emoji);
+              activeMsgMenuIndex = null;
+              renderMessages();
             });
-            wrap.appendChild(picker);
-          }
+            picker.appendChild(rBtn);
+          });
+          wrap.appendChild(picker);
 
           const actions = document.createElement('div');
           actions.className = 'msg-actions';
@@ -1397,13 +1452,62 @@
     themeDarkBtn.addEventListener('click', () => { theme = 'dark'; localStorage.setItem(THEME_KEY, theme); applyTheme(); });
     themeLightBtn.addEventListener('click', () => { theme = 'light'; localStorage.setItem(THEME_KEY, theme); applyTheme(); });
 
-    nickToggleBtn.addEventListener('click', () => { bioForm.classList.add('hidden'); nickInput.value = getNick(); nickForm.classList.remove('hidden'); nickInput.focus(); });
+    function hideAllProfileForms() {
+      nickForm.classList.add('hidden');
+      usernameForm.classList.add('hidden');
+      bioForm.classList.add('hidden');
+      usernameError.classList.add('hidden');
+    }
+
+    nickToggleBtn.addEventListener('click', () => {
+      hideAllProfileForms();
+      nickInput.value = getNick();
+      nickForm.classList.remove('hidden');
+      nickInput.focus();
+    });
     cancelNickBtn.addEventListener('click', () => nickForm.classList.add('hidden'));
     function saveNickname() { setNick(nickInput.value.trim()); nickForm.classList.add('hidden'); renderProfile(); }
     saveNickBtn.addEventListener('click', saveNickname);
     nickInput.addEventListener('keydown', e => { if (e.key === 'Enter') saveNickname(); });
 
-    bioToggleBtn.addEventListener('click', () => { nickForm.classList.add('hidden'); bioInput.value = getBio(); bioForm.classList.remove('hidden'); bioInput.focus(); });
+    usernameToggleBtn.addEventListener('click', () => {
+      hideAllProfileForms();
+      usernameInput.value = getUsername();
+      usernameForm.classList.remove('hidden');
+      usernameInput.focus();
+    });
+    cancelUsernameBtn.addEventListener('click', () => {
+      usernameForm.classList.add('hidden');
+      usernameError.classList.add('hidden');
+    });
+    function saveUsername() {
+      const val = usernameInput.value.trim().replace(/^@+/, '');
+      if (!val) {
+        setUsername('');
+        usernameForm.classList.add('hidden');
+        usernameError.classList.add('hidden');
+        renderProfile();
+        return;
+      }
+      if (!isValidUsername(val)) {
+        usernameError.textContent = dict[lang].usernameErr;
+        usernameError.classList.remove('hidden');
+        return;
+      }
+      setUsername(val);
+      usernameForm.classList.add('hidden');
+      usernameError.classList.add('hidden');
+      renderProfile();
+    }
+    saveUsernameBtn.addEventListener('click', saveUsername);
+    usernameInput.addEventListener('keydown', e => { if (e.key === 'Enter') saveUsername(); });
+
+    bioToggleBtn.addEventListener('click', () => {
+      hideAllProfileForms();
+      bioInput.value = getBio();
+      bioForm.classList.remove('hidden');
+      bioInput.focus();
+    });
     cancelBioBtn.addEventListener('click', () => bioForm.classList.add('hidden'));
     function saveBio() { setBio(bioInput.value.trim()); bioForm.classList.add('hidden'); renderProfile(); }
     saveBioBtn.addEventListener('click', saveBio);
@@ -1421,7 +1525,7 @@
         editingMsgIndex = null;
       } else {
         const replyQuote = (replyToIndex !== null && list[replyToIndex]) ? list[replyToIndex].text : '';
-        list.push({ text, edited: false, replyTo: replyQuote, reactions: normalizeReactions(null), myReactions: [] });
+        list.push({ text, edited: false, replyTo: replyQuote, reactions: normalizeReactions(null), myReaction: '' });
         replyToIndex = null;
       }
 
