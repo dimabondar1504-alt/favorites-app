@@ -5,23 +5,70 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>KEEPER</title>
   <style>
+    :root {
+      --bg: #0f172a;
+      --bg-chat: #0b1120;
+      --panel: #1e293b;
+      --border: #334155;
+      --subborder: #1e293b;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --empty: #64748b;
+      --accent: #2563eb;
+      --accent-hover: #3b82f6;
+      --pill-text: #cbd5e1;
+      --input-bg: #0f172a;
+      --msg-bg: #2563eb;
+      --msg-text: #ffffff;
+      --quote-bg: rgba(15, 23, 42, 0.35);
+      --quote-border: #93c5fd;
+      --footer-text: #bfdbfe;
+      --banner-bg: #172554;
+      --banner-border: #1d4ed8;
+      --banner-text: #dbeafe;
+      --ring: #f8fafc;
+    }
+    body.light-theme {
+      --bg: #f1f5f9;
+      --bg-chat: #e2e8f0;
+      --panel: #ffffff;
+      --border: #cbd5e1;
+      --subborder: #e2e8f0;
+      --text: #0f172a;
+      --muted: #475569;
+      --empty: #64748b;
+      --accent: #2563eb;
+      --accent-hover: #1d4ed8;
+      --pill-text: #334155;
+      --input-bg: #f8fafc;
+      --msg-bg: #2563eb;
+      --msg-text: #ffffff;
+      --quote-bg: rgba(15, 23, 42, 0.22);
+      --quote-border: #bfdbfe;
+      --footer-text: #dbeafe;
+      --banner-bg: #dbeafe;
+      --banner-border: #93c5fd;
+      --banner-text: #0f172a;
+      --ring: #0f172a;
+    }
     * { box-sizing: border-box; }
     body {
       margin: 0;
       font-family: system-ui, -apple-system, sans-serif;
-      background: #0f172a;
-      color: #f8fafc;
+      background: var(--bg);
+      color: var(--text);
       height: 100vh;
       display: flex;
       flex-direction: column;
+      transition: background 0.15s ease, color 0.15s ease;
     }
     header {
       display: flex;
       align-items: center;
       justify-content: space-between;
       padding: 12px 16px;
-      background: #1e293b;
-      border-bottom: 1px solid #334155;
+      background: var(--panel);
+      border-bottom: 1px solid var(--border);
       font-weight: 600;
     }
     .header-left { display: flex; align-items: center; gap: 10px; }
@@ -30,22 +77,22 @@
       font-size: 11px;
       padding: 2px 8px;
       border-radius: 999px;
-      background: #2563eb;
+      background: var(--accent);
       color: #fff;
     }
     .version-tag {
       font-size: 12px;
       font-weight: 700;
-      color: #cbd5e1;
-      background: #0f172a;
-      border: 1px solid #334155;
+      color: var(--text);
+      background: var(--bg);
+      border: 1px solid var(--border);
       padding: 2px 8px;
       border-radius: 999px;
     }
     .back-btn {
       background: none;
       border: none;
-      color: #93c5fd;
+      color: var(--accent-hover);
       font-size: 18px;
       cursor: pointer;
       padding: 0 6px 0 0;
@@ -56,23 +103,23 @@
       align-items: center;
       gap: 8px;
       padding: 10px 12px;
-      background: #0f172a;
-      border-bottom: 1px solid #1e293b;
+      background: var(--bg);
+      border-bottom: 1px solid var(--subborder);
       flex-wrap: wrap;
     }
     .pill-cloud {
       padding: 7px 14px;
       border-radius: 999px;
-      background: #1e293b;
-      border: 1px solid #334155;
-      color: #cbd5e1;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      color: var(--pill-text);
       font-size: 13px;
       font-weight: 600;
       cursor: pointer;
     }
     .pill-cloud.active {
-      background: #2563eb;
-      border-color: #3b82f6;
+      background: var(--accent);
+      border-color: var(--accent-hover);
       color: #fff;
     }
     main { flex: 1; overflow-y: auto; display: flex; flex-direction: column; }
@@ -82,9 +129,9 @@
       gap: 12px;
       padding: 12px 16px;
       cursor: pointer;
-      border-bottom: 1px solid #1e293b;
+      border-bottom: 1px solid var(--subborder);
     }
-    .chat-item:active { background: #1e293b; }
+    .chat-item:active { background: var(--panel); }
     .avatar {
       width: 46px;
       height: 46px;
@@ -99,7 +146,7 @@
     .chat-meta { flex: 1; min-width: 0; }
     .chat-title { font-weight: 600; font-size: 15px; }
     .chat-preview {
-      color: #94a3b8;
+      color: var(--muted);
       font-size: 13px;
       white-space: nowrap;
       overflow: hidden;
@@ -110,32 +157,32 @@
       padding: 16px;
       display: flex;
       flex-direction: column;
-      gap: 10px;
+      gap: 12px;
     }
     .section-label {
       font-size: 13px;
-      color: #94a3b8;
+      color: var(--muted);
       font-weight: 600;
     }
-    .lang-grid {
+    .lang-grid, .theme-grid {
       display: grid;
       grid-template-columns: repeat(2, 1fr);
       gap: 10px;
     }
-    .lang-btn {
+    .lang-btn, .theme-btn {
       padding: 13px 14px;
       border-radius: 16px;
-      border: 1px solid #334155;
-      background: #1e293b;
-      color: #f8fafc;
+      border: 1px solid var(--border);
+      background: var(--panel);
+      color: var(--text);
       font-size: 15px;
       font-weight: 600;
       cursor: pointer;
       text-align: center;
     }
-    .lang-btn.active {
-      border-color: #3b82f6;
-      background: #2563eb;
+    .lang-btn.active, .theme-btn.active {
+      border-color: var(--accent-hover);
+      background: var(--accent);
       color: #fff;
     }
     .profile-box {
@@ -147,7 +194,7 @@
     }
     .avatar-row {
       display: flex;
-      align-items: center;
+      align-items: flex-start;
       justify-content: center;
       gap: 12px;
       flex-wrap: wrap;
@@ -163,30 +210,22 @@
       width: 72px;
       height: 72px;
       border-radius: 50%;
-      border: 3px solid #334155;
+      border: 3px solid var(--border);
       display: flex;
       align-items: center;
       justify-content: center;
       font-size: 34px;
       cursor: pointer;
       overflow: hidden;
-      background: #1e293b;
+      background: var(--panel);
       flex-shrink: 0;
       user-select: none;
       -webkit-user-select: none;
       transition: transform 0.12s ease, border-color 0.12s ease;
     }
     .avatar-circle:active { transform: scale(0.96); }
-    .avatar-circle.white-av {
-      background: #ffffff;
-      color: #0f172a;
-    }
-    .avatar-circle.cat-av {
-      background: #fde68a;
-    }
-    .avatar-circle.dog-av {
-      background: #bae6fd;
-    }
+    .avatar-circle.cat-av { background: #fde68a; }
+    .avatar-circle.dog-av { background: #bae6fd; }
     .avatar-circle.plus-av {
       background: #cbd5e1;
       color: #0f172a;
@@ -196,7 +235,7 @@
     }
     .avatar-circle.selected {
       border-color: #000000;
-      box-shadow: 0 0 0 2px #f8fafc;
+      box-shadow: 0 0 0 2px var(--ring);
     }
     .avatar-circle img {
       width: 100%;
@@ -218,21 +257,21 @@
     .nick-display {
       font-size: 20px;
       font-weight: 700;
-      color: #f8fafc;
+      color: var(--text);
       min-height: 26px;
       text-align: center;
     }
     .nick-btn {
       padding: 12px 22px;
       border-radius: 16px;
-      border: 1px solid #3b82f6;
-      background: #1e293b;
-      color: #f8fafc;
+      border: 1px solid var(--accent-hover);
+      background: var(--panel);
+      color: var(--text);
       font-size: 15px;
       font-weight: 600;
       cursor: pointer;
     }
-    .nick-btn:active { background: #2563eb; }
+    .nick-btn:active { background: var(--accent); color: #fff; }
     .nick-form {
       width: 100%;
       max-width: 340px;
@@ -249,7 +288,7 @@
       padding: 11px 14px;
       border-radius: 14px;
       border: none;
-      background: #2563eb;
+      background: var(--accent);
       color: #fff;
       font-weight: 600;
       cursor: pointer;
@@ -257,9 +296,9 @@
     .cancel-btn {
       padding: 11px 14px;
       border-radius: 14px;
-      border: 1px solid #334155;
-      background: #1e293b;
-      color: #cbd5e1;
+      border: 1px solid var(--border);
+      background: var(--panel);
+      color: var(--pill-text);
       font-weight: 600;
       cursor: pointer;
     }
@@ -270,9 +309,9 @@
       display: flex;
       flex-direction: column;
       gap: 8px;
-      background: #0b1120;
+      background: var(--bg-chat);
     }
-    .empty { text-align: center; color: #64748b; margin-top: 30px; font-size: 14px; }
+    .empty { text-align: center; color: var(--empty); margin-top: 30px; font-size: 14px; }
     .msg-wrap {
       max-width: 82%;
       align-self: flex-end;
@@ -281,7 +320,8 @@
       gap: 4px;
     }
     .msg {
-      background: #2563eb;
+      background: var(--msg-bg);
+      color: var(--msg-text);
       padding: 9px 13px;
       border-radius: 14px;
       word-wrap: break-word;
@@ -294,9 +334,9 @@
     }
     .reply-quote {
       font-size: 12px;
-      color: #dbeafe;
-      background: rgba(15, 23, 42, 0.35);
-      border-left: 3px solid #93c5fd;
+      color: #ffffff;
+      background: var(--quote-bg);
+      border-left: 3px solid var(--quote-border);
       padding: 4px 8px;
       border-radius: 6px;
       margin-bottom: 5px;
@@ -308,7 +348,7 @@
       display: flex;
       justify-content: flex-end;
       font-size: 11px;
-      color: #bfdbfe;
+      color: var(--footer-text);
       margin-top: 4px;
       min-height: 14px;
     }
@@ -321,9 +361,9 @@
     .msg-act-btn {
       padding: 5px 10px;
       border-radius: 10px;
-      border: 1px solid #334155;
-      background: #1e293b;
-      color: #f8fafc;
+      border: 1px solid var(--border);
+      background: var(--panel);
+      color: var(--text);
       font-size: 12px;
       font-weight: 600;
       cursor: pointer;
@@ -339,10 +379,10 @@
       justify-content: space-between;
       gap: 8px;
       padding: 8px 12px;
-      background: #172554;
-      border-top: 1px solid #1d4ed8;
+      background: var(--banner-bg);
+      border-top: 1px solid var(--banner-border);
       font-size: 13px;
-      color: #dbeafe;
+      color: var(--banner-text);
     }
     .composer-banner-text {
       overflow: hidden;
@@ -352,7 +392,7 @@
     .composer-cancel {
       background: none;
       border: none;
-      color: #93c5fd;
+      color: var(--accent-hover);
       font-size: 16px;
       cursor: pointer;
       padding: 0 4px;
@@ -361,16 +401,16 @@
       display: flex;
       gap: 8px;
       padding: 10px;
-      background: #1e293b;
-      border-top: 1px solid #334155;
+      background: var(--panel);
+      border-top: 1px solid var(--border);
     }
     input {
       flex: 1;
       padding: 11px 14px;
       border-radius: 20px;
-      border: none;
-      background: #0f172a;
-      color: #fff;
+      border: 1px solid var(--border);
+      background: var(--input-bg);
+      color: var(--text);
       font-size: 15px;
       outline: none;
     }
@@ -378,7 +418,7 @@
       padding: 0 16px;
       border-radius: 20px;
       border: none;
-      background: #3b82f6;
+      background: var(--accent-hover);
       color: #fff;
       font-weight: 600;
       cursor: pointer;
@@ -388,9 +428,9 @@
       bottom: 76px;
       left: 50%;
       transform: translateX(-50%);
-      background: #1e293b;
-      border: 1px solid #3b82f6;
-      color: #f8fafc;
+      background: var(--panel);
+      border: 1px solid var(--accent-hover);
+      color: var(--text);
       padding: 7px 14px;
       border-radius: 999px;
       font-size: 13px;
@@ -409,7 +449,7 @@
     </div>
     <div class="header-right">
       <span class="badge" id="headerBadge">BETA</span>
-      <span class="version-tag" id="versionTag">1.1.5</span>
+      <span class="version-tag" id="versionTag">1.1.7</span>
     </div>
   </header>
 
@@ -438,6 +478,12 @@
         <button class="lang-btn" data-lang="uk">Українська</button>
         <button class="lang-btn" data-lang="zh">中文</button>
       </div>
+
+      <div class="section-label" id="themeLabel">Тема</div>
+      <div class="theme-grid">
+        <button class="theme-btn active" data-theme="dark" id="themeDarkBtn">Чёрная</button>
+        <button class="theme-btn" data-theme="light" id="themeLightBtn">Белая</button>
+      </div>
     </div>
   </main>
 
@@ -445,10 +491,7 @@
     <div class="profile-box">
       <div class="avatar-row" id="avatarRow">
         <div class="avatar-wrap">
-          <button type="button" class="avatar-circle cat-av" data-av="cat" title="Cat">🐱</button>
-        </div>
-        <div class="avatar-wrap">
-          <button type="button" class="avatar-circle white-av selected" data-av="white" title="White"></button>
+          <button type="button" class="avatar-circle cat-av selected" data-av="cat" title="Cat">🐱</button>
         </div>
         <div class="avatar-wrap">
           <button type="button" class="avatar-circle dog-av" data-av="dog" title="Dog">🐶</button>
@@ -498,6 +541,7 @@
     const NICK_KEY = 'keeper_nickname_v1';
     const AV_SELECTED_KEY = 'keeper_avatar_selected_v1';
     const AV_CUSTOM_KEY = 'keeper_avatar_custom_v1';
+    const THEME_KEY = 'keeper_theme_v1';
 
     const dict = {
       ru: {
@@ -505,6 +549,9 @@
         settings: 'Настройки',
         profile: 'Профиль',
         langLabel: 'Язык',
+        themeLabel: 'Тема',
+        themeDark: 'Чёрная',
+        themeLight: 'Белая',
         fav: 'Избранное',
         noMsgs: 'Пока нет сообщений',
         emptyHint: 'Пока нет сообщений — напиши первое снизу.',
@@ -530,6 +577,9 @@
         settings: 'Settings',
         profile: 'Profile',
         langLabel: 'Language',
+        themeLabel: 'Theme',
+        themeDark: 'Dark',
+        themeLight: 'Light',
         fav: 'Favorites',
         noMsgs: 'No messages yet',
         emptyHint: 'No messages yet — send the first one below.',
@@ -555,6 +605,9 @@
         settings: 'Налаштування',
         profile: 'Профіль',
         langLabel: 'Мова',
+        themeLabel: 'Тема',
+        themeDark: 'Чорна',
+        themeLight: 'Біла',
         fav: 'Обране',
         noMsgs: 'Поки немає повідомлень',
         emptyHint: 'Поки немає повідомлень — напиши перше знизу.',
@@ -580,6 +633,9 @@
         settings: '设置',
         profile: '个人资料',
         langLabel: '语言',
+        themeLabel: '主题',
+        themeDark: '黑色',
+        themeLight: '白色',
         fav: '收藏',
         noMsgs: '暂无消息',
         emptyHint: '暂无消息 — 在下方发送第一条。',
@@ -605,12 +661,15 @@
     const allowedLangs = ['ru', 'en', 'uk', 'zh'];
     const savedLang = localStorage.getItem(LANG_KEY);
     let lang = allowedLangs.includes(savedLang) ? savedLang : 'ru';
-    let currentView = 'chats';
 
+    const savedTheme = localStorage.getItem(THEME_KEY);
+    let theme = savedTheme === 'light' ? 'light' : 'dark';
+
+    let currentView = 'chats';
     let activeMsgMenuIndex = null;
     let replyToIndex = null;
     let editingMsgIndex = null;
-    const pinnedDeleteAvatars = new Set();
+    let visibleAvatarDeleteIndex = null;
     let toastTimer = null;
 
     const pillBar = document.getElementById('pillBar');
@@ -626,6 +685,9 @@
     const favTitle = document.getElementById('favTitle');
     const favPreview = document.getElementById('favPreview');
     const langLabel = document.getElementById('langLabel');
+    const themeLabel = document.getElementById('themeLabel');
+    const themeDarkBtn = document.getElementById('themeDarkBtn');
+    const themeLightBtn = document.getElementById('themeLightBtn');
     const messagesEl = document.getElementById('messages');
     const composerBanner = document.getElementById('composerBanner');
     const composerBannerText = document.getElementById('composerBannerText');
@@ -694,11 +756,20 @@
       localStorage.setItem(AV_CUSTOM_KEY, JSON.stringify(list));
     }
     function getSelectedAvatar() {
-      return localStorage.getItem(AV_SELECTED_KEY) || 'white';
+      const saved = localStorage.getItem(AV_SELECTED_KEY);
+      if (!saved || saved === 'white') return 'cat';
+      return saved;
     }
     function setSelectedAvatar(id) {
       localStorage.setItem(AV_SELECTED_KEY, id);
+      visibleAvatarDeleteIndex = null;
       renderAvatars();
+    }
+
+    function applyTheme() {
+      document.body.classList.toggle('light-theme', theme === 'light');
+      themeDarkBtn.classList.toggle('active', theme === 'dark');
+      themeLightBtn.classList.toggle('active', theme === 'light');
     }
 
     function deleteCustomAvatarAt(index) {
@@ -708,17 +779,15 @@
       list.splice(index, 1);
       saveCustomAvatars(list);
 
-      const nextPinned = new Set();
-      pinnedDeleteAvatars.forEach(i => {
-        if (i < index) nextPinned.add(i);
-        else if (i > index) nextPinned.add(i - 1);
-      });
-      pinnedDeleteAvatars.clear();
-      nextPinned.forEach(i => pinnedDeleteAvatars.add(i));
+      if (visibleAvatarDeleteIndex === index) {
+        visibleAvatarDeleteIndex = null;
+      } else if (visibleAvatarDeleteIndex !== null && visibleAvatarDeleteIndex > index) {
+        visibleAvatarDeleteIndex -= 1;
+      }
 
       const selected = getSelectedAvatar();
       if (selected === removedId) {
-        localStorage.setItem(AV_SELECTED_KEY, 'white');
+        localStorage.setItem(AV_SELECTED_KEY, 'cat');
       } else if (selected.startsWith('custom_')) {
         const curIdx = Number(selected.replace('custom_', ''));
         if (curIdx > index) {
@@ -750,9 +819,10 @@
         img.alt = 'Custom avatar';
         btn.appendChild(img);
 
-        btn.addEventListener('click', () => {
+        btn.addEventListener('click', (e) => {
+          e.stopPropagation();
           if (getSelectedAvatar() === id) {
-            pinnedDeleteAvatars.add(idx);
+            visibleAvatarDeleteIndex = visibleAvatarDeleteIndex === idx ? null : idx;
             renderAvatars();
           } else {
             setSelectedAvatar(id);
@@ -761,7 +831,7 @@
 
         wrap.appendChild(btn);
 
-        if (pinnedDeleteAvatars.has(idx)) {
+        if (visibleAvatarDeleteIndex === idx) {
           const delBtn = document.createElement('button');
           delBtn.type = 'button';
           delBtn.className = 'del-av-btn';
@@ -782,12 +852,16 @@
     }
 
     avatarRow.querySelectorAll('.avatar-circle[data-av]').forEach(btn => {
-      btn.addEventListener('click', () => {
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
         setSelectedAvatar(btn.dataset.av);
       });
     });
 
-    plusAvatarBtn.addEventListener('click', () => {
+    plusAvatarBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      visibleAvatarDeleteIndex = null;
+      renderAvatars();
       avatarFileInput.value = '';
       avatarFileInput.click();
     });
@@ -825,6 +899,7 @@
         saveCustomAvatars(list);
         const newId = 'custom_' + (list.length - 1);
         localStorage.setItem(AV_SELECTED_KEY, newId);
+        visibleAvatarDeleteIndex = null;
         renderAvatars();
       });
     });
@@ -862,6 +937,9 @@
       pillSettings.textContent = t.settings;
       pillProfile.textContent = t.profile;
       langLabel.textContent = t.langLabel;
+      themeLabel.textContent = t.themeLabel;
+      themeDarkBtn.textContent = t.themeDark;
+      themeLightBtn.textContent = t.themeLight;
       favTitle.textContent = t.fav;
       msgInput.placeholder = t.placeholder;
 
@@ -892,6 +970,8 @@
       headerBadge.classList.toggle('hidden', view === 'chat');
       document.getElementById('versionTag').classList.toggle('hidden', view === 'chat');
 
+      visibleAvatarDeleteIndex = null;
+      activeMsgMenuIndex = null;
       if (view === 'chat') renderMessages();
       applyLang();
     }
@@ -967,7 +1047,8 @@
         if (msg.edited) footer.textContent = t.edited;
         bubble.appendChild(footer);
 
-        bubble.addEventListener('click', () => {
+        bubble.addEventListener('click', (e) => {
+          e.stopPropagation();
           activeMsgMenuIndex = activeMsgMenuIndex === idx ? null : idx;
           renderMessages();
         });
@@ -977,6 +1058,7 @@
         if (activeMsgMenuIndex === idx) {
           const actions = document.createElement('div');
           actions.className = 'msg-actions';
+          actions.addEventListener('click', (e) => e.stopPropagation());
 
           const delBtn = document.createElement('button');
           delBtn.type = 'button';
@@ -1040,6 +1122,22 @@
       messagesEl.scrollTop = messagesEl.scrollHeight;
     }
 
+    document.addEventListener('click', () => {
+      let needRender = false;
+      if (visibleAvatarDeleteIndex !== null) {
+        visibleAvatarDeleteIndex = null;
+        needRender = true;
+      }
+      if (activeMsgMenuIndex !== null) {
+        activeMsgMenuIndex = null;
+        needRender = true;
+      }
+      if (needRender) {
+        if (currentView === 'profile') renderAvatars();
+        if (currentView === 'chat') renderMessages();
+      }
+    });
+
     composerCancelBtn.addEventListener('click', () => {
       if (editingMsgIndex !== null) msgInput.value = '';
       editingMsgIndex = null;
@@ -1059,6 +1157,18 @@
         localStorage.setItem(LANG_KEY, lang);
         applyLang();
       });
+    });
+
+    themeDarkBtn.addEventListener('click', () => {
+      theme = 'dark';
+      localStorage.setItem(THEME_KEY, theme);
+      applyTheme();
+    });
+
+    themeLightBtn.addEventListener('click', () => {
+      theme = 'light';
+      localStorage.setItem(THEME_KEY, theme);
+      applyTheme();
     });
 
     nickToggleBtn.addEventListener('click', () => {
@@ -1110,6 +1220,7 @@
       if (e.key === 'Enter') sendMsg();
     });
 
+    applyTheme();
     applyLang();
   </script>
 </body>
