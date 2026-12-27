@@ -155,9 +155,22 @@
       text-overflow: ellipsis;
       margin-top: 2px;
     }
-    .settings-box { padding: 16px; display: flex; flex-direction: column; gap: 12px; }
-    .section-label { font-size: 13px; color: var(--muted); font-weight: 600; }
-    .lang-grid, .theme-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+    .settings-box {
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .section-label {
+      font-size: 13px;
+      color: var(--muted);
+      font-weight: 600;
+    }
+    .lang-grid, .theme-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
     .lang-btn, .theme-btn {
       padding: 13px 14px;
       border-radius: 16px;
@@ -174,57 +187,359 @@
       background: var(--accent);
       color: #fff;
     }
-    .profile-box { padding: 24px 16px; display: flex; flex-direction: column; align-items: center; gap: 14px; }
-    .avatar-row { display: flex; align-items: flex-start; justify-content: center; gap: 12px; flex-wrap: wrap; max-width: 420px; }
-    .avatar-wrap { display: flex; flex-direction: column; align-items: center; gap: 6px; }
-    .avatar-circle {
-      width: 72px; height: 72px; border-radius: 50%; border: 3px solid var(--border);
-      display: flex; align-items: center; justify-content: center; font-size: 34px; cursor: pointer;
-      overflow: hidden; background: var(--panel); flex-shrink: 0; user-select: none;
+    .profile-box {
+      padding: 24px 16px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
     }
+    .avatar-row {
+      display: flex;
+      align-items: flex-start;
+      justify-content: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      max-width: 420px;
+    }
+    .avatar-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+    }
+    .avatar-circle {
+      width: 72px;
+      height: 72px;
+      border-radius: 50%;
+      border: 3px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 34px;
+      cursor: pointer;
+      overflow: hidden;
+      background: var(--panel);
+      flex-shrink: 0;
+      user-select: none;
+      -webkit-user-select: none;
+      transition: transform 0.12s ease, border-color 0.12s ease;
+    }
+    .avatar-circle:active { transform: scale(0.96); }
     .avatar-circle.cat-av { background: #fde68a; }
     .avatar-circle.dog-av { background: #bae6fd; }
-    .avatar-circle.plus-av { background: #cbd5e1; color: #0f172a; font-size: 36px; font-weight: 700; border-color: #94a3b8; }
-    .avatar-circle.selected { border-color: #000000; box-shadow: 0 0 0 2px var(--ring); }
-    .avatar-circle img { width: 100%; height: 100%; object-fit: cover; display: block; pointer-events: none; }
-    .del-av-btn { padding: 4px 10px; border-radius: 10px; border: none; background: #dc2626; color: #fff; font-size: 12px; font-weight: 600; cursor: pointer; }
-    .nick-display { font-size: 20px; font-weight: 700; min-height: 26px; text-align: center; }
-    .username-display { font-size: 14px; font-weight: 600; color: var(--accent-hover); text-align: center; }
-    .bio-display { font-size: 14px; color: var(--muted); max-width: 340px; text-align: center; white-space: pre-wrap; word-break: break-word; line-height: 1.4; }
-    .form-error { font-size: 12px; color: #f87171; text-align: center; }
-    .profile-actions { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; }
-    .nick-btn { padding: 10px 16px; border-radius: 16px; border: 1px solid var(--accent-hover); background: var(--panel); color: var(--text); font-size: 14px; font-weight: 600; cursor: pointer; }
-    .nick-form { width: 100%; max-width: 340px; display: flex; flex-direction: column; gap: 10px; }
-    .nick-actions { display: flex; gap: 8px; }
-    .save-btn { flex: 1; padding: 11px 14px; border-radius: 14px; border: none; background: var(--accent); color: #fff; font-weight: 600; cursor: pointer; }
-    .cancel-btn { padding: 11px 14px; border-radius: 14px; border: 1px solid var(--border); background: var(--panel); color: var(--pill-text); font-weight: 600; cursor: pointer; }
-    .messages { flex: 1; overflow-y: auto; padding: 14px; display: flex; flex-direction: column; gap: 8px; background: var(--bg-chat); }
+    .avatar-circle.plus-av {
+      background: #cbd5e1;
+      color: #0f172a;
+      font-size: 36px;
+      font-weight: 700;
+      border-color: #94a3b8;
+    }
+    .avatar-circle.selected {
+      border-color: #000000;
+      box-shadow: 0 0 0 2px var(--ring);
+    }
+    .avatar-circle img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      pointer-events: none;
+    }
+    .del-av-btn {
+      padding: 4px 10px;
+      border-radius: 10px;
+      border: none;
+      background: #dc2626;
+      color: #fff;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .nick-display {
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--text);
+      min-height: 26px;
+      text-align: center;
+    }
+    .username-display {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--accent-hover);
+      text-align: center;
+    }
+    .bio-display {
+      font-size: 14px;
+      color: var(--muted);
+      max-width: 340px;
+      text-align: center;
+      white-space: pre-wrap;
+      word-break: break-word;
+      line-height: 1.4;
+    }
+    .form-error {
+      font-size: 12px;
+      color: #f87171;
+      text-align: center;
+    }
+    .profile-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+    .nick-btn {
+      padding: 10px 16px;
+      border-radius: 16px;
+      border: 1px solid var(--accent-hover);
+      background: var(--panel);
+      color: var(--text);
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .nick-btn:active { background: var(--accent); color: #fff; }
+    .nick-form {
+      width: 100%;
+      max-width: 340px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .nick-actions {
+      display: flex;
+      gap: 8px;
+    }
+    .save-btn {
+      flex: 1;
+      padding: 11px 14px;
+      border-radius: 14px;
+      border: none;
+      background: var(--accent);
+      color: #fff;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .cancel-btn {
+      padding: 11px 14px;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      background: var(--panel);
+      color: var(--pill-text);
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .messages {
+      flex: 1;
+      overflow-y: auto;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      background: var(--bg-chat);
+    }
     .empty { text-align: center; color: var(--empty); margin-top: 30px; font-size: 14px; }
-    .msg-wrap { max-width: 82%; align-self: flex-end; display: flex; flex-direction: column; gap: 4px; }
-    .msg { background: var(--msg-bg); color: var(--msg-text); padding: 9px 13px; border-radius: 14px; word-wrap: break-word; font-size: 15px; cursor: pointer; user-select: none; }
+    .msg-wrap {
+      max-width: 82%;
+      align-self: flex-end;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .msg {
+      background: var(--msg-bg);
+      color: var(--msg-text);
+      padding: 9px 13px;
+      border-radius: 14px;
+      word-wrap: break-word;
+      font-size: 15px;
+      cursor: pointer;
+      user-select: none;
+    }
     .msg.selected { outline: 2px solid #93c5fd; }
-    .reply-quote { font-size: 12px; color: #fff; background: var(--quote-bg); border-left: 3px solid var(--quote-border); padding: 4px 8px; border-radius: 6px; margin-bottom: 5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .msg-footer { display: flex; justify-content: flex-end; font-size: 11px; color: var(--footer-text); margin-top: 4px; min-height: 14px; }
-    .reactions-bar { display: flex; gap: 5px; flex-wrap: wrap; justify-content: flex-end; margin-top: 2px; }
-    .reaction-chip { font-size: 12px; padding: 2px 8px; border-radius: 999px; background: var(--panel); border: 1px solid var(--border); color: var(--text); cursor: pointer; }
-    .reaction-chip.active { border-color: var(--accent-hover); background: var(--accent); color: #fff; }
-    .reaction-picker { display: flex; gap: 6px; justify-content: flex-end; }
-    .reaction-btn { font-size: 16px; padding: 4px 9px; border-radius: 999px; border: 1px solid var(--border); background: var(--panel); cursor: pointer; }
-    .reaction-btn.active { border-color: var(--accent-hover); background: var(--accent); }
-    .msg-actions { display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
-    .msg-act-btn { padding: 5px 10px; border-radius: 10px; border: 1px solid var(--border); background: var(--panel); color: var(--text); font-size: 12px; font-weight: 600; cursor: pointer; }
-    .msg-act-btn.danger { background: #7f1d1d; border-color: #dc2626; color: #fecaca; }
-    .composer-banner { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 12px; background: var(--banner-bg); border-top: 1px solid var(--banner-border); font-size: 13px; color: var(--banner-text); }
-    .composer-banner-text { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-    .composer-cancel { background: none; border: none; color: var(--accent-hover); font-size: 16px; cursor: pointer; padding: 0 4px; }
-    .input-bar { display: flex; gap: 8px; padding: 10px; background: var(--panel); border-top: 1px solid var(--border); }
-    input { flex: 1; padding: 11px 14px; border-radius: 20px; border: 1px solid var(--border); background: var(--input-bg); color: var(--text); font-size: 15px; outline: none; }
-    button.send { padding: 0 16px; border-radius: 20px; border: none; background: var(--accent-hover); color: #fff; font-weight: 600; cursor: pointer; }
-    .secret-dot { position: fixed; right: 8px; bottom: 8px; width: 14px; height: 14px; border-radius: 50%; border: none; padding: 0; background: #000; opacity: 0.14; cursor: pointer; z-index: 40; }
-    .modal-backdrop { position: fixed; inset: 0; background: rgba(0,0,0,0.65); display: flex; align-items: center; justify-content: center; padding: 16px; z-index: 60; }
-    .modal-card { width: 100%; max-width: 320px; background: var(--panel); border: 1px solid var(--border); border-radius: 18px; padding: 16px; display: flex; flex-direction: column; gap: 12px; }
+    .reply-quote {
+      font-size: 12px;
+      color: #ffffff;
+      background: var(--quote-bg);
+      border-left: 3px solid var(--quote-border);
+      padding: 4px 8px;
+      border-radius: 6px;
+      margin-bottom: 5px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .msg-footer {
+      display: flex;
+      justify-content: flex-end;
+      font-size: 11px;
+      color: var(--footer-text);
+      margin-top: 4px;
+      min-height: 14px;
+    }
+    .reactions-bar {
+      display: flex;
+      gap: 5px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+      margin-top: 2px;
+    }
+    .reaction-chip {
+      font-size: 12px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      color: var(--text);
+      cursor: pointer;
+    }
+    .reaction-chip.active {
+      border-color: var(--accent-hover);
+      background: var(--accent);
+      color: #fff;
+    }
+    .reaction-picker {
+      display: flex;
+      gap: 6px;
+      justify-content: flex-end;
+    }
+    .reaction-btn {
+      font-size: 16px;
+      padding: 4px 9px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--panel);
+      cursor: pointer;
+    }
+    .reaction-btn.active {
+      border-color: var(--accent-hover);
+      background: var(--accent);
+    }
+    .msg-actions {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+    .msg-act-btn {
+      padding: 5px 10px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--panel);
+      color: var(--text);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .msg-act-btn.danger {
+      background: #7f1d1d;
+      border-color: #dc2626;
+      color: #fecaca;
+    }
+    .composer-banner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 12px;
+      background: var(--banner-bg);
+      border-top: 1px solid var(--banner-border);
+      font-size: 13px;
+      color: var(--banner-text);
+    }
+    .composer-banner-text {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .composer-cancel {
+      background: none;
+      border: none;
+      color: var(--accent-hover);
+      font-size: 16px;
+      cursor: pointer;
+      padding: 0 4px;
+    }
+    .input-bar {
+      display: flex;
+      gap: 8px;
+      padding: 10px;
+      background: var(--panel);
+      border-top: 1px solid var(--border);
+    }
+    input {
+      flex: 1;
+      padding: 11px 14px;
+      border-radius: 20px;
+      border: 1px solid var(--border);
+      background: var(--input-bg);
+      color: var(--text);
+      font-size: 15px;
+      outline: none;
+    }
+    button.send {
+      padding: 0 16px;
+      border-radius: 20px;
+      border: none;
+      background: var(--accent-hover);
+      color: #fff;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .secret-dot {
+      position: fixed;
+      right: 8px;
+      bottom: 8px;
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      border: none;
+      padding: 0;
+      background: #000000;
+      opacity: 0.14;
+      cursor: pointer;
+      z-index: 40;
+    }
+    .secret-dot:hover { opacity: 0.35; }
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.65);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 60;
+    }
+    .modal-card {
+      width: 100%;
+      max-width: 320px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
     .modal-title { font-weight: 700; font-size: 16px; }
-    .toast { position: fixed; bottom: 76px; left: 50%; transform: translateX(-50%); background: var(--panel); border: 1px solid var(--accent-hover); color: var(--text); padding: 8px 16px; border-radius: 999px; font-size: 13px; font-weight: 600; z-index: 70; pointer-events: none; max-width: 92vw; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .toast {
+      position: fixed;
+      bottom: 76px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: var(--panel);
+      border: 1px solid var(--accent-hover);
+      color: var(--text);
+      padding: 8px 16px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      z-index: 70;
+      pointer-events: none;
+      white-space: nowrap;
+    }
     .hidden { display: none !important; }
   </style>
 </head>
@@ -237,7 +552,7 @@
     <div class="header-right">
       <button class="icon-btn hidden" id="renameChatBtn" title="Rename">✎</button>
       <span class="badge" id="headerBadge">BETA</span>
-      <span class="version-tag" id="versionTag">1.2.2</span>
+      <span class="version-tag" id="versionTag">1.2.1</span>
     </div>
   </header>
 
@@ -273,6 +588,7 @@
         <button class="lang-btn" data-lang="uk">Українська</button>
         <button class="lang-btn" data-lang="zh">中文</button>
       </div>
+
       <div class="section-label" id="themeLabel">Тема</div>
       <div class="theme-grid">
         <button class="theme-btn active" data-theme="dark" id="themeDarkBtn">Чёрная</button>
@@ -284,19 +600,28 @@
   <main id="tabProfile" class="hidden">
     <div class="profile-box">
       <div class="avatar-row" id="avatarRow">
-        <div class="avatar-wrap"><button type="button" class="avatar-circle cat-av selected" data-av="cat">🐱</button></div>
-        <div class="avatar-wrap"><button type="button" class="avatar-circle dog-av" data-av="dog">🐶</button></div>
-        <div class="avatar-wrap" id="plusWrap"><button type="button" class="avatar-circle plus-av" id="plusAvatarBtn">+</button></div>
+        <div class="avatar-wrap">
+          <button type="button" class="avatar-circle cat-av selected" data-av="cat" title="Cat">🐱</button>
+        </div>
+        <div class="avatar-wrap">
+          <button type="button" class="avatar-circle dog-av" data-av="dog" title="Dog">🐶</button>
+        </div>
+        <div class="avatar-wrap" id="plusWrap">
+          <button type="button" class="avatar-circle plus-av" id="plusAvatarBtn" title="Add avatar">+</button>
+        </div>
       </div>
       <input type="file" id="avatarFileInput" accept="image/*" class="hidden" />
+
       <div class="nick-display" id="nickDisplay"></div>
       <div class="username-display" id="usernameDisplay"></div>
       <div class="bio-display" id="bioDisplay"></div>
+
       <div class="profile-actions">
         <button class="nick-btn" id="nickToggleBtn">Добавить ник</button>
         <button class="nick-btn" id="usernameToggleBtn">Добавить юз</button>
         <button class="nick-btn" id="bioToggleBtn">Добавить описание</button>
       </div>
+
       <div class="nick-form hidden" id="nickForm">
         <input id="nickInput" type="text" maxlength="32" placeholder="Введите ник..." />
         <div class="nick-actions">
@@ -304,6 +629,7 @@
           <button class="cancel-btn" id="cancelNickBtn">Отмена</button>
         </div>
       </div>
+
       <div class="nick-form hidden" id="usernameForm">
         <input id="usernameInput" type="text" maxlength="32" placeholder="username_1" />
         <div class="form-error hidden" id="usernameError"></div>
@@ -312,6 +638,7 @@
           <button class="cancel-btn" id="cancelUsernameBtn">Отмена</button>
         </div>
       </div>
+
       <div class="nick-form hidden" id="bioForm">
         <input id="bioInput" type="text" maxlength="140" placeholder="Введите описание..." />
         <div class="nick-actions">
@@ -362,19 +689,16 @@
 
   <script>
     const tg = window.Telegram && window.Telegram.WebApp;
-    if (tg) { tg.ready(); tg.expand(); }
+    if (tg) {
+      tg.ready();
+      tg.expand();
+    }
 
     const SUPABASE_URL = 'https://klwoflyfthbzynqqpwyw.supabase.co';
     const SUPABASE_KEY = 'sb_publishable_ZCp9qhGuHWToZ10VchEGaw_mL0fRv0O';
-
-    let sb = null;
-    try {
-      if (window.supabase && typeof window.supabase.createClient === 'function') {
-        sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
-      }
-    } catch (e) {
-      sb = null;
-    }
+    const sb = (window.supabase && typeof window.supabase.createClient === 'function')
+      ? window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY)
+      : null;
 
     const STORAGE_KEY = 'keeper_fav_messages_v1';
     const LANG_KEY = 'keeper_lang_v1';
@@ -391,15 +715,87 @@
     const REACTIONS = ['👍', '👎', '❤️', '🔥'];
 
     const dict = {
-      ru: { chats: 'Чаты', settings: 'Настройки', profile: 'Профиль', langLabel: 'Язык', themeLabel: 'Тема', themeDark: 'Чёрная', themeLight: 'Белая', fav: 'Избранное', newsDefault: 'Новости KEEPER', noMsgs: 'Пока нет сообщений', emptyHint: 'Пока нет сообщений — напиши первое снизу.', emptyNewsHint: 'Пока нет новостей.', placeholder: 'Написать сообщение...', addNick: 'Добавить ник', editNick: 'Изменить ник', nickPlaceholder: 'Введите ник...', addUsername: 'Добавить юз', editUsername: 'Изменить юз', usernamePlaceholder: 'Только en, цифры, _ и -', noUsername: 'Юз не задан', usernameErr: 'Минимум 4 символа, только английские буквы, цифры, _ и -, и хотя бы 1 буква.', addBio: 'Добавить описание', editBio: 'Изменить описание', bioPlaceholder: 'Введите описание...', noBio: 'Описание не задано', save: 'Сохранить', cancel: 'Отмена', noNick: 'Ник не задан', del: 'Удалить', reply: 'Ответить', copy: 'Копировать', edit: 'Изменить', edited: 'изменено', copied: 'Скопировано', copyFail: 'Не удалось скопировать', replyPrefix: 'Ответ на: ', editPrefix: 'Изменение: ', codeTitle: 'Введите 6-значный код', managerGranted: 'вы получили доступ к менеджеру', renameTitle: 'Название чата' },
-      en: { chats: 'Chats', settings: 'Settings', profile: 'Profile', langLabel: 'Language', themeLabel: 'Theme', themeDark: 'Dark', themeLight: 'Light', fav: 'Favorites', newsDefault: 'KEEPER News', noMsgs: 'No messages yet', emptyHint: 'No messages yet — send the first one below.', emptyNewsHint: 'No news yet.', placeholder: 'Write a message...', addNick: 'Add nickname', editNick: 'Edit nickname', nickPlaceholder: 'Enter nickname...', addUsername: 'Add username', editUsername: 'Edit username', usernamePlaceholder: 'Only a-z, 0-9, _ and -', noUsername: 'No username set', usernameErr: 'Min 4 chars, only English letters, digits, _ and -, and at least 1 letter.', addBio: 'Add bio', editBio: 'Edit bio', bioPlaceholder: 'Enter bio...', noBio: 'No bio set', save: 'Save', cancel: 'Cancel', noNick: 'No nickname set', del: 'Delete', reply: 'Reply', copy: 'Copy', edit: 'Edit', edited: 'edited', copied: 'Copied', copyFail: 'Copy failed', replyPrefix: 'Reply to: ', editPrefix: 'Editing: ', codeTitle: 'Enter 6-digit code', managerGranted: 'you got access to the manager', renameTitle: 'Chat title' },
-      uk: { chats: 'Чати', settings: 'Налаштування', profile: 'Профіль', langLabel: 'Мова', themeLabel: 'Тема', themeDark: 'Чорна', themeLight: 'Біла', fav: 'Обране', newsDefault: 'Новини KEEPER', noMsgs: 'Поки немає повідомлень', emptyHint: 'Поки немає повідомлень — напиши перше знизу.', emptyNewsHint: 'Поки немає новин.', placeholder: 'Написати повідомлення...', addNick: 'Додати нік', editNick: 'Змінити нік', nickPlaceholder: 'Введіть нік...', addUsername: 'Додати юз', editUsername: 'Змінити юз', usernamePlaceholder: 'Тільки en, цифри, _ і -', noUsername: 'Юз не задано', usernameErr: 'Мінімум 4 символи, тільки англійські літери, цифри, _ і -, і хоча б 1 літера.', addBio: 'Додати опис', editBio: 'Змінити опис', bioPlaceholder: 'Введіть опис...', noBio: 'Опис не задано', save: 'Зберегти', cancel: 'Скасувати', noNick: 'Нік не задано', del: 'Видалити', reply: 'Відповісти', copy: 'Копіювати', edit: 'Змінити', edited: 'змінено', copied: 'Скопійовано', copyFail: 'Не вдалося скопіювати', replyPrefix: 'Відповідь на: ', editPrefix: 'Редагування: ', codeTitle: 'Введіть 6-значний код', managerGranted: 'ви отримали доступ до менеджера', renameTitle: 'Назва чату' },
-      zh: { chats: '聊天', settings: '设置', profile: '个人资料', langLabel: '语言', themeLabel: '主题', themeDark: '黑色', themeLight: '白色', fav: '收藏', newsDefault: 'KEEPER 动态', noMsgs: '暂无消息', emptyHint: '暂无消息 — 在下方发送第一条。', emptyNewsHint: '暂无动态。', placeholder: '输入消息...', addNick: '添加昵称', editNick: '修改昵称', nickPlaceholder: '输入昵称...', addUsername: '添加用户名', editUsername: '修改用户名', usernamePlaceholder: '仅限英文、数字、_ 和 -', noUsername: '未设置用户名', usernameErr: '至少4个字符，仅限英文字母、数字、_ 和 -，且至少包含1个英文字母。', addBio: '添加简介', editBio: '修改简介', bioPlaceholder: '输入简介...', noBio: '未设置简介', save: '保存', cancel: '取消', noNick: '未设置昵称', del: '删除', reply: '回复', copy: '复制', edit: '编辑', edited: '已编辑', copied: '已复制', copyFail: '复制失败', replyPrefix: '回复：', editPrefix: '正在编辑：', codeTitle: '输入6位代码', managerGranted: '你已获得管理员权限', renameTitle: '聊天名称' }
+      ru: {
+        chats: 'Чаты', settings: 'Настройки', profile: 'Профиль',
+        langLabel: 'Язык', themeLabel: 'Тема', themeDark: 'Чёрная', themeLight: 'Белая',
+        fav: 'Избранное', newsDefault: 'Новости KEEPER', noMsgs: 'Пока нет сообщений',
+        emptyHint: 'Пока нет сообщений — напиши первое снизу.',
+        emptyNewsHint: 'Пока нет новостей.', placeholder: 'Написать сообщение...',
+        addNick: 'Добавить ник', editNick: 'Изменить ник', nickPlaceholder: 'Введите ник...',
+        addUsername: 'Добавить юз', editUsername: 'Изменить юз', usernamePlaceholder: 'Только en, цифры, _ и -',
+        noUsername: 'Юз не задан',
+        usernameErr: 'Минимум 4 символа, только английские буквы, цифры, _ и -, и хотя бы 1 буква.',
+        addBio: 'Добавить описание', editBio: 'Изменить описание', bioPlaceholder: 'Введите описание...',
+        noBio: 'Описание не задано', save: 'Сохранить', cancel: 'Отмена', noNick: 'Ник не задан',
+        del: 'Удалить', reply: 'Ответить', copy: 'Копировать', edit: 'Изменить',
+        edited: 'изменено', copied: 'Скопировано', copyFail: 'Не удалось скопировать',
+        replyPrefix: 'Ответ на: ', editPrefix: 'Изменение: ',
+        codeTitle: 'Введите 6-значный код', managerGranted: 'вы получили доступ к менеджеру',
+        renameTitle: 'Название чата'
+      },
+      en: {
+        chats: 'Chats', settings: 'Settings', profile: 'Profile',
+        langLabel: 'Language', themeLabel: 'Theme', themeDark: 'Dark', themeLight: 'Light',
+        fav: 'Favorites', newsDefault: 'KEEPER News', noMsgs: 'No messages yet',
+        emptyHint: 'No messages yet — send the first one below.',
+        emptyNewsHint: 'No news yet.', placeholder: 'Write a message...',
+        addNick: 'Add nickname', editNick: 'Edit nickname', nickPlaceholder: 'Enter nickname...',
+        addUsername: 'Add username', editUsername: 'Edit username', usernamePlaceholder: 'Only a-z, 0-9, _ and -',
+        noUsername: 'No username set',
+        usernameErr: 'Min 4 chars, only English letters, digits, _ and -, and at least 1 letter.',
+        addBio: 'Add bio', editBio: 'Edit bio', bioPlaceholder: 'Enter bio...',
+        noBio: 'No bio set', save: 'Save', cancel: 'Cancel', noNick: 'No nickname set',
+        del: 'Delete', reply: 'Reply', copy: 'Copy', edit: 'Edit',
+        edited: 'edited', copied: 'Copied', copyFail: 'Copy failed',
+        replyPrefix: 'Reply to: ', editPrefix: 'Editing: ',
+        codeTitle: 'Enter 6-digit code', managerGranted: 'you got access to the manager',
+        renameTitle: 'Chat title'
+      },
+      uk: {
+        chats: 'Чати', settings: 'Налаштування', profile: 'Профіль',
+        langLabel: 'Мова', themeLabel: 'Тема', themeDark: 'Чорна', themeLight: 'Біла',
+        fav: 'Обране', newsDefault: 'Новини KEEPER', noMsgs: 'Поки немає повідомлень',
+        emptyHint: 'Поки немає повідомлень — напиши перше знизу.',
+        emptyNewsHint: 'Поки немає новин.', placeholder: 'Написати повідомлення...',
+        addNick: 'Додати нік', editNick: 'Змінити нік', nickPlaceholder: 'Введіть нік...',
+        addUsername: 'Додати юз', editUsername: 'Змінити юз', usernamePlaceholder: 'Тільки en, цифри, _ і -',
+        noUsername: 'Юз не задано',
+        usernameErr: 'Мінімум 4 символи, тільки англійські літери, цифри, _ і -, і хоча б 1 літера.',
+        addBio: 'Додати опис', editBio: 'Змінити опис', bioPlaceholder: 'Введіть опис...',
+        noBio: 'Опис не задано', save: 'Зберегти', cancel: 'Скасувати', noNick: 'Нік не задано',
+        del: 'Видалити', reply: 'Відповісти', copy: 'Копіювати', edit: 'Змінити',
+        edited: 'змінено', copied: 'Скопійовано', copyFail: 'Не вдалося скопіювати',
+        replyPrefix: 'Відповідь на: ', editPrefix: 'Редагування: ',
+        codeTitle: 'Введіть 6-значний код', managerGranted: 'ви отримали доступ до менеджера',
+        renameTitle: 'Назва чату'
+      },
+      zh: {
+        chats: '聊天', settings: '设置', profile: '个人资料',
+        langLabel: '语言', themeLabel: '主题', themeDark: '黑色', themeLight: '白色',
+        fav: '收藏', newsDefault: 'KEEPER 动态', noMsgs: '暂无消息',
+        emptyHint: '暂无消息 — 在下方发送第一条。',
+        emptyNewsHint: '暂无动态。', placeholder: '输入消息...',
+        addNick: '添加昵称', editNick: '修改昵称', nickPlaceholder: '输入昵称...',
+        addUsername: '添加用户名', editUsername: '修改用户名', usernamePlaceholder: '仅限英文、数字、_ 和 -',
+        noUsername: '未设置用户名',
+        usernameErr: '至少4个字符，仅限英文字母、数字、_ 和 -，且至少包含1个英文字母。',
+        addBio: '添加简介', editBio: '修改简介', bioPlaceholder: '输入简介...',
+        noBio: '未设置简介', save: '保存', cancel: '取消', noNick: '未设置昵称',
+        del: '删除', reply: '回复', copy: '复制', edit: '编辑',
+        edited: '已编辑', copied: '已复制', copyFail: '复制失败',
+        replyPrefix: '回复：', editPrefix: '正在编辑：',
+        codeTitle: '输入6位代码', managerGranted: '你已获得管理员权限',
+        renameTitle: '聊天名称'
+      }
     };
 
     const allowedLangs = ['ru', 'en', 'uk', 'zh'];
-    let lang = allowedLangs.includes(localStorage.getItem(LANG_KEY)) ? localStorage.getItem(LANG_KEY) : 'ru';
-    let theme = localStorage.getItem(THEME_KEY) === 'light' ? 'light' : 'dark';
+    const savedLang = localStorage.getItem(LANG_KEY);
+    let lang = allowedLangs.includes(savedLang) ? savedLang : 'ru';
+
+    const savedTheme = localStorage.getItem(THEME_KEY);
+    let theme = savedTheme === 'light' ? 'light' : 'dark';
+
     let currentView = 'chats';
     let activeChatId = 'fav';
     let activeMsgMenuIndex = null;
@@ -407,12 +803,78 @@
     let editingMsgIndex = null;
     let visibleAvatarDeleteIndex = null;
     let toastTimer = null;
-    let syncErrorShown = false;
 
-    const $ = id => document.getElementById(id);
-    const toastEl = $('toast');
+    const pillBar = document.getElementById('pillBar');
+    const pillChats = document.getElementById('pillChats');
+    const pillSettings = document.getElementById('pillSettings');
+    const pillProfile = document.getElementById('pillProfile');
+    const tabChats = document.getElementById('tabChats');
+    const tabSettings = document.getElementById('tabSettings');
+    const tabProfile = document.getElementById('tabProfile');
+    const chatScreen = document.getElementById('chatScreen');
+    const headerTitle = document.getElementById('headerTitle');
+    const backBtn = document.getElementById('backBtn');
+    const renameChatBtn = document.getElementById('renameChatBtn');
+    const headerBadge = document.getElementById('headerBadge');
+    const favTitle = document.getElementById('favTitle');
+    const favPreview = document.getElementById('favPreview');
+    const openNews = document.getElementById('openNews');
+    const newsTitle = document.getElementById('newsTitle');
+    const newsPreview = document.getElementById('newsPreview');
+    const langLabel = document.getElementById('langLabel');
+    const themeLabel = document.getElementById('themeLabel');
+    const themeDarkBtn = document.getElementById('themeDarkBtn');
+    const themeLightBtn = document.getElementById('themeLightBtn');
+    const messagesEl = document.getElementById('messages');
+    const composerBanner = document.getElementById('composerBanner');
+    const composerBannerText = document.getElementById('composerBannerText');
+    const composerCancelBtn = document.getElementById('composerCancelBtn');
+    const inputBar = document.getElementById('inputBar');
+    const msgInput = document.getElementById('msgInput');
+    const sendBtn = document.getElementById('sendBtn');
+    const toastEl = document.getElementById('toast');
 
-    function showToast(text, duration = 2400) {
+    const avatarRow = document.getElementById('avatarRow');
+    const plusWrap = document.getElementById('plusWrap');
+    const plusAvatarBtn = document.getElementById('plusAvatarBtn');
+    const avatarFileInput = document.getElementById('avatarFileInput');
+
+    const nickDisplay = document.getElementById('nickDisplay');
+    const usernameDisplay = document.getElementById('usernameDisplay');
+    const bioDisplay = document.getElementById('bioDisplay');
+    const nickToggleBtn = document.getElementById('nickToggleBtn');
+    const usernameToggleBtn = document.getElementById('usernameToggleBtn');
+    const bioToggleBtn = document.getElementById('bioToggleBtn');
+    const nickForm = document.getElementById('nickForm');
+    const nickInput = document.getElementById('nickInput');
+    const saveNickBtn = document.getElementById('saveNickBtn');
+    const cancelNickBtn = document.getElementById('cancelNickBtn');
+    const usernameForm = document.getElementById('usernameForm');
+    const usernameInput = document.getElementById('usernameInput');
+    const usernameError = document.getElementById('usernameError');
+    const saveUsernameBtn = document.getElementById('saveUsernameBtn');
+    const cancelUsernameBtn = document.getElementById('cancelUsernameBtn');
+    const bioForm = document.getElementById('bioForm');
+    const bioInput = document.getElementById('bioInput');
+    const saveBioBtn = document.getElementById('saveBioBtn');
+    const cancelBioBtn = document.getElementById('cancelBioBtn');
+
+    const secretDotBtn = document.getElementById('secretDotBtn');
+    const codeModal = document.getElementById('codeModal');
+    const codeModalCard = document.getElementById('codeModalCard');
+    const codeModalTitle = document.getElementById('codeModalTitle');
+    const codeInput = document.getElementById('codeInput');
+    const codeSubmitBtn = document.getElementById('codeSubmitBtn');
+    const codeCancelBtn = document.getElementById('codeCancelBtn');
+
+    const renameModal = document.getElementById('renameModal');
+    const renameModalCard = document.getElementById('renameModalCard');
+    const renameModalTitle = document.getElementById('renameModalTitle');
+    const renameInput = document.getElementById('renameInput');
+    const renameSaveBtn = document.getElementById('renameSaveBtn');
+    const renameCancelBtn = document.getElementById('renameCancelBtn');
+
+    function showToast(text, duration = 2200) {
       toastEl.textContent = text;
       toastEl.classList.remove('hidden');
       clearTimeout(toastTimer);
@@ -422,13 +884,23 @@
     function normalizeReactions(raw) {
       const base = { '👍': 0, '👎': 0, '❤️': 0, '🔥': 0 };
       if (!raw || typeof raw !== 'object') return base;
-      REACTIONS.forEach(e => { const v = Number(raw[e] || 0); base[e] = Number.isFinite(v) && v > 0 ? Math.floor(v) : 0; });
+      REACTIONS.forEach(emoji => {
+        const val = Number(raw[emoji] || 0);
+        base[emoji] = Number.isFinite(val) && val > 0 ? Math.floor(val) : 0;
+      });
       return base;
     }
 
     function normalizeMsg(item) {
-      if (typeof item === 'string') return { id: null, text: item, edited: false, replyTo: '', reactions: normalizeReactions(null), myReaction: '' };
-      const myReaction = typeof item.myReaction === 'string' && REACTIONS.includes(item.myReaction) ? item.myReaction : '';
+      if (typeof item === 'string') {
+        return { id: null, text: item, edited: false, replyTo: '', reactions: normalizeReactions(null), myReaction: '' };
+      }
+      let myReaction = '';
+      if (typeof item.myReaction === 'string' && REACTIONS.includes(item.myReaction)) {
+        myReaction = item.myReaction;
+      } else if (Array.isArray(item.myReactions) && item.myReactions.length > 0 && REACTIONS.includes(item.myReactions[0])) {
+        myReaction = item.myReactions[0];
+      }
       return {
         id: item && item.id != null ? item.id : null,
         text: String(item && (item.text ?? item.content) ? (item.text ?? item.content) : ''),
@@ -439,25 +911,32 @@
       };
     }
 
+    function getStorageKeyForChat(chatId) {
+      return chatId === 'news' ? NEWS_MSGS_KEY : STORAGE_KEY;
+    }
+
     function loadMsgs(chatId = activeChatId) {
       try {
-        const raw = JSON.parse(localStorage.getItem(chatId === 'news' ? NEWS_MSGS_KEY : STORAGE_KEY) || '[]');
+        const raw = JSON.parse(localStorage.getItem(getStorageKeyForChat(chatId)) || '[]');
         return Array.isArray(raw) ? raw.map(normalizeMsg) : [];
-      } catch { return []; }
+      } catch {
+        return [];
+      }
     }
     function saveMsgs(list, chatId = activeChatId) {
-      localStorage.setItem(chatId === 'news' ? NEWS_MSGS_KEY : STORAGE_KEY, JSON.stringify(list));
+      localStorage.setItem(getStorageKeyForChat(chatId), JSON.stringify(list));
     }
 
     async function syncNewsFromCloud() {
       if (!sb) return;
       try {
-        const { data, error } = await sb.from('news_messages').select('*').order('created_at', { ascending: true }).limit(200);
-        if (error) {
-          if (!syncErrorShown) { syncErrorShown = true; showToast('SYNC: ' + error.message, 3500); }
-          return;
-        }
-        if (!Array.isArray(data)) return;
+        const { data, error } = await sb
+          .from('news_messages')
+          .select('*')
+          .order('created_at', { ascending: true })
+          .limit(200);
+        if (error || !Array.isArray(data)) return;
+
         const localNews = loadMsgs('news');
         const normalized = data.map((row, i) => {
           const prev = localNews.find(m => m.id != null && m.id === row.id) || localNews[i];
@@ -471,8 +950,9 @@
           };
         });
         saveMsgs(normalized, 'news');
-        $('newsPreview').textContent = normalized.length ? normalized[normalized.length - 1].text : dict[lang].noMsgs;
         if (currentView === 'chat' && activeChatId === 'news') renderMessages();
+        const newsList = loadMsgs('news');
+        newsPreview.textContent = newsList.length ? newsList[newsList.length - 1].text : dict[lang].noMsgs;
       } catch {}
     }
 
@@ -480,29 +960,53 @@
       if (!sb) return;
       try {
         sb.channel('keeper-news-live')
-          .on('postgres_changes', { event: '*', schema: 'public', table: 'news_messages' }, () => syncNewsFromCloud())
+          .on('postgres_changes', { event: '*', schema: 'public', table: 'news_messages' }, () => {
+            syncNewsFromCloud();
+          })
           .subscribe();
       } catch {}
     }
 
-    const hasManagerAccess = () => localStorage.getItem(MANAGER_ACCESS_KEY) === '1';
-    const getNewsTitle = () => (localStorage.getItem(NEWS_TITLE_KEY) || '').trim() || dict[lang].newsDefault;
-    const getNick = () => (localStorage.getItem(NICK_KEY) || '').trim();
-    const getUsername = () => (localStorage.getItem(USERNAME_KEY) || '').trim();
-    const getBio = () => (localStorage.getItem(BIO_KEY) || '').trim();
-    const isValidUsername = v => /^[A-Za-z0-9_-]{4,}$/.test(v) && /[A-Za-z]/.test(v);
+    function hasManagerAccess() {
+      return localStorage.getItem(MANAGER_ACCESS_KEY) === '1';
+    }
+    function getNewsTitle() {
+      const saved = (localStorage.getItem(NEWS_TITLE_KEY) || '').trim();
+      return saved || dict[lang].newsDefault;
+    }
+
+    function getNick() { return (localStorage.getItem(NICK_KEY) || '').trim(); }
+    function setNick(val) { localStorage.setItem(NICK_KEY, val.trim()); }
+    function getUsername() { return (localStorage.getItem(USERNAME_KEY) || '').trim(); }
+    function setUsername(val) { localStorage.setItem(USERNAME_KEY, val.trim()); }
+    function getBio() { return (localStorage.getItem(BIO_KEY) || '').trim(); }
+    function setBio(val) { localStorage.setItem(BIO_KEY, val.trim()); }
+
+    function isValidUsername(val) {
+      return /^[A-Za-z0-9_-]{4,}$/.test(val) && /[A-Za-z]/.test(val);
+    }
 
     function loadCustomAvatars() {
-      try { const r = JSON.parse(localStorage.getItem(AV_CUSTOM_KEY) || '[]'); return Array.isArray(r) ? r : []; } catch { return []; }
+      try {
+        const raw = JSON.parse(localStorage.getItem(AV_CUSTOM_KEY) || '[]');
+        return Array.isArray(raw) ? raw : [];
+      } catch { return []; }
     }
     function saveCustomAvatars(list) { localStorage.setItem(AV_CUSTOM_KEY, JSON.stringify(list)); }
-    function getSelectedAvatar() { const s = localStorage.getItem(AV_SELECTED_KEY); return (!s || s === 'white') ? 'cat' : s; }
-    function setSelectedAvatar(id) { localStorage.setItem(AV_SELECTED_KEY, id); visibleAvatarDeleteIndex = null; renderAvatars(); }
+    function getSelectedAvatar() {
+      const saved = localStorage.getItem(AV_SELECTED_KEY);
+      return (!saved || saved === 'white') ? 'cat' : saved;
+    }
+    function setSelectedAvatar(id) {
+      localStorage.setItem(AV_SELECTED_KEY, id);
+      visibleAvatarDeleteIndex = null;
+      renderAvatars();
+    }
 
     function applyTheme() {
       document.body.classList.toggle('light-theme', theme === 'light');
-      $('themeDarkBtn').classList.toggle('active', theme === 'dark');
-      $('themeLightBtn').classList.toggle('active', theme === 'light');
+      themeDarkBtn.classList.toggle('active', theme === 'dark');
+      themeLightBtn.classList.toggle('active', theme === 'light');
     }
 
     function deleteCustomAvatarAt(index) {
@@ -511,100 +1015,192 @@
       const removedId = 'custom_' + index;
       list.splice(index, 1);
       saveCustomAvatars(list);
-      visibleAvatarDeleteIndex = null;
-      if (getSelectedAvatar() === removedId) localStorage.setItem(AV_SELECTED_KEY, 'cat');
+
+      if (visibleAvatarDeleteIndex === index) visibleAvatarDeleteIndex = null;
+      else if (visibleAvatarDeleteIndex !== null && visibleAvatarDeleteIndex > index) visibleAvatarDeleteIndex -= 1;
+
+      const selected = getSelectedAvatar();
+      if (selected === removedId) localStorage.setItem(AV_SELECTED_KEY, 'cat');
+      else if (selected.startsWith('custom_')) {
+        const curIdx = Number(selected.replace('custom_', ''));
+        if (curIdx > index) localStorage.setItem(AV_SELECTED_KEY, 'custom_' + (curIdx - 1));
+      }
       renderAvatars();
     }
 
     function renderAvatars() {
       const customList = loadCustomAvatars();
       const selected = getSelectedAvatar();
-      const row = $('avatarRow');
-      row.querySelectorAll('.custom-av-wrap').forEach(el => el.remove());
+      avatarRow.querySelectorAll('.custom-av-wrap').forEach(el => el.remove());
+
       customList.forEach((src, idx) => {
         const id = 'custom_' + idx;
         const wrap = document.createElement('div');
         wrap.className = 'avatar-wrap custom-av-wrap';
+
         const btn = document.createElement('button');
         btn.type = 'button';
         btn.className = 'avatar-circle' + (selected === id ? ' selected' : '');
+        btn.dataset.av = id;
+
         const img = document.createElement('img');
         img.src = src;
+        img.alt = 'Custom avatar';
         btn.appendChild(img);
-        btn.addEventListener('click', e => {
+
+        btn.addEventListener('click', (e) => {
           e.stopPropagation();
-          if (getSelectedAvatar() === id) { visibleAvatarDeleteIndex = visibleAvatarDeleteIndex === idx ? null : idx; renderAvatars(); }
-          else setSelectedAvatar(id);
+          if (getSelectedAvatar() === id) {
+            visibleAvatarDeleteIndex = visibleAvatarDeleteIndex === idx ? null : idx;
+            renderAvatars();
+          } else setSelectedAvatar(id);
         });
         wrap.appendChild(btn);
+
         if (visibleAvatarDeleteIndex === idx) {
-          const del = document.createElement('button');
-          del.type = 'button'; del.className = 'del-av-btn'; del.textContent = dict[lang].del;
-          del.addEventListener('click', e => { e.stopPropagation(); deleteCustomAvatarAt(idx); });
-          wrap.appendChild(del);
+          const delBtn = document.createElement('button');
+          delBtn.type = 'button';
+          delBtn.className = 'del-av-btn';
+          delBtn.textContent = dict[lang].del;
+          delBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            deleteCustomAvatarAt(idx);
+          });
+          wrap.appendChild(delBtn);
         }
-        row.insertBefore(wrap, $('plusWrap'));
+        avatarRow.insertBefore(wrap, plusWrap);
       });
-      row.querySelectorAll('.avatar-circle[data-av]').forEach(btn => btn.classList.toggle('selected', btn.dataset.av === selected));
+
+      avatarRow.querySelectorAll('.avatar-circle[data-av]').forEach(btn => {
+        btn.classList.toggle('selected', btn.dataset.av === selected);
+      });
     }
+
+    avatarRow.querySelectorAll('.avatar-circle[data-av]').forEach(btn => {
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        setSelectedAvatar(btn.dataset.av);
+      });
+    });
+
+    plusAvatarBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      visibleAvatarDeleteIndex = null;
+      renderAvatars();
+      avatarFileInput.value = '';
+      avatarFileInput.click();
+    });
+
+    function compressImageToDataUrl(file, maxSize, callback) {
+      const reader = new FileReader();
+      reader.onload = () => {
+        const img = new Image();
+        img.onload = () => {
+          const canvas = document.createElement('canvas');
+          let w = img.width, h = img.height;
+          if (w > h) { if (w > maxSize) { h = Math.round(h * maxSize / w); w = maxSize; } }
+          else { if (h > maxSize) { w = Math.round(w * maxSize / h); h = maxSize; } }
+          canvas.width = w; canvas.height = h;
+          canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+          callback(canvas.toDataURL('image/jpeg', 0.8));
+        };
+        img.src = reader.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    avatarFileInput.addEventListener('change', () => {
+      const file = avatarFileInput.files && avatarFileInput.files[0];
+      if (!file) return;
+      compressImageToDataUrl(file, 256, (dataUrl) => {
+        const list = loadCustomAvatars();
+        list.push(dataUrl);
+        saveCustomAvatars(list);
+        localStorage.setItem(AV_SELECTED_KEY, 'custom_' + (list.length - 1));
+        visibleAvatarDeleteIndex = null;
+        renderAvatars();
+      });
+    });
 
     function renderProfile() {
       const t = dict[lang];
       const nick = getNick(), username = getUsername(), bio = getBio();
-      $('nickDisplay').textContent = nick || t.noNick;
-      $('usernameDisplay').textContent = username ? '@' + username : t.noUsername;
-      $('bioDisplay').textContent = bio || t.noBio;
-      $('nickToggleBtn').textContent = nick ? t.editNick : t.addNick;
-      $('usernameToggleBtn').textContent = username ? t.editUsername : t.addUsername;
-      $('bioToggleBtn').textContent = bio ? t.editBio : t.addBio;
+      nickDisplay.textContent = nick || t.noNick;
+      usernameDisplay.textContent = username ? '@' + username : t.noUsername;
+      bioDisplay.textContent = bio || t.noBio;
+      nickToggleBtn.textContent = nick ? t.editNick : t.addNick;
+      usernameToggleBtn.textContent = username ? t.editUsername : t.addUsername;
+      bioToggleBtn.textContent = bio ? t.editBio : t.addBio;
+      nickInput.placeholder = t.nickPlaceholder;
+      usernameInput.placeholder = t.usernamePlaceholder;
+      bioInput.placeholder = t.bioPlaceholder;
+      saveNickBtn.textContent = t.save; cancelNickBtn.textContent = t.cancel;
+      saveUsernameBtn.textContent = t.save; cancelUsernameBtn.textContent = t.cancel;
+      saveBioBtn.textContent = t.save; cancelBioBtn.textContent = t.cancel;
       renderAvatars();
     }
 
-    const canManageNews = () => activeChatId !== 'news' || hasManagerAccess();
+    function canManageNews() {
+      return activeChatId !== 'news' || hasManagerAccess();
+    }
 
     function renderComposerBanner() {
       const t = dict[lang];
       const list = loadMsgs(activeChatId);
-      if (!canManageNews()) { $('composerBanner').classList.add('hidden'); return; }
+      if (!canManageNews()) {
+        composerBanner.classList.add('hidden');
+        return;
+      }
       if (editingMsgIndex !== null && list[editingMsgIndex]) {
-        $('composerBanner').classList.remove('hidden');
-        $('composerBannerText').textContent = t.editPrefix + list[editingMsgIndex].text;
+        composerBanner.classList.remove('hidden');
+        composerBannerText.textContent = t.editPrefix + list[editingMsgIndex].text;
       } else if (replyToIndex !== null && list[replyToIndex]) {
-        $('composerBanner').classList.remove('hidden');
-        $('composerBannerText').textContent = t.replyPrefix + list[replyToIndex].text;
+        composerBanner.classList.remove('hidden');
+        composerBannerText.textContent = t.replyPrefix + list[replyToIndex].text;
       } else {
-        $('composerBanner').classList.add('hidden');
+        composerBanner.classList.add('hidden');
+        composerBannerText.textContent = '';
       }
     }
 
     function applyLang() {
       const t = dict[lang];
       document.documentElement.lang = lang;
-      $('pillChats').textContent = t.chats;
-      $('pillSettings').textContent = t.settings;
-      $('pillProfile').textContent = t.profile;
-      $('langLabel').textContent = t.langLabel;
-      $('themeLabel').textContent = t.themeLabel;
-      $('themeDarkBtn').textContent = t.themeDark;
-      $('themeLightBtn').textContent = t.themeLight;
-      $('favTitle').textContent = t.fav;
-      $('newsTitle').textContent = getNewsTitle();
-      $('msgInput').placeholder = t.placeholder;
-      $('codeModalTitle').textContent = t.codeTitle;
-      $('renameModalTitle').textContent = t.renameTitle;
-      document.querySelectorAll('.lang-btn').forEach(b => b.classList.toggle('active', b.dataset.lang === lang));
-      const fav = loadMsgs('fav'), news = loadMsgs('news');
-      $('favPreview').textContent = fav.length ? fav[fav.length - 1].text : t.noMsgs;
-      $('newsPreview').textContent = news.length ? news[news.length - 1].text : t.noMsgs;
+      pillChats.textContent = t.chats;
+      pillSettings.textContent = t.settings;
+      pillProfile.textContent = t.profile;
+      langLabel.textContent = t.langLabel;
+      themeLabel.textContent = t.themeLabel;
+      themeDarkBtn.textContent = t.themeDark;
+      themeLightBtn.textContent = t.themeLight;
+      favTitle.textContent = t.fav;
+      newsTitle.textContent = getNewsTitle();
+      msgInput.placeholder = t.placeholder;
+      codeModalTitle.textContent = t.codeTitle;
+      renameModalTitle.textContent = t.renameTitle;
+      codeCancelBtn.textContent = t.cancel;
+      renameSaveBtn.textContent = t.save;
+      renameCancelBtn.textContent = t.cancel;
+
+      document.querySelectorAll('.lang-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.lang === lang);
+      });
+
+      const favList = loadMsgs('fav');
+      favPreview.textContent = favList.length ? favList[favList.length - 1].text : t.noMsgs;
+      const newsList = loadMsgs('news');
+      newsPreview.textContent = newsList.length ? newsList[newsList.length - 1].text : t.noMsgs;
+
       if (currentView === 'chat') {
         const isNews = activeChatId === 'news';
-        $('headerTitle').textContent = isNews ? getNewsTitle() : t.fav;
-        $('renameChatBtn').classList.toggle('hidden', !(isNews && hasManagerAccess()));
-        $('inputBar').classList.toggle('hidden', isNews && !hasManagerAccess());
+        headerTitle.textContent = isNews ? getNewsTitle() : t.fav;
+        renameChatBtn.classList.toggle('hidden', !(isNews && hasManagerAccess()));
+        inputBar.classList.toggle('hidden', isNews && !hasManagerAccess());
       } else {
-        $('headerTitle').textContent = 'KEEPER';
-        $('renameChatBtn').classList.add('hidden');
+        headerTitle.textContent = 'KEEPER';
+        renameChatBtn.classList.add('hidden');
       }
+
       renderProfile();
       renderComposerBanner();
       if (currentView === 'chat') renderMessages();
@@ -613,31 +1209,70 @@
     function setView(view, chatId = 'fav') {
       currentView = view;
       if (view === 'chat') activeChatId = chatId;
-      $('pillChats').classList.toggle('active', view === 'chats');
-      $('pillSettings').classList.toggle('active', view === 'settings');
-      $('pillProfile').classList.toggle('active', view === 'profile');
-      $('tabChats').classList.toggle('hidden', view !== 'chats');
-      $('tabSettings').classList.toggle('hidden', view !== 'settings');
-      $('tabProfile').classList.toggle('hidden', view !== 'profile');
-      $('chatScreen').classList.toggle('hidden', view !== 'chat');
-      $('pillBar').classList.toggle('hidden', view === 'chat');
-      $('backBtn').classList.toggle('hidden', view !== 'chat');
-      $('headerBadge').classList.toggle('hidden', view === 'chat');
-      $('versionTag').classList.toggle('hidden', view === 'chat');
-      visibleAvatarDeleteIndex = null; activeMsgMenuIndex = null; replyToIndex = null; editingMsgIndex = null;
-      $('msgInput').value = '';
+
+      pillChats.classList.toggle('active', view === 'chats');
+      pillSettings.classList.toggle('active', view === 'settings');
+      pillProfile.classList.toggle('active', view === 'profile');
+
+      tabChats.classList.toggle('hidden', view !== 'chats');
+      tabSettings.classList.toggle('hidden', view !== 'settings');
+      tabProfile.classList.toggle('hidden', view !== 'profile');
+      chatScreen.classList.toggle('hidden', view !== 'chat');
+      pillBar.classList.toggle('hidden', view === 'chat');
+
+      backBtn.classList.toggle('hidden', view !== 'chat');
+      headerBadge.classList.toggle('hidden', view === 'chat');
+      document.getElementById('versionTag').classList.toggle('hidden', view === 'chat');
+
+      visibleAvatarDeleteIndex = null;
+      activeMsgMenuIndex = null;
+      replyToIndex = null;
+      editingMsgIndex = null;
+      msgInput.value = '';
+
+      if (view === 'chat') {
+        renderMessages();
+        if (chatId === 'news') syncNewsFromCloud();
+      }
       applyLang();
-      if (view === 'chat' && chatId === 'news') syncNewsFromCloud();
+    }
+
+    function fallbackCopy(text) {
+      try {
+        const ta = document.createElement('textarea');
+        ta.value = text; ta.setAttribute('readonly', '');
+        ta.style.position = 'fixed'; ta.style.top = '-9999px'; ta.style.left = '-9999px';
+        document.body.appendChild(ta); ta.focus(); ta.select();
+        ta.setSelectionRange(0, ta.value.length);
+        const ok = document.execCommand('copy');
+        document.body.removeChild(ta);
+        return ok;
+      } catch { return false; }
+    }
+
+    async function copyText(text) {
+      let ok = false;
+      if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+        try { await navigator.clipboard.writeText(text); ok = true; }
+        catch { ok = fallbackCopy(text); }
+      } else ok = fallbackCopy(text);
+      showToast(ok ? dict[lang].copied : dict[lang].copyFail, 1500);
     }
 
     function toggleReaction(msgIndex, emoji) {
       const list = loadMsgs(activeChatId);
       const msg = list[msgIndex];
       if (!msg) return;
-      if (msg.myReaction === emoji) { msg.reactions[emoji] = Math.max(0, (msg.reactions[emoji] || 0) - 1); msg.myReaction = ''; }
-      else {
-        if (msg.myReaction) msg.reactions[msg.myReaction] = Math.max(0, (msg.reactions[msg.myReaction] || 0) - 1);
-        msg.myReaction = emoji; msg.reactions[emoji] = (msg.reactions[emoji] || 0) + 1;
+
+      if (msg.myReaction === emoji) {
+        msg.reactions[emoji] = Math.max(0, (msg.reactions[emoji] || 0) - 1);
+        msg.myReaction = '';
+      } else {
+        if (msg.myReaction) {
+          msg.reactions[msg.myReaction] = Math.max(0, (msg.reactions[msg.myReaction] || 0) - 1);
+        }
+        msg.myReaction = emoji;
+        msg.reactions[emoji] = (msg.reactions[emoji] || 0) + 1;
       }
       saveMsgs(list, activeChatId);
       renderMessages();
@@ -648,23 +1283,346 @@
       const isNews = activeChatId === 'news';
       const allowManage = canManageNews();
       const list = loadMsgs(activeChatId);
-      const box = $('messages');
-      box.innerHTML = '';
+      messagesEl.innerHTML = '';
+
       if (!list.length) {
         const empty = document.createElement('div');
         empty.className = 'empty';
         empty.textContent = isNews ? t.emptyNewsHint : t.emptyHint;
-        box.appendChild(empty);
+        messagesEl.appendChild(empty);
         return;
       }
+
       list.forEach((msg, idx) => {
-        const wrap = document.createElement('div'); wrap.className = 'msg-wrap';
+        const wrap = document.createElement('div');
+        wrap.className = 'msg-wrap';
+
         const bubble = document.createElement('div');
         bubble.className = 'msg' + (activeMsgMenuIndex === idx ? ' selected' : '');
-        if (msg.replyTo) { const q = document.createElement('div'); q.className = 'reply-quote'; q.textContent = msg.replyTo; bubble.appendChild(q); }
-        const tn = document.createElement('div'); tn.textContent = msg.text; bubble.appendChild(tn);
-        const ft = document.createElement('div'); ft.className = 'msg-footer'; if (msg.edited) ft.textContent = t.edited; bubble.appendChild(ft);
-        bubble.addEventListener('click', e => { e.stopPropagation(); activeMsgMenuIndex = activeMsgMenuIndex === idx ? null : idx; renderMessages(); });
+
+        if (msg.replyTo) {
+          const quote = document.createElement('div');
+          quote.className = 'reply-quote';
+          quote.textContent = msg.replyTo;
+          bubble.appendChild(quote);
+        }
+
+        const textNode = document.createElement('div');
+        textNode.textContent = msg.text;
+        bubble.appendChild(textNode);
+
+        const footer = document.createElement('div');
+        footer.className = 'msg-footer';
+        if (msg.edited) footer.textContent = t.edited;
+        bubble.appendChild(footer);
+
+        bubble.addEventListener('click', (e) => {
+          e.stopPropagation();
+          activeMsgMenuIndex = activeMsgMenuIndex === idx ? null : idx;
+          renderMessages();
+        });
         wrap.appendChild(bubble);
 
-        const chips =
+        const activeChips = REACTIONS.filter(e => (msg.reactions[e] || 0) > 0);
+        if (activeChips.length) {
+          const bar = document.createElement('div');
+          bar.className = 'reactions-bar';
+          activeChips.forEach(emoji => {
+            const chip = document.createElement('button');
+            chip.type = 'button';
+            chip.className = 'reaction-chip' + (msg.myReaction === emoji ? ' active' : '');
+            chip.textContent = emoji + ' ' + msg.reactions[emoji];
+            chip.addEventListener('click', (e) => {
+              e.stopPropagation();
+              toggleReaction(idx, emoji);
+            });
+            bar.appendChild(chip);
+          });
+          wrap.appendChild(bar);
+        }
+
+        if (activeMsgMenuIndex === idx) {
+          const picker = document.createElement('div');
+          picker.className = 'reaction-picker';
+          picker.addEventListener('click', (e) => e.stopPropagation());
+          REACTIONS.forEach(emoji => {
+            const rBtn = document.createElement('button');
+            rBtn.type = 'button';
+            rBtn.className = 'reaction-btn' + (msg.myReaction === emoji ? ' active' : '');
+            rBtn.textContent = emoji;
+            rBtn.addEventListener('click', () => {
+              toggleReaction(idx, emoji);
+              activeMsgMenuIndex = null;
+              renderMessages();
+            });
+            picker.appendChild(rBtn);
+          });
+          wrap.appendChild(picker);
+
+          const actions = document.createElement('div');
+          actions.className = 'msg-actions';
+          actions.addEventListener('click', (e) => e.stopPropagation());
+
+          const copyBtn = document.createElement('button');
+          copyBtn.type = 'button';
+          copyBtn.className = 'msg-act-btn';
+          copyBtn.textContent = t.copy;
+          copyBtn.addEventListener('click', async () => {
+            await copyText(msg.text);
+            activeMsgMenuIndex = null;
+            renderMessages();
+          });
+          actions.appendChild(copyBtn);
+
+          if (allowManage) {
+            const delBtn = document.createElement('button');
+            delBtn.type = 'button';
+            delBtn.className = 'msg-act-btn danger';
+            delBtn.textContent = t.del;
+            delBtn.addEventListener('click', async () => {
+              const next = loadMsgs(activeChatId);
+              const removed = next[idx];
+              next.splice(idx, 1);
+              saveMsgs(next, activeChatId);
+              activeMsgMenuIndex = null;
+              if (editingMsgIndex === idx) { editingMsgIndex = null; msgInput.value = ''; }
+              if (replyToIndex === idx) replyToIndex = null;
+              renderMessages();
+              applyLang();
+              if (activeChatId === 'news' && sb && removed && removed.id != null) {
+                await sb.from('news_messages').delete().eq('id', removed.id);
+              }
+            });
+
+            const replyBtn = document.createElement('button');
+            replyBtn.type = 'button';
+            replyBtn.className = 'msg-act-btn';
+            replyBtn.textContent = t.reply;
+            replyBtn.addEventListener('click', () => {
+              editingMsgIndex = null; replyToIndex = idx; activeMsgMenuIndex = null;
+              renderComposerBanner(); renderMessages(); msgInput.focus();
+            });
+
+            const editBtn = document.createElement('button');
+            editBtn.type = 'button';
+            editBtn.className = 'msg-act-btn';
+            editBtn.textContent = t.edit;
+            editBtn.addEventListener('click', () => {
+              replyToIndex = null; editingMsgIndex = idx; activeMsgMenuIndex = null;
+              msgInput.value = msg.text;
+              renderComposerBanner(); renderMessages(); msgInput.focus();
+            });
+
+            actions.prepend(delBtn);
+            actions.append(replyBtn, editBtn);
+          }
+
+          wrap.appendChild(actions);
+        }
+
+        messagesEl.appendChild(wrap);
+      });
+
+      messagesEl.scrollTop = messagesEl.scrollHeight;
+    }
+
+    document.addEventListener('click', () => {
+      let needRender = false;
+      if (visibleAvatarDeleteIndex !== null) { visibleAvatarDeleteIndex = null; needRender = true; }
+      if (activeMsgMenuIndex !== null) { activeMsgMenuIndex = null; needRender = true; }
+      if (needRender) {
+        if (currentView === 'profile') renderAvatars();
+        if (currentView === 'chat') renderMessages();
+      }
+    });
+
+    secretDotBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      codeInput.value = '';
+      codeModal.classList.remove('hidden');
+      codeInput.focus();
+    });
+
+    function closeCodeModal() { codeModal.classList.add('hidden'); codeInput.value = ''; }
+    function submitCodeModal() {
+      const code = codeInput.value.trim();
+      closeCodeModal();
+      if (code === MANAGER_CODE) {
+        localStorage.setItem(MANAGER_ACCESS_KEY, '1');
+        showToast(dict[lang].managerGranted, 2500);
+        applyLang();
+      }
+    }
+
+    codeModalCard.addEventListener('click', (e) => e.stopPropagation());
+    codeModal.addEventListener('click', closeCodeModal);
+    codeCancelBtn.addEventListener('click', closeCodeModal);
+    codeSubmitBtn.addEventListener('click', submitCodeModal);
+    codeInput.addEventListener('keydown', (e) => { if (e.key === 'Enter') submitCodeModal(); });
+
+    renameChatBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      if (activeChatId !== 'news' || !hasManagerAccess()) return;
+      renameInput.value = getNewsTitle();
+      renameModal.classList.remove('hidden');
+      renameInput.focus();
+    });
+
+    function closeRenameModal() { renameModal.classList.add('hidden'); }
+    function saveRenameModal() {
+      const val = renameInput.value.trim();
+      if (val) localStorage.setItem(NEWS_TITLE_KEY, val);
+      else localStorage.removeItem(NEWS_TITLE_KEY);
+      closeRenameModal();
+      applyLang();
+    }
+
+    renameModalCard.addEventListener('click', (e) => e.stopPropagation());
+    renameModal.addEventListener('click', closeRenameModal);
+    renameCancelBtn.addEventListener('click', closeRenameModal);
+    renameSaveBtn.addEventListener('click', saveRenameModal);
+    renameInput.addEventListener('keydown', (e) => { if (e.key === 'Enter') saveRenameModal(); });
+
+    composerCancelBtn.addEventListener('click', () => {
+      if (editingMsgIndex !== null) msgInput.value = '';
+      editingMsgIndex = null; replyToIndex = null;
+      renderComposerBanner();
+    });
+
+    pillChats.addEventListener('click', () => setView('chats'));
+    pillSettings.addEventListener('click', () => setView('settings'));
+    pillProfile.addEventListener('click', () => setView('profile'));
+    document.getElementById('openFav').addEventListener('click', () => setView('chat', 'fav'));
+    openNews.addEventListener('click', () => setView('chat', 'news'));
+    backBtn.addEventListener('click', () => setView('chats'));
+
+    document.querySelectorAll('.lang-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        lang = btn.dataset.lang;
+        localStorage.setItem(LANG_KEY, lang);
+        applyLang();
+      });
+    });
+
+    themeDarkBtn.addEventListener('click', () => { theme = 'dark'; localStorage.setItem(THEME_KEY, theme); applyTheme(); });
+    themeLightBtn.addEventListener('click', () => { theme = 'light'; localStorage.setItem(THEME_KEY, theme); applyTheme(); });
+
+    function hideAllProfileForms() {
+      nickForm.classList.add('hidden');
+      usernameForm.classList.add('hidden');
+      bioForm.classList.add('hidden');
+      usernameError.classList.add('hidden');
+    }
+
+    nickToggleBtn.addEventListener('click', () => {
+      hideAllProfileForms();
+      nickInput.value = getNick();
+      nickForm.classList.remove('hidden');
+      nickInput.focus();
+    });
+    cancelNickBtn.addEventListener('click', () => nickForm.classList.add('hidden'));
+    function saveNickname() { setNick(nickInput.value.trim()); nickForm.classList.add('hidden'); renderProfile(); }
+    saveNickBtn.addEventListener('click', saveNickname);
+    nickInput.addEventListener('keydown', e => { if (e.key === 'Enter') saveNickname(); });
+
+    usernameToggleBtn.addEventListener('click', () => {
+      hideAllProfileForms();
+      usernameInput.value = getUsername();
+      usernameForm.classList.remove('hidden');
+      usernameInput.focus();
+    });
+    cancelUsernameBtn.addEventListener('click', () => {
+      usernameForm.classList.add('hidden');
+      usernameError.classList.add('hidden');
+    });
+    function saveUsername() {
+      const val = usernameInput.value.trim().replace(/^@+/, '');
+      if (!val) {
+        setUsername('');
+        usernameForm.classList.add('hidden');
+        usernameError.classList.add('hidden');
+        renderProfile();
+        return;
+      }
+      if (!isValidUsername(val)) {
+        usernameError.textContent = dict[lang].usernameErr;
+        usernameError.classList.remove('hidden');
+        return;
+      }
+      setUsername(val);
+      usernameForm.classList.add('hidden');
+      usernameError.classList.add('hidden');
+      renderProfile();
+    }
+    saveUsernameBtn.addEventListener('click', saveUsername);
+    usernameInput.addEventListener('keydown', e => { if (e.key === 'Enter') saveUsername(); });
+
+    bioToggleBtn.addEventListener('click', () => {
+      hideAllProfileForms();
+      bioInput.value = getBio();
+      bioForm.classList.remove('hidden');
+      bioInput.focus();
+    });
+    cancelBioBtn.addEventListener('click', () => bioForm.classList.add('hidden'));
+    function saveBio() { setBio(bioInput.value.trim()); bioForm.classList.add('hidden'); renderProfile(); }
+    saveBioBtn.addEventListener('click', saveBio);
+    bioInput.addEventListener('keydown', e => { if (e.key === 'Enter') saveBio(); });
+
+    async function sendMsg() {
+      if (!canManageNews()) return;
+      const text = msgInput.value.trim();
+      if (!text) return;
+      const list = loadMsgs(activeChatId);
+
+      if (editingMsgIndex !== null && list[editingMsgIndex]) {
+        const target = list[editingMsgIndex];
+        target.text = text;
+        target.edited = true;
+        editingMsgIndex = null;
+        saveMsgs(list, activeChatId);
+        msgInput.value = '';
+        renderComposerBanner();
+        renderMessages();
+        applyLang();
+        if (activeChatId === 'news' && sb && target.id != null) {
+          await sb.from('news_messages').update({ text, edited: true }).eq('id', target.id);
+        }
+        return;
+      }
+
+      const replyQuote = (replyToIndex !== null && list[replyToIndex]) ? list[replyToIndex].text : '';
+      const newItem = { id: null, text, edited: false, replyTo: replyQuote, reactions: normalizeReactions(null), myReaction: '' };
+      list.push(newItem);
+      replyToIndex = null;
+
+      saveMsgs(list, activeChatId);
+      msgInput.value = '';
+      renderComposerBanner();
+      renderMessages();
+      applyLang();
+
+      if (activeChatId === 'news' && sb) {
+        const { data, error } = await sb
+          .from('news_messages')
+          .insert([{ text, reply_to: replyQuote, edited: false }])
+          .select()
+          .single();
+        if (!error && data) {
+          const updated = loadMsgs('news');
+          const last = updated[updated.length - 1];
+          if (last) last.id = data.id;
+          saveMsgs(updated, 'news');
+        }
+      }
+    }
+
+    sendBtn.addEventListener('click', sendMsg);
+    msgInput.addEventListener('keydown', e => { if (e.key === 'Enter') sendMsg(); });
+
+    applyTheme();
+    applyLang();
+    syncNewsFromCloud();
+    subscribeNewsRealtime();
+  </script>
+</body>
+</html>
