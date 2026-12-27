@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>KEEPER</title>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
     :root {
       --bg: #0f172a;
@@ -551,7 +552,7 @@
     <div class="header-right">
       <button class="icon-btn hidden" id="renameChatBtn" title="Rename">✎</button>
       <span class="badge" id="headerBadge">BETA</span>
-      <span class="version-tag" id="versionTag">1.2.0</span>
+      <span class="version-tag" id="versionTag">1.2.1</span>
     </div>
   </header>
 
@@ -692,6 +693,12 @@
       tg.ready();
       tg.expand();
     }
+
+    const SUPABASE_URL = 'https://klwoflyfthbzynqqpwyw.supabase.co';
+    const SUPABASE_KEY = 'sb_publishable_ZCp9qhGuHWToZ10VchEGaw_mL0fRv0O';
+    const sb = (window.supabase && typeof window.supabase.createClient === 'function')
+      ? window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY)
+      : null;
 
     const STORAGE_KEY = 'keeper_fav_messages_v1';
     const LANG_KEY = 'keeper_lang_v1';
@@ -886,7 +893,7 @@
 
     function normalizeMsg(item) {
       if (typeof item === 'string') {
-        return { text: item, edited: false, replyTo: '', reactions: normalizeReactions(null), myReaction: '' };
+        return { id: null, text: item, edited: false, replyTo: '', reactions: normalizeReactions(null), myReaction: '' };
       }
       let myReaction = '';
       if (typeof item.myReaction === 'string' && REACTIONS.includes(item.myReaction)) {
@@ -895,9 +902,10 @@
         myReaction = item.myReactions[0];
       }
       return {
-        text: String(item && item.text ? item.text : ''),
+        id: item && item.id != null ? item.id : null,
+        text: String(item && (item.text ?? item.content) ? (item.text ?? item.content) : ''),
         edited: Boolean(item && item.edited),
-        replyTo: item && item.replyTo ? String(item.replyTo) : '',
+        replyTo: item && (item.replyTo ?? item.reply_to) ? String(item.replyTo ?? item.reply_to) : '',
         reactions: normalizeReactions(item && item.reactions),
         myReaction
       };
@@ -917,6 +925,46 @@
     }
     function saveMsgs(list, chatId = activeChatId) {
       localStorage.setItem(getStorageKeyForChat(chatId), JSON.stringify(list));
+    }
+
+    async function syncNewsFromCloud() {
+      if (!sb) return;
+      try {
+        const { data, error } = await sb
+          .from('news_messages')
+          .select('*')
+          .order('created_at', { ascending: true })
+          .limit(200);
+        if (error || !Array.isArray(data)) return;
+
+        const localNews = loadMsgs('news');
+        const normalized = data.map((row, i) => {
+          const prev = localNews.find(m => m.id != null && m.id === row.id) || localNews[i];
+          return {
+            id: row.id,
+            text: String(row.text ?? row.content ?? ''),
+            edited: Boolean(row.edited),
+            replyTo: String(row.reply_to ?? row.replyTo ?? ''),
+            reactions: normalizeReactions(row.reactions || (prev && prev.reactions)),
+            myReaction: (prev && prev.myReaction) || ''
+          };
+        });
+        saveMsgs(normalized, 'news');
+        if (currentView === 'chat' && activeChatId === 'news') renderMessages();
+        const newsList = loadMsgs('news');
+        newsPreview.textContent = newsList.length ? newsList[newsList.length - 1].text : dict[lang].noMsgs;
+      } catch {}
+    }
+
+    function subscribeNewsRealtime() {
+      if (!sb) return;
+      try {
+        sb.channel('keeper-news-live')
+          .on('postgres_changes', { event: '*', schema: 'public', table: 'news_messages' }, () => {
+            syncNewsFromCloud();
+          })
+          .subscribe();
+      } catch {}
     }
 
     function hasManagerAccess() {
@@ -1182,7 +1230,10 @@
       editingMsgIndex = null;
       msgInput.value = '';
 
-      if (view === 'chat') renderMessages();
+      if (view === 'chat') {
+        renderMessages();
+        if (chatId === 'news') syncNewsFromCloud();
+      }
       applyLang();
     }
 
@@ -1328,8 +1379,9 @@
             delBtn.type = 'button';
             delBtn.className = 'msg-act-btn danger';
             delBtn.textContent = t.del;
-            delBtn.addEventListener('click', () => {
+            delBtn.addEventListener('click', async () => {
               const next = loadMsgs(activeChatId);
+              const removed = next[idx];
               next.splice(idx, 1);
               saveMsgs(next, activeChatId);
               activeMsgMenuIndex = null;
@@ -1337,6 +1389,9 @@
               if (replyToIndex === idx) replyToIndex = null;
               renderMessages();
               applyLang();
+              if (activeChatId === 'news' && sb && removed && removed.id != null) {
+                await sb.from('news_messages').delete().eq('id', removed.id);
+              }
             });
 
             const replyBtn = document.createElement('button');
@@ -1513,27 +1568,52 @@
     saveBioBtn.addEventListener('click', saveBio);
     bioInput.addEventListener('keydown', e => { if (e.key === 'Enter') saveBio(); });
 
-    function sendMsg() {
+    async function sendMsg() {
       if (!canManageNews()) return;
       const text = msgInput.value.trim();
       if (!text) return;
       const list = loadMsgs(activeChatId);
 
       if (editingMsgIndex !== null && list[editingMsgIndex]) {
-        list[editingMsgIndex].text = text;
-        list[editingMsgIndex].edited = true;
+        const target = list[editingMsgIndex];
+        target.text = text;
+        target.edited = true;
         editingMsgIndex = null;
-      } else {
-        const replyQuote = (replyToIndex !== null && list[replyToIndex]) ? list[replyToIndex].text : '';
-        list.push({ text, edited: false, replyTo: replyQuote, reactions: normalizeReactions(null), myReaction: '' });
-        replyToIndex = null;
+        saveMsgs(list, activeChatId);
+        msgInput.value = '';
+        renderComposerBanner();
+        renderMessages();
+        applyLang();
+        if (activeChatId === 'news' && sb && target.id != null) {
+          await sb.from('news_messages').update({ text, edited: true }).eq('id', target.id);
+        }
+        return;
       }
+
+      const replyQuote = (replyToIndex !== null && list[replyToIndex]) ? list[replyToIndex].text : '';
+      const newItem = { id: null, text, edited: false, replyTo: replyQuote, reactions: normalizeReactions(null), myReaction: '' };
+      list.push(newItem);
+      replyToIndex = null;
 
       saveMsgs(list, activeChatId);
       msgInput.value = '';
       renderComposerBanner();
       renderMessages();
       applyLang();
+
+      if (activeChatId === 'news' && sb) {
+        const { data, error } = await sb
+          .from('news_messages')
+          .insert([{ text, reply_to: replyQuote, edited: false }])
+          .select()
+          .single();
+        if (!error && data) {
+          const updated = loadMsgs('news');
+          const last = updated[updated.length - 1];
+          if (last) last.id = data.id;
+          saveMsgs(updated, 'news');
+        }
+      }
     }
 
     sendBtn.addEventListener('click', sendMsg);
@@ -1541,6 +1621,8 @@
 
     applyTheme();
     applyLang();
+    syncNewsFromCloud();
+    subscribeNewsRealtime();
   </script>
 </body>
 </html>
