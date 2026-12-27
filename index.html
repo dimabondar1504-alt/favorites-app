@@ -41,21 +41,22 @@
       padding: 0 6px 0 0;
     }
     .pill-bar {
-      position: relative;
       display: flex;
       justify-content: center;
       align-items: center;
-      padding: 10px 16px;
+      gap: 8px;
+      padding: 10px 12px;
       background: #0f172a;
       border-bottom: 1px solid #1e293b;
+      flex-wrap: wrap;
     }
     .pill-cloud {
-      padding: 7px 16px;
+      padding: 7px 14px;
       border-radius: 999px;
       background: #1e293b;
       border: 1px solid #334155;
       color: #cbd5e1;
-      font-size: 14px;
+      font-size: 13px;
       font-weight: 600;
       cursor: pointer;
     }
@@ -64,9 +65,483 @@
       border-color: #3b82f6;
       color: #fff;
     }
-    .pill-cloud.settings-pill {
-      position: absolute;
-      right: 16px;
-      padding: 7px 12px;
-      font-size: 13px;
+    main { flex: 1; overflow-y: auto; display: flex; flex-direction: column; }
+    .chat-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 16px;
+      cursor: pointer;
+      border-bottom: 1px solid #1e293b;
     }
+    .chat-item:active { background: #1e293b; }
+    .avatar {
+      width: 46px;
+      height: 46px;
+      border-radius: 50%;
+      background: #2b5278;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 21px;
+      flex-shrink: 0;
+    }
+    .chat-meta { flex: 1; min-width: 0; }
+    .chat-title { font-weight: 600; font-size: 15px; }
+    .chat-preview {
+      color: #94a3b8;
+      font-size: 13px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      margin-top: 2px;
+    }
+    .settings-box {
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .section-label {
+      font-size: 13px;
+      color: #94a3b8;
+      font-weight: 600;
+    }
+    .lang-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+    .lang-btn {
+      padding: 13px 14px;
+      border-radius: 16px;
+      border: 1px solid #334155;
+      background: #1e293b;
+      color: #f8fafc;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      text-align: center;
+    }
+    .lang-btn.active {
+      border-color: #3b82f6;
+      background: #2563eb;
+      color: #fff;
+    }
+    .profile-box {
+      padding: 28px 18px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+    }
+    .white-circle {
+      width: 104px;
+      height: 104px;
+      border-radius: 50%;
+      background: #ffffff;
+      border: 3px solid #334155;
+      flex-shrink: 0;
+    }
+    .nick-display {
+      font-size: 20px;
+      font-weight: 700;
+      color: #f8fafc;
+      min-height: 26px;
+      text-align: center;
+    }
+    .nick-btn {
+      padding: 12px 22px;
+      border-radius: 16px;
+      border: 1px solid #3b82f6;
+      background: #1e293b;
+      color: #f8fafc;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .nick-btn:active { background: #2563eb; }
+    .nick-form {
+      width: 100%;
+      max-width: 340px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .nick-actions {
+      display: flex;
+      gap: 8px;
+    }
+    .save-btn {
+      flex: 1;
+      padding: 11px 14px;
+      border-radius: 14px;
+      border: none;
+      background: #2563eb;
+      color: #fff;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .cancel-btn {
+      padding: 11px 14px;
+      border-radius: 14px;
+      border: 1px solid #334155;
+      background: #1e293b;
+      color: #cbd5e1;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .messages {
+      flex: 1;
+      overflow-y: auto;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      background: #0b1120;
+    }
+    .empty { text-align: center; color: #64748b; margin-top: 30px; font-size: 14px; }
+    .msg {
+      max-width: 82%;
+      background: #2563eb;
+      padding: 9px 13px;
+      border-radius: 14px;
+      align-self: flex-end;
+      word-wrap: break-word;
+      font-size: 15px;
+    }
+    .input-bar {
+      display: flex;
+      gap: 8px;
+      padding: 10px;
+      background: #1e293b;
+      border-top: 1px solid #334155;
+    }
+    input {
+      flex: 1;
+      padding: 11px 14px;
+      border-radius: 20px;
+      border: none;
+      background: #0f172a;
+      color: #fff;
+      font-size: 15px;
+      outline: none;
+    }
+    button.send {
+      padding: 0 16px;
+      border-radius: 20px;
+      border: none;
+      background: #3b82f6;
+      color: #fff;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-left">
+      <button class="back-btn hidden" id="backBtn">←</button>
+      <span id="headerTitle">KEEPER</span>
+    </div>
+    <span class="badge" id="headerBadge">BETA</span>
+  </header>
+
+  <div class="pill-bar" id="pillBar">
+    <button class="pill-cloud active" id="pillChats">Чаты</button>
+    <button class="pill-cloud" id="pillSettings">Настройки</button>
+    <button class="pill-cloud" id="pillProfile">Профиль</button>
+  </div>
+
+  <main id="tabChats">
+    <div class="chat-item" id="openFav">
+      <div class="avatar">⭐</div>
+      <div class="chat-meta">
+        <div class="chat-title" id="favTitle">Избранное</div>
+        <div class="chat-preview" id="favPreview">Пока нет сообщений</div>
+      </div>
+    </div>
+  </main>
+
+  <main id="tabSettings" class="hidden">
+    <div class="settings-box">
+      <div class="section-label" id="langLabel">Язык</div>
+      <div class="lang-grid">
+        <button class="lang-btn active" data-lang="ru">Русский</button>
+        <button class="lang-btn" data-lang="en">English</button>
+        <button class="lang-btn" data-lang="uk">Українська</button>
+        <button class="lang-btn" data-lang="zh">中文</button>
+      </div>
+    </div>
+  </main>
+
+  <main id="tabProfile" class="hidden">
+    <div class="profile-box">
+      <div class="white-circle" aria-label="Avatar"></div>
+      <div class="nick-display" id="nickDisplay"></div>
+      <button class="nick-btn" id="nickToggleBtn">Добавить ник</button>
+
+      <div class="nick-form hidden" id="nickForm">
+        <input id="nickInput" type="text" maxlength="32" placeholder="Введите ник..." />
+        <div class="nick-actions">
+          <button class="save-btn" id="saveNickBtn">Сохранить</button>
+          <button class="cancel-btn" id="cancelNickBtn">Отмена</button>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <section id="chatScreen" class="hidden" style="flex:1;display:flex;flex-direction:column;">
+    <div class="messages" id="messages"></div>
+    <div class="input-bar">
+      <input id="msgInput" type="text" placeholder="Написать сообщение..." />
+      <button class="send" id="sendBtn">➤</button>
+    </div>
+  </section>
+
+  <script>
+    const tg = window.Telegram && window.Telegram.WebApp;
+    if (tg) {
+      tg.ready();
+      tg.expand();
+    }
+
+    const STORAGE_KEY = 'keeper_fav_messages_v1';
+    const LANG_KEY = 'keeper_lang_v1';
+    const NICK_KEY = 'keeper_nickname_v1';
+
+    const dict = {
+      ru: {
+        chats: 'Чаты',
+        settings: 'Настройки',
+        profile: 'Профиль',
+        langLabel: 'Язык',
+        fav: 'Избранное',
+        noMsgs: 'Пока нет сообщений',
+        emptyHint: 'Пока нет сообщений — напиши первое снизу.',
+        placeholder: 'Написать сообщение...',
+        addNick: 'Добавить ник',
+        editNick: 'Изменить ник',
+        nickPlaceholder: 'Введите ник...',
+        save: 'Сохранить',
+        cancel: 'Отмена',
+        noNick: 'Ник не задан'
+      },
+      en: {
+        chats: 'Chats',
+        settings: 'Settings',
+        profile: 'Profile',
+        langLabel: 'Language',
+        fav: 'Favorites',
+        noMsgs: 'No messages yet',
+        emptyHint: 'No messages yet — send the first one below.',
+        placeholder: 'Write a message...',
+        addNick: 'Add nickname',
+        editNick: 'Edit nickname',
+        nickPlaceholder: 'Enter nickname...',
+        save: 'Save',
+        cancel: 'Cancel',
+        noNick: 'No nickname set'
+      },
+      uk: {
+        chats: 'Чати',
+        settings: 'Налаштування',
+        profile: 'Профіль',
+        langLabel: 'Мова',
+        fav: 'Обране',
+        noMsgs: 'Поки немає повідомлень',
+        emptyHint: 'Поки немає повідомлень — напиши перше знизу.',
+        placeholder: 'Написати повідомлення...',
+        addNick: 'Додати нік',
+        editNick: 'Змінити нік',
+        nickPlaceholder: 'Введіть нік...',
+        save: 'Зберегти',
+        cancel: 'Скасувати',
+        noNick: 'Нік не задано'
+      },
+      zh: {
+        chats: '聊天',
+        settings: '设置',
+        profile: '个人资料',
+        langLabel: '语言',
+        fav: '收藏',
+        noMsgs: '暂无消息',
+        emptyHint: '暂无消息 — 在下方发送第一条。',
+        placeholder: '输入消息...',
+        addNick: '添加昵称',
+        editNick: '修改昵称',
+        nickPlaceholder: '输入昵称...',
+        save: '保存',
+        cancel: '取消',
+        noNick: '未设置昵称'
+      }
+    };
+
+    const allowedLangs = ['ru', 'en', 'uk', 'zh'];
+    const savedLang = localStorage.getItem(LANG_KEY);
+    let lang = allowedLangs.includes(savedLang) ? savedLang : 'ru';
+    let currentView = 'chats';
+
+    const pillBar = document.getElementById('pillBar');
+    const pillChats = document.getElementById('pillChats');
+    const pillSettings = document.getElementById('pillSettings');
+    const pillProfile = document.getElementById('pillProfile');
+    const tabChats = document.getElementById('tabChats');
+    const tabSettings = document.getElementById('tabSettings');
+    const tabProfile = document.getElementById('tabProfile');
+    const chatScreen = document.getElementById('chatScreen');
+    const backBtn = document.getElementById('backBtn');
+    const headerBadge = document.getElementById('headerBadge');
+    const favTitle = document.getElementById('favTitle');
+    const favPreview = document.getElementById('favPreview');
+    const langLabel = document.getElementById('langLabel');
+    const messagesEl = document.getElementById('messages');
+    const msgInput = document.getElementById('msgInput');
+    const sendBtn = document.getElementById('sendBtn');
+
+    const nickDisplay = document.getElementById('nickDisplay');
+    const nickToggleBtn = document.getElementById('nickToggleBtn');
+    const nickForm = document.getElementById('nickForm');
+    const nickInput = document.getElementById('nickInput');
+    const saveNickBtn = document.getElementById('saveNickBtn');
+    const cancelNickBtn = document.getElementById('cancelNickBtn');
+
+    function loadMsgs() {
+      try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]'); }
+      catch { return []; }
+    }
+    function saveMsgs(list) {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
+    }
+    function getNick() {
+      return (localStorage.getItem(NICK_KEY) || '').trim();
+    }
+    function setNick(val) {
+      localStorage.setItem(NICK_KEY, val.trim());
+    }
+
+    function renderProfile() {
+      const t = dict[lang];
+      const nick = getNick();
+      nickDisplay.textContent = nick || t.noNick;
+      nickToggleBtn.textContent = nick ? t.editNick : t.addNick;
+      nickInput.placeholder = t.nickPlaceholder;
+      saveNickBtn.textContent = t.save;
+      cancelNickBtn.textContent = t.cancel;
+    }
+
+    function applyLang() {
+      const t = dict[lang];
+      document.documentElement.lang = lang;
+      pillChats.textContent = t.chats;
+      pillSettings.textContent = t.settings;
+      pillProfile.textContent = t.profile;
+      langLabel.textContent = t.langLabel;
+      favTitle.textContent = t.fav;
+      msgInput.placeholder = t.placeholder;
+
+      document.querySelectorAll('.lang-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.lang === lang);
+      });
+
+      const list = loadMsgs();
+      favPreview.textContent = list.length ? list[list.length - 1] : t.noMsgs;
+      renderProfile();
+      if (currentView === 'chat') renderMessages();
+    }
+
+    function setView(view) {
+      currentView = view;
+      pillChats.classList.toggle('active', view === 'chats');
+      pillSettings.classList.toggle('active', view === 'settings');
+      pillProfile.classList.toggle('active', view === 'profile');
+
+      tabChats.classList.toggle('hidden', view !== 'chats');
+      tabSettings.classList.toggle('hidden', view !== 'settings');
+      tabProfile.classList.toggle('hidden', view !== 'profile');
+      chatScreen.classList.toggle('hidden', view !== 'chat');
+      pillBar.classList.toggle('hidden', view === 'chat');
+
+      backBtn.classList.toggle('hidden', view !== 'chat');
+      headerBadge.classList.toggle('hidden', view === 'chat');
+
+      if (view === 'chat') renderMessages();
+      applyLang();
+    }
+
+    function renderMessages() {
+      const list = loadMsgs();
+      messagesEl.innerHTML = '';
+      if (!list.length) {
+        const empty = document.createElement('div');
+        empty.className = 'empty';
+        empty.textContent = dict[lang].emptyHint;
+        messagesEl.appendChild(empty);
+      } else {
+        list.forEach(text => {
+          const div = document.createElement('div');
+          div.className = 'msg';
+          div.textContent = text;
+          messagesEl.appendChild(div);
+        });
+      }
+      messagesEl.scrollTop = messagesEl.scrollHeight;
+    }
+
+    pillChats.addEventListener('click', () => setView('chats'));
+    pillSettings.addEventListener('click', () => setView('settings'));
+    pillProfile.addEventListener('click', () => setView('profile'));
+    document.getElementById('openFav').addEventListener('click', () => setView('chat'));
+    backBtn.addEventListener('click', () => setView('chats'));
+
+    document.querySelectorAll('.lang-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        lang = btn.dataset.lang;
+        localStorage.setItem(LANG_KEY, lang);
+        applyLang();
+      });
+    });
+
+    nickToggleBtn.addEventListener('click', () => {
+      nickInput.value = getNick();
+      nickForm.classList.remove('hidden');
+      nickInput.focus();
+    });
+
+    cancelNickBtn.addEventListener('click', () => {
+      nickForm.classList.add('hidden');
+    });
+
+    function saveNickname() {
+      const val = nickInput.value.trim();
+      setNick(val);
+      nickForm.classList.add('hidden');
+      renderProfile();
+    }
+
+    saveNickBtn.addEventListener('click', saveNickname);
+    nickInput.addEventListener('keydown', e => {
+      if (e.key === 'Enter') saveNickname();
+    });
+
+    function sendMsg() {
+      const text = msgInput.value.trim();
+      if (!text) return;
+      const list = loadMsgs();
+      list.push(text);
+      saveMsgs(list);
+      msgInput.value = '';
+      renderMessages();
+      applyLang();
+    }
+
+    sendBtn.addEventListener('click', sendMsg);
+    msgInput.addEventListener('keydown', e => {
+      if (e.key === 'Enter') sendMsg();
+    });
+
+    applyLang();
+  </script>
+</body>
+</html>
