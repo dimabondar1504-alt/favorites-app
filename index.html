@@ -71,8 +71,9 @@
       border-bottom: 1px solid var(--border);
       font-weight: 600;
     }
-    .header-left { display: flex; align-items: center; gap: 10px; }
-    .header-right { display: flex; align-items: center; gap: 6px; }
+    .header-left { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .header-title { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .header-right { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
     .badge {
       font-size: 11px;
       padding: 2px 8px;
@@ -89,13 +90,13 @@
       padding: 2px 8px;
       border-radius: 999px;
     }
-    .back-btn {
+    .icon-btn {
       background: none;
       border: none;
       color: var(--accent-hover);
       font-size: 18px;
       cursor: pointer;
-      padding: 0 6px 0 0;
+      padding: 0 6px;
     }
     .pill-bar {
       display: flex;
@@ -261,13 +262,28 @@
       min-height: 26px;
       text-align: center;
     }
+    .bio-display {
+      font-size: 14px;
+      color: var(--muted);
+      max-width: 340px;
+      text-align: center;
+      white-space: pre-wrap;
+      word-break: break-word;
+      line-height: 1.4;
+    }
+    .profile-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
     .nick-btn {
-      padding: 12px 22px;
+      padding: 11px 18px;
       border-radius: 16px;
       border: 1px solid var(--accent-hover);
       background: var(--panel);
       color: var(--text);
-      font-size: 15px;
+      font-size: 14px;
       font-weight: 600;
       cursor: pointer;
     }
@@ -329,9 +345,7 @@
       cursor: pointer;
       user-select: none;
     }
-    .msg.selected {
-      outline: 2px solid #93c5fd;
-    }
+    .msg.selected { outline: 2px solid #93c5fd; }
     .reply-quote {
       font-size: 12px;
       color: #ffffff;
@@ -423,6 +437,43 @@
       font-weight: 600;
       cursor: pointer;
     }
+    .secret-dot {
+      position: fixed;
+      right: 8px;
+      bottom: 8px;
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      border: none;
+      padding: 0;
+      background: #000000;
+      opacity: 0.14;
+      cursor: pointer;
+      z-index: 40;
+    }
+    .secret-dot:hover { opacity: 0.35; }
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.65);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 60;
+    }
+    .modal-card {
+      width: 100%;
+      max-width: 320px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .modal-title { font-weight: 700; font-size: 16px; }
     .toast {
       position: fixed;
       bottom: 76px;
@@ -431,12 +482,13 @@
       background: var(--panel);
       border: 1px solid var(--accent-hover);
       color: var(--text);
-      padding: 7px 14px;
+      padding: 8px 16px;
       border-radius: 999px;
       font-size: 13px;
       font-weight: 600;
-      z-index: 50;
+      z-index: 70;
       pointer-events: none;
+      white-space: nowrap;
     }
     .hidden { display: none !important; }
   </style>
@@ -444,12 +496,13 @@
 <body>
   <header>
     <div class="header-left">
-      <button class="back-btn hidden" id="backBtn">←</button>
-      <span id="headerTitle">KEEPER</span>
+      <button class="icon-btn hidden" id="backBtn">←</button>
+      <span class="header-title" id="headerTitle">KEEPER</span>
     </div>
     <div class="header-right">
+      <button class="icon-btn hidden" id="renameChatBtn" title="Rename">✎</button>
       <span class="badge" id="headerBadge">BETA</span>
-      <span class="version-tag" id="versionTag">1.1.7</span>
+      <span class="version-tag" id="versionTag">1.1.8</span>
     </div>
   </header>
 
@@ -465,6 +518,13 @@
       <div class="chat-meta">
         <div class="chat-title" id="favTitle">Избранное</div>
         <div class="chat-preview" id="favPreview">Пока нет сообщений</div>
+      </div>
+    </div>
+    <div class="chat-item hidden" id="openNews">
+      <div class="avatar">📢</div>
+      <div class="chat-meta">
+        <div class="chat-title" id="newsTitle">Новости KEEPER</div>
+        <div class="chat-preview" id="newsPreview">Пока нет сообщений</div>
       </div>
     </div>
   </main>
@@ -503,13 +563,26 @@
       <input type="file" id="avatarFileInput" accept="image/*" class="hidden" />
 
       <div class="nick-display" id="nickDisplay"></div>
-      <button class="nick-btn" id="nickToggleBtn">Добавить ник</button>
+      <div class="bio-display" id="bioDisplay"></div>
+
+      <div class="profile-actions">
+        <button class="nick-btn" id="nickToggleBtn">Добавить ник</button>
+        <button class="nick-btn" id="bioToggleBtn">Добавить описание</button>
+      </div>
 
       <div class="nick-form hidden" id="nickForm">
         <input id="nickInput" type="text" maxlength="32" placeholder="Введите ник..." />
         <div class="nick-actions">
           <button class="save-btn" id="saveNickBtn">Сохранить</button>
           <button class="cancel-btn" id="cancelNickBtn">Отмена</button>
+        </div>
+      </div>
+
+      <div class="nick-form hidden" id="bioForm">
+        <input id="bioInput" type="text" maxlength="140" placeholder="Введите описание..." />
+        <div class="nick-actions">
+          <button class="save-btn" id="saveBioBtn">Сохранить</button>
+          <button class="cancel-btn" id="cancelBioBtn">Отмена</button>
         </div>
       </div>
     </div>
@@ -527,6 +600,30 @@
     </div>
   </section>
 
+  <button type="button" class="secret-dot" id="secretDotBtn" aria-label="Code"></button>
+
+  <div class="modal-backdrop hidden" id="codeModal">
+    <div class="modal-card" id="codeModalCard">
+      <div class="modal-title" id="codeModalTitle">Введите 6-значный код</div>
+      <input id="codeInput" type="password" inputmode="numeric" maxlength="6" placeholder="••••••" />
+      <div class="nick-actions">
+        <button class="save-btn" id="codeSubmitBtn">OK</button>
+        <button class="cancel-btn" id="codeCancelBtn">Отмена</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop hidden" id="renameModal">
+    <div class="modal-card" id="renameModalCard">
+      <div class="modal-title" id="renameModalTitle">Название чата</div>
+      <input id="renameInput" type="text" maxlength="40" placeholder="Новости KEEPER" />
+      <div class="nick-actions">
+        <button class="save-btn" id="renameSaveBtn">Сохранить</button>
+        <button class="cancel-btn" id="renameCancelBtn">Отмена</button>
+      </div>
+    </div>
+  </div>
+
   <div class="toast hidden" id="toast"></div>
 
   <script>
@@ -543,6 +640,12 @@
     const AV_CUSTOM_KEY = 'keeper_avatar_custom_v1';
     const THEME_KEY = 'keeper_theme_v1';
 
+    const BIO_KEY = 'keeper_bio_v1';
+    const MANAGER_ACCESS_KEY = 'keeper_manager_access_v1';
+    const NEWS_MSGS_KEY = 'keeper_news_messages_v1';
+    const NEWS_TITLE_KEY = 'keeper_news_title_v1';
+    const MANAGER_CODE = '211921';
+
     const dict = {
       ru: {
         chats: 'Чаты',
@@ -553,12 +656,17 @@
         themeDark: 'Чёрная',
         themeLight: 'Белая',
         fav: 'Избранное',
+        newsDefault: 'Новости KEEPER',
         noMsgs: 'Пока нет сообщений',
         emptyHint: 'Пока нет сообщений — напиши первое снизу.',
         placeholder: 'Написать сообщение...',
         addNick: 'Добавить ник',
         editNick: 'Изменить ник',
         nickPlaceholder: 'Введите ник...',
+        addBio: 'Добавить описание',
+        editBio: 'Изменить описание',
+        bioPlaceholder: 'Введите описание...',
+        noBio: 'Описание не задано',
         save: 'Сохранить',
         cancel: 'Отмена',
         noNick: 'Ник не задан',
@@ -570,7 +678,10 @@
         copied: 'Скопировано',
         copyFail: 'Не удалось скопировать',
         replyPrefix: 'Ответ на: ',
-        editPrefix: 'Изменение: '
+        editPrefix: 'Изменение: ',
+        codeTitle: 'Введите 6-значный код',
+        managerGranted: 'вы получили доступ к менеджеру',
+        renameTitle: 'Название чата'
       },
       en: {
         chats: 'Chats',
@@ -581,12 +692,17 @@
         themeDark: 'Dark',
         themeLight: 'Light',
         fav: 'Favorites',
+        newsDefault: 'KEEPER News',
         noMsgs: 'No messages yet',
         emptyHint: 'No messages yet — send the first one below.',
         placeholder: 'Write a message...',
         addNick: 'Add nickname',
         editNick: 'Edit nickname',
         nickPlaceholder: 'Enter nickname...',
+        addBio: 'Add bio',
+        editBio: 'Edit bio',
+        bioPlaceholder: 'Enter bio...',
+        noBio: 'No bio set',
         save: 'Save',
         cancel: 'Cancel',
         noNick: 'No nickname set',
@@ -598,7 +714,10 @@
         copied: 'Copied',
         copyFail: 'Copy failed',
         replyPrefix: 'Reply to: ',
-        editPrefix: 'Editing: '
+        editPrefix: 'Editing: ',
+        codeTitle: 'Enter 6-digit code',
+        managerGranted: 'you got access to the manager',
+        renameTitle: 'Chat title'
       },
       uk: {
         chats: 'Чати',
@@ -609,12 +728,17 @@
         themeDark: 'Чорна',
         themeLight: 'Біла',
         fav: 'Обране',
+        newsDefault: 'Новини KEEPER',
         noMsgs: 'Поки немає повідомлень',
         emptyHint: 'Поки немає повідомлень — напиши перше знизу.',
         placeholder: 'Написати повідомлення...',
         addNick: 'Додати нік',
         editNick: 'Змінити нік',
         nickPlaceholder: 'Введіть нік...',
+        addBio: 'Додати опис',
+        editBio: 'Змінити опис',
+        bioPlaceholder: 'Введіть опис...',
+        noBio: 'Опис не задано',
         save: 'Зберегти',
         cancel: 'Скасувати',
         noNick: 'Нік не задано',
@@ -626,7 +750,10 @@
         copied: 'Скопійовано',
         copyFail: 'Не вдалося скопіювати',
         replyPrefix: 'Відповідь на: ',
-        editPrefix: 'Редагування: '
+        editPrefix: 'Редагування: ',
+        codeTitle: 'Введіть 6-значний код',
+        managerGranted: 'ви отримали доступ до менеджера',
+        renameTitle: 'Назва чату'
       },
       zh: {
         chats: '聊天',
@@ -637,12 +764,17 @@
         themeDark: '黑色',
         themeLight: '白色',
         fav: '收藏',
+        newsDefault: 'KEEPER 动态',
         noMsgs: '暂无消息',
         emptyHint: '暂无消息 — 在下方发送第一条。',
         placeholder: '输入消息...',
         addNick: '添加昵称',
         editNick: '修改昵称',
         nickPlaceholder: '输入昵称...',
+        addBio: '添加简介',
+        editBio: '修改简介',
+        bioPlaceholder: '输入简介...',
+        noBio: '未设置简介',
         save: '保存',
         cancel: '取消',
         noNick: '未设置昵称',
@@ -654,7 +786,10 @@
         copied: '已复制',
         copyFail: '复制失败',
         replyPrefix: '回复：',
-        editPrefix: '正在编辑：'
+        editPrefix: '正在编辑：',
+        codeTitle: '输入6位代码',
+        managerGranted: '你已获得管理员权限',
+        renameTitle: '聊天名称'
       }
     };
 
@@ -666,6 +801,7 @@
     let theme = savedTheme === 'light' ? 'light' : 'dark';
 
     let currentView = 'chats';
+    let activeChatId = 'fav';
     let activeMsgMenuIndex = null;
     let replyToIndex = null;
     let editingMsgIndex = null;
@@ -680,10 +816,15 @@
     const tabSettings = document.getElementById('tabSettings');
     const tabProfile = document.getElementById('tabProfile');
     const chatScreen = document.getElementById('chatScreen');
+    const headerTitle = document.getElementById('headerTitle');
     const backBtn = document.getElementById('backBtn');
+    const renameChatBtn = document.getElementById('renameChatBtn');
     const headerBadge = document.getElementById('headerBadge');
     const favTitle = document.getElementById('favTitle');
     const favPreview = document.getElementById('favPreview');
+    const openNews = document.getElementById('openNews');
+    const newsTitle = document.getElementById('newsTitle');
+    const newsPreview = document.getElementById('newsPreview');
     const langLabel = document.getElementById('langLabel');
     const themeLabel = document.getElementById('themeLabel');
     const themeDarkBtn = document.getElementById('themeDarkBtn');
@@ -702,17 +843,38 @@
     const avatarFileInput = document.getElementById('avatarFileInput');
 
     const nickDisplay = document.getElementById('nickDisplay');
+    const bioDisplay = document.getElementById('bioDisplay');
     const nickToggleBtn = document.getElementById('nickToggleBtn');
+    const bioToggleBtn = document.getElementById('bioToggleBtn');
     const nickForm = document.getElementById('nickForm');
     const nickInput = document.getElementById('nickInput');
     const saveNickBtn = document.getElementById('saveNickBtn');
     const cancelNickBtn = document.getElementById('cancelNickBtn');
+    const bioForm = document.getElementById('bioForm');
+    const bioInput = document.getElementById('bioInput');
+    const saveBioBtn = document.getElementById('saveBioBtn');
+    const cancelBioBtn = document.getElementById('cancelBioBtn');
 
-    function showToast(text) {
+    const secretDotBtn = document.getElementById('secretDotBtn');
+    const codeModal = document.getElementById('codeModal');
+    const codeModalCard = document.getElementById('codeModalCard');
+    const codeModalTitle = document.getElementById('codeModalTitle');
+    const codeInput = document.getElementById('codeInput');
+    const codeSubmitBtn = document.getElementById('codeSubmitBtn');
+    const codeCancelBtn = document.getElementById('codeCancelBtn');
+
+    const renameModal = document.getElementById('renameModal');
+    const renameModalCard = document.getElementById('renameModalCard');
+    const renameModalTitle = document.getElementById('renameModalTitle');
+    const renameInput = document.getElementById('renameInput');
+    const renameSaveBtn = document.getElementById('renameSaveBtn');
+    const renameCancelBtn = document.getElementById('renameCancelBtn');
+
+    function showToast(text, duration = 2200) {
       toastEl.textContent = text;
       toastEl.classList.remove('hidden');
       clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => toastEl.classList.add('hidden'), 1500);
+      toastTimer = setTimeout(() => toastEl.classList.add('hidden'), duration);
     }
 
     function normalizeMsg(item) {
@@ -726,16 +888,28 @@
       };
     }
 
-    function loadMsgs() {
+    function getStorageKeyForChat(chatId) {
+      return chatId === 'news' ? NEWS_MSGS_KEY : STORAGE_KEY;
+    }
+
+    function loadMsgs(chatId = activeChatId) {
       try {
-        const raw = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+        const raw = JSON.parse(localStorage.getItem(getStorageKeyForChat(chatId)) || '[]');
         return Array.isArray(raw) ? raw.map(normalizeMsg) : [];
       } catch {
         return [];
       }
     }
-    function saveMsgs(list) {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
+    function saveMsgs(list, chatId = activeChatId) {
+      localStorage.setItem(getStorageKeyForChat(chatId), JSON.stringify(list));
+    }
+
+    function hasManagerAccess() {
+      return localStorage.getItem(MANAGER_ACCESS_KEY) === '1';
+    }
+    function getNewsTitle() {
+      const saved = (localStorage.getItem(NEWS_TITLE_KEY) || '').trim();
+      return saved || dict[lang].newsDefault;
     }
 
     function getNick() {
@@ -744,6 +918,13 @@
     function setNick(val) {
       localStorage.setItem(NICK_KEY, val.trim());
     }
+    function getBio() {
+      return (localStorage.getItem(BIO_KEY) || '').trim();
+    }
+    function setBio(val) {
+      localStorage.setItem(BIO_KEY, val.trim());
+    }
+
     function loadCustomAvatars() {
       try {
         const raw = JSON.parse(localStorage.getItem(AV_CUSTOM_KEY) || '[]');
@@ -907,17 +1088,23 @@
     function renderProfile() {
       const t = dict[lang];
       const nick = getNick();
+      const bio = getBio();
       nickDisplay.textContent = nick || t.noNick;
+      bioDisplay.textContent = bio || t.noBio;
       nickToggleBtn.textContent = nick ? t.editNick : t.addNick;
+      bioToggleBtn.textContent = bio ? t.editBio : t.addBio;
       nickInput.placeholder = t.nickPlaceholder;
+      bioInput.placeholder = t.bioPlaceholder;
       saveNickBtn.textContent = t.save;
       cancelNickBtn.textContent = t.cancel;
+      saveBioBtn.textContent = t.save;
+      cancelBioBtn.textContent = t.cancel;
       renderAvatars();
     }
 
     function renderComposerBanner() {
       const t = dict[lang];
-      const list = loadMsgs();
+      const list = loadMsgs(activeChatId);
       if (editingMsgIndex !== null && list[editingMsgIndex]) {
         composerBanner.classList.remove('hidden');
         composerBannerText.textContent = t.editPrefix + list[editingMsgIndex].text;
@@ -941,21 +1128,45 @@
       themeDarkBtn.textContent = t.themeDark;
       themeLightBtn.textContent = t.themeLight;
       favTitle.textContent = t.fav;
+      newsTitle.textContent = getNewsTitle();
       msgInput.placeholder = t.placeholder;
+      codeModalTitle.textContent = t.codeTitle;
+      renameModalTitle.textContent = t.renameTitle;
+      codeCancelBtn.textContent = t.cancel;
+      renameSaveBtn.textContent = t.save;
+      renameCancelBtn.textContent = t.cancel;
 
       document.querySelectorAll('.lang-btn').forEach(btn => {
         btn.classList.toggle('active', btn.dataset.lang === lang);
       });
 
-      const list = loadMsgs();
-      favPreview.textContent = list.length ? list[list.length - 1].text : t.noMsgs;
+      const favList = loadMsgs('fav');
+      favPreview.textContent = favList.length ? favList[favList.length - 1].text : t.noMsgs;
+
+      const hasAccess = hasManagerAccess();
+      openNews.classList.toggle('hidden', !hasAccess);
+      if (hasAccess) {
+        const newsList = loadMsgs('news');
+        newsPreview.textContent = newsList.length ? newsList[newsList.length - 1].text : t.noMsgs;
+      }
+
+      if (currentView === 'chat') {
+        headerTitle.textContent = activeChatId === 'news' ? getNewsTitle() : t.fav;
+        renameChatBtn.classList.toggle('hidden', activeChatId !== 'news');
+      } else {
+        headerTitle.textContent = 'KEEPER';
+        renameChatBtn.classList.add('hidden');
+      }
+
       renderProfile();
       renderComposerBanner();
       if (currentView === 'chat') renderMessages();
     }
 
-    function setView(view) {
+    function setView(view, chatId = 'fav') {
       currentView = view;
+      if (view === 'chat') activeChatId = chatId;
+
       pillChats.classList.toggle('active', view === 'chats');
       pillSettings.classList.toggle('active', view === 'settings');
       pillProfile.classList.toggle('active', view === 'profile');
@@ -972,6 +1183,10 @@
 
       visibleAvatarDeleteIndex = null;
       activeMsgMenuIndex = null;
+      replyToIndex = null;
+      editingMsgIndex = null;
+      msgInput.value = '';
+
       if (view === 'chat') renderMessages();
       applyLang();
     }
@@ -1008,12 +1223,12 @@
       } else {
         ok = fallbackCopy(text);
       }
-      showToast(ok ? dict[lang].copied : dict[lang].copyFail);
+      showToast(ok ? dict[lang].copied : dict[lang].copyFail, 1500);
     }
 
     function renderMessages() {
       const t = dict[lang];
-      const list = loadMsgs();
+      const list = loadMsgs(activeChatId);
       messagesEl.innerHTML = '';
 
       if (!list.length) {
@@ -1065,9 +1280,9 @@
           delBtn.className = 'msg-act-btn danger';
           delBtn.textContent = t.del;
           delBtn.addEventListener('click', () => {
-            const next = loadMsgs();
+            const next = loadMsgs(activeChatId);
             next.splice(idx, 1);
-            saveMsgs(next);
+            saveMsgs(next, activeChatId);
             activeMsgMenuIndex = null;
             if (editingMsgIndex === idx) { editingMsgIndex = null; msgInput.value = ''; }
             if (replyToIndex === idx) replyToIndex = null;
@@ -1138,6 +1353,67 @@
       }
     });
 
+    secretDotBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      codeInput.value = '';
+      codeModal.classList.remove('hidden');
+      codeInput.focus();
+    });
+
+    function closeCodeModal() {
+      codeModal.classList.add('hidden');
+      codeInput.value = '';
+    }
+
+    function submitCodeModal() {
+      const code = codeInput.value.trim();
+      closeCodeModal();
+      if (code === MANAGER_CODE) {
+        localStorage.setItem(MANAGER_ACCESS_KEY, '1');
+        showToast(dict[lang].managerGranted, 2500);
+        applyLang();
+      }
+    }
+
+    codeModalCard.addEventListener('click', (e) => e.stopPropagation());
+    codeModal.addEventListener('click', closeCodeModal);
+    codeCancelBtn.addEventListener('click', closeCodeModal);
+    codeSubmitBtn.addEventListener('click', submitCodeModal);
+    codeInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') submitCodeModal();
+    });
+
+    renameChatBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      if (activeChatId !== 'news') return;
+      renameInput.value = getNewsTitle();
+      renameModal.classList.remove('hidden');
+      renameInput.focus();
+    });
+
+    function closeRenameModal() {
+      renameModal.classList.add('hidden');
+    }
+
+    function saveRenameModal() {
+      const val = renameInput.value.trim();
+      if (val) {
+        localStorage.setItem(NEWS_TITLE_KEY, val);
+      } else {
+        localStorage.removeItem(NEWS_TITLE_KEY);
+      }
+      closeRenameModal();
+      applyLang();
+    }
+
+    renameModalCard.addEventListener('click', (e) => e.stopPropagation());
+    renameModal.addEventListener('click', closeRenameModal);
+    renameCancelBtn.addEventListener('click', closeRenameModal);
+    renameSaveBtn.addEventListener('click', saveRenameModal);
+    renameInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') saveRenameModal();
+    });
+
     composerCancelBtn.addEventListener('click', () => {
       if (editingMsgIndex !== null) msgInput.value = '';
       editingMsgIndex = null;
@@ -1148,7 +1424,10 @@
     pillChats.addEventListener('click', () => setView('chats'));
     pillSettings.addEventListener('click', () => setView('settings'));
     pillProfile.addEventListener('click', () => setView('profile'));
-    document.getElementById('openFav').addEventListener('click', () => setView('chat'));
+    document.getElementById('openFav').addEventListener('click', () => setView('chat', 'fav'));
+    openNews.addEventListener('click', () => {
+      if (hasManagerAccess()) setView('chat', 'news');
+    });
     backBtn.addEventListener('click', () => setView('chats'));
 
     document.querySelectorAll('.lang-btn').forEach(btn => {
@@ -1172,6 +1451,7 @@
     });
 
     nickToggleBtn.addEventListener('click', () => {
+      bioForm.classList.add('hidden');
       nickInput.value = getNick();
       nickForm.classList.remove('hidden');
       nickInput.focus();
@@ -1182,8 +1462,7 @@
     });
 
     function saveNickname() {
-      const val = nickInput.value.trim();
-      setNick(val);
+      setNick(nickInput.value.trim());
       nickForm.classList.add('hidden');
       renderProfile();
     }
@@ -1193,10 +1472,32 @@
       if (e.key === 'Enter') saveNickname();
     });
 
+    bioToggleBtn.addEventListener('click', () => {
+      nickForm.classList.add('hidden');
+      bioInput.value = getBio();
+      bioForm.classList.remove('hidden');
+      bioInput.focus();
+    });
+
+    cancelBioBtn.addEventListener('click', () => {
+      bioForm.classList.add('hidden');
+    });
+
+    function saveBio() {
+      setBio(bioInput.value.trim());
+      bioForm.classList.add('hidden');
+      renderProfile();
+    }
+
+    saveBioBtn.addEventListener('click', saveBio);
+    bioInput.addEventListener('keydown', e => {
+      if (e.key === 'Enter') saveBio();
+    });
+
     function sendMsg() {
       const text = msgInput.value.trim();
       if (!text) return;
-      const list = loadMsgs();
+      const list = loadMsgs(activeChatId);
 
       if (editingMsgIndex !== null && list[editingMsgIndex]) {
         list[editingMsgIndex].text = text;
@@ -1208,7 +1509,7 @@
         replyToIndex = null;
       }
 
-      saveMsgs(list);
+      saveMsgs(list, activeChatId);
       msgInput.value = '';
       renderComposerBanner();
       renderMessages();
