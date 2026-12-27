@@ -174,7 +174,6 @@
       flex-shrink: 0;
       user-select: none;
       -webkit-user-select: none;
-      -webkit-touch-callout: none;
       transition: transform 0.12s ease, border-color 0.12s ease;
     }
     .avatar-circle:active { transform: scale(0.96); }
@@ -522,6 +521,7 @@
         edit: 'Изменить',
         edited: 'изменено',
         copied: 'Скопировано',
+        copyFail: 'Не удалось скопировать',
         replyPrefix: 'Ответ на: ',
         editPrefix: 'Изменение: '
       },
@@ -546,6 +546,7 @@
         edit: 'Edit',
         edited: 'edited',
         copied: 'Copied',
+        copyFail: 'Copy failed',
         replyPrefix: 'Reply to: ',
         editPrefix: 'Editing: '
       },
@@ -570,6 +571,7 @@
         edit: 'Змінити',
         edited: 'змінено',
         copied: 'Скопійовано',
+        copyFail: 'Не вдалося скопіювати',
         replyPrefix: 'Відповідь на: ',
         editPrefix: 'Редагування: '
       },
@@ -594,6 +596,7 @@
         edit: '编辑',
         edited: '已编辑',
         copied: '已复制',
+        copyFail: '复制失败',
         replyPrefix: '回复：',
         editPrefix: '正在编辑：'
       }
@@ -607,7 +610,7 @@
     let activeMsgMenuIndex = null;
     let replyToIndex = null;
     let editingMsgIndex = null;
-    let activeAvatarDeleteIndex = null;
+    const pinnedDeleteAvatars = new Set();
     let toastTimer = null;
 
     const pillBar = document.getElementById('pillBar');
@@ -698,37 +701,20 @@
       renderAvatars();
     }
 
-    function attachLongPress(el, onLongPress) {
-      let timer = null;
-      let triggered = false;
-      const start = () => {
-        triggered = false;
-        clearTimeout(timer);
-        timer = setTimeout(() => {
-          triggered = true;
-          onLongPress();
-        }, 500);
-      };
-      const cancel = () => clearTimeout(timer);
-
-      el.addEventListener('pointerdown', start);
-      el.addEventListener('pointerup', cancel);
-      el.addEventListener('pointerleave', cancel);
-      el.addEventListener('pointercancel', cancel);
-      el.addEventListener('contextmenu', (e) => {
-        e.preventDefault();
-        triggered = true;
-        onLongPress();
-      });
-      return () => triggered;
-    }
-
     function deleteCustomAvatarAt(index) {
       const list = loadCustomAvatars();
       if (index < 0 || index >= list.length) return;
       const removedId = 'custom_' + index;
       list.splice(index, 1);
       saveCustomAvatars(list);
+
+      const nextPinned = new Set();
+      pinnedDeleteAvatars.forEach(i => {
+        if (i < index) nextPinned.add(i);
+        else if (i > index) nextPinned.add(i - 1);
+      });
+      pinnedDeleteAvatars.clear();
+      nextPinned.forEach(i => pinnedDeleteAvatars.add(i));
 
       const selected = getSelectedAvatar();
       if (selected === removedId) {
@@ -739,7 +725,6 @@
           localStorage.setItem(AV_SELECTED_KEY, 'custom_' + (curIdx - 1));
         }
       }
-      activeAvatarDeleteIndex = null;
       renderAvatars();
     }
 
@@ -751,12 +736,13 @@
 
       customList.forEach((src, idx) => {
         const id = 'custom_' + idx;
+        const isSelected = selected === id;
         const wrap = document.createElement('div');
         wrap.className = 'avatar-wrap custom-av-wrap';
 
         const btn = document.createElement('button');
         btn.type = 'button';
-        btn.className = 'avatar-circle' + (selected === id ? ' selected' : '');
+        btn.className = 'avatar-circle' + (isSelected ? ' selected' : '');
         btn.dataset.av = id;
 
         const img = document.createElement('img');
@@ -764,20 +750,18 @@
         img.alt = 'Custom avatar';
         btn.appendChild(img);
 
-        const wasLongPress = attachLongPress(btn, () => {
-          activeAvatarDeleteIndex = activeAvatarDeleteIndex === idx ? null : idx;
-          renderAvatars();
-        });
-
         btn.addEventListener('click', () => {
-          if (wasLongPress()) return;
-          activeAvatarDeleteIndex = null;
-          setSelectedAvatar(id);
+          if (getSelectedAvatar() === id) {
+            pinnedDeleteAvatars.add(idx);
+            renderAvatars();
+          } else {
+            setSelectedAvatar(id);
+          }
         });
 
         wrap.appendChild(btn);
 
-        if (activeAvatarDeleteIndex === idx) {
+        if (pinnedDeleteAvatars.has(idx)) {
           const delBtn = document.createElement('button');
           delBtn.type = 'button';
           delBtn.className = 'del-av-btn';
@@ -799,14 +783,11 @@
 
     avatarRow.querySelectorAll('.avatar-circle[data-av]').forEach(btn => {
       btn.addEventListener('click', () => {
-        activeAvatarDeleteIndex = null;
         setSelectedAvatar(btn.dataset.av);
       });
     });
 
     plusAvatarBtn.addEventListener('click', () => {
-      activeAvatarDeleteIndex = null;
-      renderAvatars();
       avatarFileInput.value = '';
       avatarFileInput.click();
     });
@@ -844,7 +825,6 @@
         saveCustomAvatars(list);
         const newId = 'custom_' + (list.length - 1);
         localStorage.setItem(AV_SELECTED_KEY, newId);
-        activeAvatarDeleteIndex = null;
         renderAvatars();
       });
     });
@@ -912,16 +892,43 @@
       headerBadge.classList.toggle('hidden', view === 'chat');
       document.getElementById('versionTag').classList.toggle('hidden', view === 'chat');
 
-      if (view !== 'profile') activeAvatarDeleteIndex = null;
       if (view === 'chat') renderMessages();
       applyLang();
     }
 
-    function copyText(text) {
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(text).catch(() => {});
+    function fallbackCopy(text) {
+      try {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.setAttribute('readonly', '');
+        ta.style.position = 'fixed';
+        ta.style.top = '-9999px';
+        ta.style.left = '-9999px';
+        document.body.appendChild(ta);
+        ta.focus();
+        ta.select();
+        ta.setSelectionRange(0, ta.value.length);
+        const ok = document.execCommand('copy');
+        document.body.removeChild(ta);
+        return ok;
+      } catch {
+        return false;
       }
-      showToast(dict[lang].copied);
+    }
+
+    async function copyText(text) {
+      let ok = false;
+      if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+        try {
+          await navigator.clipboard.writeText(text);
+          ok = true;
+        } catch {
+          ok = fallbackCopy(text);
+        }
+      } else {
+        ok = fallbackCopy(text);
+      }
+      showToast(ok ? dict[lang].copied : dict[lang].copyFail);
     }
 
     function renderMessages() {
@@ -1003,8 +1010,8 @@
           copyBtn.type = 'button';
           copyBtn.className = 'msg-act-btn';
           copyBtn.textContent = t.copy;
-          copyBtn.addEventListener('click', () => {
-            copyText(msg.text);
+          copyBtn.addEventListener('click', async () => {
+            await copyText(msg.text);
             activeMsgMenuIndex = null;
             renderMessages();
           });
