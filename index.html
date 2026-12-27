@@ -129,19 +129,62 @@
       color: #fff;
     }
     .profile-box {
-      padding: 28px 18px;
+      padding: 24px 16px;
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 14px;
+      gap: 16px;
     }
-    .white-circle {
-      width: 104px;
-      height: 104px;
+    .avatar-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      max-width: 420px;
+    }
+    .avatar-circle {
+      width: 72px;
+      height: 72px;
       border-radius: 50%;
-      background: #ffffff;
       border: 3px solid #334155;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 34px;
+      cursor: pointer;
+      overflow: hidden;
+      background: #1e293b;
       flex-shrink: 0;
+      transition: transform 0.12s ease, border-color 0.12s ease;
+    }
+    .avatar-circle:active { transform: scale(0.96); }
+    .avatar-circle.white-av {
+      background: #ffffff;
+      color: #0f172a;
+    }
+    .avatar-circle.cat-av {
+      background: #fde68a;
+    }
+    .avatar-circle.dog-av {
+      background: #bae6fd;
+    }
+    .avatar-circle.plus-av {
+      background: #cbd5e1;
+      color: #0f172a;
+      font-size: 36px;
+      font-weight: 700;
+      border-color: #94a3b8;
+    }
+    .avatar-circle.selected {
+      border-color: #000000;
+      box-shadow: 0 0 0 2px #f8fafc;
+    }
+    .avatar-circle img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
     }
     .nick-display {
       font-size: 20px;
@@ -278,7 +321,14 @@
 
   <main id="tabProfile" class="hidden">
     <div class="profile-box">
-      <div class="white-circle" aria-label="Avatar"></div>
+      <div class="avatar-row" id="avatarRow">
+        <button type="button" class="avatar-circle cat-av" data-av="cat" title="Cat">🐱</button>
+        <button type="button" class="avatar-circle white-av selected" data-av="white" title="White"></button>
+        <button type="button" class="avatar-circle dog-av" data-av="dog" title="Dog">🐶</button>
+        <button type="button" class="avatar-circle plus-av" id="plusAvatarBtn" title="Add avatar">+</button>
+      </div>
+      <input type="file" id="avatarFileInput" accept="image/*" class="hidden" />
+
       <div class="nick-display" id="nickDisplay"></div>
       <button class="nick-btn" id="nickToggleBtn">Добавить ник</button>
 
@@ -310,6 +360,8 @@
     const STORAGE_KEY = 'keeper_fav_messages_v1';
     const LANG_KEY = 'keeper_lang_v1';
     const NICK_KEY = 'keeper_nickname_v1';
+    const AV_SELECTED_KEY = 'keeper_avatar_selected_v1';
+    const AV_CUSTOM_KEY = 'keeper_avatar_custom_v1';
 
     const dict = {
       ru: {
@@ -400,6 +452,10 @@
     const msgInput = document.getElementById('msgInput');
     const sendBtn = document.getElementById('sendBtn');
 
+    const avatarRow = document.getElementById('avatarRow');
+    const plusAvatarBtn = document.getElementById('plusAvatarBtn');
+    const avatarFileInput = document.getElementById('avatarFileInput');
+
     const nickDisplay = document.getElementById('nickDisplay');
     const nickToggleBtn = document.getElementById('nickToggleBtn');
     const nickForm = document.getElementById('nickForm');
@@ -420,6 +476,91 @@
     function setNick(val) {
       localStorage.setItem(NICK_KEY, val.trim());
     }
+    function loadCustomAvatars() {
+      try { return JSON.parse(localStorage.getItem(AV_CUSTOM_KEY) || '[]'); }
+      catch { return []; }
+    }
+    function saveCustomAvatars(list) {
+      localStorage.setItem(AV_CUSTOM_KEY, JSON.stringify(list));
+    }
+    function getSelectedAvatar() {
+      return localStorage.getItem(AV_SELECTED_KEY) || 'white';
+    }
+    function setSelectedAvatar(id) {
+      localStorage.setItem(AV_SELECTED_KEY, id);
+      renderAvatars();
+    }
+
+    function renderAvatars() {
+      const customList = loadCustomAvatars();
+      const selected = getSelectedAvatar();
+
+      avatarRow.querySelectorAll('.custom-av').forEach(el => el.remove());
+
+      customList.forEach((src, idx) => {
+        const id = 'custom_' + idx;
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'avatar-circle custom-av' + (selected === id ? ' selected' : '');
+        btn.dataset.av = id;
+        const img = document.createElement('img');
+        img.src = src;
+        img.alt = 'Custom avatar';
+        btn.appendChild(img);
+        btn.addEventListener('click', () => setSelectedAvatar(id));
+        avatarRow.insertBefore(btn, plusAvatarBtn);
+      });
+
+      avatarRow.querySelectorAll('[data-av]').forEach(btn => {
+        btn.classList.toggle('selected', btn.dataset.av === selected);
+      });
+    }
+
+    avatarRow.querySelectorAll('.avatar-circle[data-av]').forEach(btn => {
+      btn.addEventListener('click', () => setSelectedAvatar(btn.dataset.av));
+    });
+
+    plusAvatarBtn.addEventListener('click', () => {
+      avatarFileInput.value = '';
+      avatarFileInput.click();
+    });
+
+    function compressImageToDataUrl(file, maxSize, callback) {
+      const reader = new FileReader();
+      reader.onload = () => {
+        const img = new Image();
+        img.onload = () => {
+          const canvas = document.createElement('canvas');
+          let w = img.width;
+          let h = img.height;
+          if (w > h) {
+            if (w > maxSize) { h = Math.round(h * maxSize / w); w = maxSize; }
+          } else {
+            if (h > maxSize) { w = Math.round(w * maxSize / h); h = maxSize; }
+          }
+          canvas.width = w;
+          canvas.height = h;
+          const ctx = canvas.getContext('2d');
+          ctx.drawImage(img, 0, 0, w, h);
+          callback(canvas.toDataURL('image/jpeg', 0.8));
+        };
+        img.src = reader.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    avatarFileInput.addEventListener('change', () => {
+      const file = avatarFileInput.files && avatarFileInput.files[0];
+      if (!file) return;
+      compressImageToDataUrl(file, 256, (dataUrl) => {
+        const list = loadCustomAvatars();
+        list.push(dataUrl);
+        saveCustomAvatars(list);
+        const newId = 'custom_' + (list.length - 1);
+        localStorage.setItem(AV_SELECTED_KEY, newId);
+        renderAvatars();
+      });
+    });
 
     function renderProfile() {
       const t = dict[lang];
@@ -429,6 +570,7 @@
       nickInput.placeholder = t.nickPlaceholder;
       saveNickBtn.textContent = t.save;
       cancelNickBtn.textContent = t.cancel;
+      renderAvatars();
     }
 
     function applyLang() {
