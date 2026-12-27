@@ -25,12 +25,22 @@
       font-weight: 600;
     }
     .header-left { display: flex; align-items: center; gap: 10px; }
+    .header-right { display: flex; align-items: center; gap: 6px; }
     .badge {
       font-size: 11px;
       padding: 2px 8px;
       border-radius: 999px;
       background: #2563eb;
       color: #fff;
+    }
+    .version-tag {
+      font-size: 12px;
+      font-weight: 700;
+      color: #cbd5e1;
+      background: #0f172a;
+      border: 1px solid #334155;
+      padding: 2px 8px;
+      border-radius: 999px;
     }
     .back-btn {
       background: none;
@@ -143,6 +153,12 @@
       flex-wrap: wrap;
       max-width: 420px;
     }
+    .avatar-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+    }
     .avatar-circle {
       width: 72px;
       height: 72px;
@@ -156,6 +172,9 @@
       overflow: hidden;
       background: #1e293b;
       flex-shrink: 0;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-touch-callout: none;
       transition: transform 0.12s ease, border-color 0.12s ease;
     }
     .avatar-circle:active { transform: scale(0.96); }
@@ -185,6 +204,17 @@
       height: 100%;
       object-fit: cover;
       display: block;
+      pointer-events: none;
+    }
+    .del-av-btn {
+      padding: 4px 10px;
+      border-radius: 10px;
+      border: none;
+      background: #dc2626;
+      color: #fff;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
     }
     .nick-display {
       font-size: 20px;
@@ -244,14 +274,89 @@
       background: #0b1120;
     }
     .empty { text-align: center; color: #64748b; margin-top: 30px; font-size: 14px; }
-    .msg {
+    .msg-wrap {
       max-width: 82%;
+      align-self: flex-end;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .msg {
       background: #2563eb;
       padding: 9px 13px;
       border-radius: 14px;
-      align-self: flex-end;
       word-wrap: break-word;
       font-size: 15px;
+      cursor: pointer;
+      user-select: none;
+    }
+    .msg.selected {
+      outline: 2px solid #93c5fd;
+    }
+    .reply-quote {
+      font-size: 12px;
+      color: #dbeafe;
+      background: rgba(15, 23, 42, 0.35);
+      border-left: 3px solid #93c5fd;
+      padding: 4px 8px;
+      border-radius: 6px;
+      margin-bottom: 5px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .msg-footer {
+      display: flex;
+      justify-content: flex-end;
+      font-size: 11px;
+      color: #bfdbfe;
+      margin-top: 4px;
+      min-height: 14px;
+    }
+    .msg-actions {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+    .msg-act-btn {
+      padding: 5px 10px;
+      border-radius: 10px;
+      border: 1px solid #334155;
+      background: #1e293b;
+      color: #f8fafc;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .msg-act-btn.danger {
+      background: #7f1d1d;
+      border-color: #dc2626;
+      color: #fecaca;
+    }
+    .composer-banner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 12px;
+      background: #172554;
+      border-top: 1px solid #1d4ed8;
+      font-size: 13px;
+      color: #dbeafe;
+    }
+    .composer-banner-text {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .composer-cancel {
+      background: none;
+      border: none;
+      color: #93c5fd;
+      font-size: 16px;
+      cursor: pointer;
+      padding: 0 4px;
     }
     .input-bar {
       display: flex;
@@ -279,6 +384,21 @@
       font-weight: 600;
       cursor: pointer;
     }
+    .toast {
+      position: fixed;
+      bottom: 76px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #1e293b;
+      border: 1px solid #3b82f6;
+      color: #f8fafc;
+      padding: 7px 14px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      z-index: 50;
+      pointer-events: none;
+    }
     .hidden { display: none !important; }
   </style>
 </head>
@@ -288,7 +408,10 @@
       <button class="back-btn hidden" id="backBtn">←</button>
       <span id="headerTitle">KEEPER</span>
     </div>
-    <span class="badge" id="headerBadge">BETA</span>
+    <div class="header-right">
+      <span class="badge" id="headerBadge">BETA</span>
+      <span class="version-tag" id="versionTag">1.1.5</span>
+    </div>
   </header>
 
   <div class="pill-bar" id="pillBar">
@@ -322,10 +445,18 @@
   <main id="tabProfile" class="hidden">
     <div class="profile-box">
       <div class="avatar-row" id="avatarRow">
-        <button type="button" class="avatar-circle cat-av" data-av="cat" title="Cat">🐱</button>
-        <button type="button" class="avatar-circle white-av selected" data-av="white" title="White"></button>
-        <button type="button" class="avatar-circle dog-av" data-av="dog" title="Dog">🐶</button>
-        <button type="button" class="avatar-circle plus-av" id="plusAvatarBtn" title="Add avatar">+</button>
+        <div class="avatar-wrap">
+          <button type="button" class="avatar-circle cat-av" data-av="cat" title="Cat">🐱</button>
+        </div>
+        <div class="avatar-wrap">
+          <button type="button" class="avatar-circle white-av selected" data-av="white" title="White"></button>
+        </div>
+        <div class="avatar-wrap">
+          <button type="button" class="avatar-circle dog-av" data-av="dog" title="Dog">🐶</button>
+        </div>
+        <div class="avatar-wrap" id="plusWrap">
+          <button type="button" class="avatar-circle plus-av" id="plusAvatarBtn" title="Add avatar">+</button>
+        </div>
       </div>
       <input type="file" id="avatarFileInput" accept="image/*" class="hidden" />
 
@@ -344,11 +475,17 @@
 
   <section id="chatScreen" class="hidden" style="flex:1;display:flex;flex-direction:column;">
     <div class="messages" id="messages"></div>
+    <div class="composer-banner hidden" id="composerBanner">
+      <div class="composer-banner-text" id="composerBannerText"></div>
+      <button type="button" class="composer-cancel" id="composerCancelBtn">✕</button>
+    </div>
     <div class="input-bar">
       <input id="msgInput" type="text" placeholder="Написать сообщение..." />
       <button class="send" id="sendBtn">➤</button>
     </div>
   </section>
+
+  <div class="toast hidden" id="toast"></div>
 
   <script>
     const tg = window.Telegram && window.Telegram.WebApp;
@@ -378,7 +515,15 @@
         nickPlaceholder: 'Введите ник...',
         save: 'Сохранить',
         cancel: 'Отмена',
-        noNick: 'Ник не задан'
+        noNick: 'Ник не задан',
+        del: 'Удалить',
+        reply: 'Ответить',
+        copy: 'Копировать',
+        edit: 'Изменить',
+        edited: 'изменено',
+        copied: 'Скопировано',
+        replyPrefix: 'Ответ на: ',
+        editPrefix: 'Изменение: '
       },
       en: {
         chats: 'Chats',
@@ -394,7 +539,15 @@
         nickPlaceholder: 'Enter nickname...',
         save: 'Save',
         cancel: 'Cancel',
-        noNick: 'No nickname set'
+        noNick: 'No nickname set',
+        del: 'Delete',
+        reply: 'Reply',
+        copy: 'Copy',
+        edit: 'Edit',
+        edited: 'edited',
+        copied: 'Copied',
+        replyPrefix: 'Reply to: ',
+        editPrefix: 'Editing: '
       },
       uk: {
         chats: 'Чати',
@@ -410,7 +563,15 @@
         nickPlaceholder: 'Введіть нік...',
         save: 'Зберегти',
         cancel: 'Скасувати',
-        noNick: 'Нік не задано'
+        noNick: 'Нік не задано',
+        del: 'Видалити',
+        reply: 'Відповісти',
+        copy: 'Копіювати',
+        edit: 'Змінити',
+        edited: 'змінено',
+        copied: 'Скопійовано',
+        replyPrefix: 'Відповідь на: ',
+        editPrefix: 'Редагування: '
       },
       zh: {
         chats: '聊天',
@@ -426,7 +587,15 @@
         nickPlaceholder: '输入昵称...',
         save: '保存',
         cancel: '取消',
-        noNick: '未设置昵称'
+        noNick: '未设置昵称',
+        del: '删除',
+        reply: '回复',
+        copy: '复制',
+        edit: '编辑',
+        edited: '已编辑',
+        copied: '已复制',
+        replyPrefix: '回复：',
+        editPrefix: '正在编辑：'
       }
     };
 
@@ -434,6 +603,12 @@
     const savedLang = localStorage.getItem(LANG_KEY);
     let lang = allowedLangs.includes(savedLang) ? savedLang : 'ru';
     let currentView = 'chats';
+
+    let activeMsgMenuIndex = null;
+    let replyToIndex = null;
+    let editingMsgIndex = null;
+    let activeAvatarDeleteIndex = null;
+    let toastTimer = null;
 
     const pillBar = document.getElementById('pillBar');
     const pillChats = document.getElementById('pillChats');
@@ -449,10 +624,15 @@
     const favPreview = document.getElementById('favPreview');
     const langLabel = document.getElementById('langLabel');
     const messagesEl = document.getElementById('messages');
+    const composerBanner = document.getElementById('composerBanner');
+    const composerBannerText = document.getElementById('composerBannerText');
+    const composerCancelBtn = document.getElementById('composerCancelBtn');
     const msgInput = document.getElementById('msgInput');
     const sendBtn = document.getElementById('sendBtn');
+    const toastEl = document.getElementById('toast');
 
     const avatarRow = document.getElementById('avatarRow');
+    const plusWrap = document.getElementById('plusWrap');
     const plusAvatarBtn = document.getElementById('plusAvatarBtn');
     const avatarFileInput = document.getElementById('avatarFileInput');
 
@@ -463,13 +643,36 @@
     const saveNickBtn = document.getElementById('saveNickBtn');
     const cancelNickBtn = document.getElementById('cancelNickBtn');
 
+    function showToast(text) {
+      toastEl.textContent = text;
+      toastEl.classList.remove('hidden');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toastEl.classList.add('hidden'), 1500);
+    }
+
+    function normalizeMsg(item) {
+      if (typeof item === 'string') {
+        return { text: item, edited: false, replyTo: '' };
+      }
+      return {
+        text: String(item && item.text ? item.text : ''),
+        edited: Boolean(item && item.edited),
+        replyTo: item && item.replyTo ? String(item.replyTo) : ''
+      };
+    }
+
     function loadMsgs() {
-      try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]'); }
-      catch { return []; }
+      try {
+        const raw = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+        return Array.isArray(raw) ? raw.map(normalizeMsg) : [];
+      } catch {
+        return [];
+      }
     }
     function saveMsgs(list) {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
     }
+
     function getNick() {
       return (localStorage.getItem(NICK_KEY) || '').trim();
     }
@@ -477,8 +680,12 @@
       localStorage.setItem(NICK_KEY, val.trim());
     }
     function loadCustomAvatars() {
-      try { return JSON.parse(localStorage.getItem(AV_CUSTOM_KEY) || '[]'); }
-      catch { return []; }
+      try {
+        const raw = JSON.parse(localStorage.getItem(AV_CUSTOM_KEY) || '[]');
+        return Array.isArray(raw) ? raw : [];
+      } catch {
+        return [];
+      }
     }
     function saveCustomAvatars(list) {
       localStorage.setItem(AV_CUSTOM_KEY, JSON.stringify(list));
@@ -491,36 +698,115 @@
       renderAvatars();
     }
 
+    function attachLongPress(el, onLongPress) {
+      let timer = null;
+      let triggered = false;
+      const start = () => {
+        triggered = false;
+        clearTimeout(timer);
+        timer = setTimeout(() => {
+          triggered = true;
+          onLongPress();
+        }, 500);
+      };
+      const cancel = () => clearTimeout(timer);
+
+      el.addEventListener('pointerdown', start);
+      el.addEventListener('pointerup', cancel);
+      el.addEventListener('pointerleave', cancel);
+      el.addEventListener('pointercancel', cancel);
+      el.addEventListener('contextmenu', (e) => {
+        e.preventDefault();
+        triggered = true;
+        onLongPress();
+      });
+      return () => triggered;
+    }
+
+    function deleteCustomAvatarAt(index) {
+      const list = loadCustomAvatars();
+      if (index < 0 || index >= list.length) return;
+      const removedId = 'custom_' + index;
+      list.splice(index, 1);
+      saveCustomAvatars(list);
+
+      const selected = getSelectedAvatar();
+      if (selected === removedId) {
+        localStorage.setItem(AV_SELECTED_KEY, 'white');
+      } else if (selected.startsWith('custom_')) {
+        const curIdx = Number(selected.replace('custom_', ''));
+        if (curIdx > index) {
+          localStorage.setItem(AV_SELECTED_KEY, 'custom_' + (curIdx - 1));
+        }
+      }
+      activeAvatarDeleteIndex = null;
+      renderAvatars();
+    }
+
     function renderAvatars() {
       const customList = loadCustomAvatars();
       const selected = getSelectedAvatar();
 
-      avatarRow.querySelectorAll('.custom-av').forEach(el => el.remove());
+      avatarRow.querySelectorAll('.custom-av-wrap').forEach(el => el.remove());
 
       customList.forEach((src, idx) => {
         const id = 'custom_' + idx;
+        const wrap = document.createElement('div');
+        wrap.className = 'avatar-wrap custom-av-wrap';
+
         const btn = document.createElement('button');
         btn.type = 'button';
-        btn.className = 'avatar-circle custom-av' + (selected === id ? ' selected' : '');
+        btn.className = 'avatar-circle' + (selected === id ? ' selected' : '');
         btn.dataset.av = id;
+
         const img = document.createElement('img');
         img.src = src;
         img.alt = 'Custom avatar';
         btn.appendChild(img);
-        btn.addEventListener('click', () => setSelectedAvatar(id));
-        avatarRow.insertBefore(btn, plusAvatarBtn);
+
+        const wasLongPress = attachLongPress(btn, () => {
+          activeAvatarDeleteIndex = activeAvatarDeleteIndex === idx ? null : idx;
+          renderAvatars();
+        });
+
+        btn.addEventListener('click', () => {
+          if (wasLongPress()) return;
+          activeAvatarDeleteIndex = null;
+          setSelectedAvatar(id);
+        });
+
+        wrap.appendChild(btn);
+
+        if (activeAvatarDeleteIndex === idx) {
+          const delBtn = document.createElement('button');
+          delBtn.type = 'button';
+          delBtn.className = 'del-av-btn';
+          delBtn.textContent = dict[lang].del;
+          delBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            deleteCustomAvatarAt(idx);
+          });
+          wrap.appendChild(delBtn);
+        }
+
+        avatarRow.insertBefore(wrap, plusWrap);
       });
 
-      avatarRow.querySelectorAll('[data-av]').forEach(btn => {
+      avatarRow.querySelectorAll('.avatar-circle[data-av]').forEach(btn => {
         btn.classList.toggle('selected', btn.dataset.av === selected);
       });
     }
 
     avatarRow.querySelectorAll('.avatar-circle[data-av]').forEach(btn => {
-      btn.addEventListener('click', () => setSelectedAvatar(btn.dataset.av));
+      btn.addEventListener('click', () => {
+        activeAvatarDeleteIndex = null;
+        setSelectedAvatar(btn.dataset.av);
+      });
     });
 
     plusAvatarBtn.addEventListener('click', () => {
+      activeAvatarDeleteIndex = null;
+      renderAvatars();
       avatarFileInput.value = '';
       avatarFileInput.click();
     });
@@ -558,6 +844,7 @@
         saveCustomAvatars(list);
         const newId = 'custom_' + (list.length - 1);
         localStorage.setItem(AV_SELECTED_KEY, newId);
+        activeAvatarDeleteIndex = null;
         renderAvatars();
       });
     });
@@ -571,6 +858,21 @@
       saveNickBtn.textContent = t.save;
       cancelNickBtn.textContent = t.cancel;
       renderAvatars();
+    }
+
+    function renderComposerBanner() {
+      const t = dict[lang];
+      const list = loadMsgs();
+      if (editingMsgIndex !== null && list[editingMsgIndex]) {
+        composerBanner.classList.remove('hidden');
+        composerBannerText.textContent = t.editPrefix + list[editingMsgIndex].text;
+      } else if (replyToIndex !== null && list[replyToIndex]) {
+        composerBanner.classList.remove('hidden');
+        composerBannerText.textContent = t.replyPrefix + list[replyToIndex].text;
+      } else {
+        composerBanner.classList.add('hidden');
+        composerBannerText.textContent = '';
+      }
     }
 
     function applyLang() {
@@ -588,8 +890,9 @@
       });
 
       const list = loadMsgs();
-      favPreview.textContent = list.length ? list[list.length - 1] : t.noMsgs;
+      favPreview.textContent = list.length ? list[list.length - 1].text : t.noMsgs;
       renderProfile();
+      renderComposerBanner();
       if (currentView === 'chat') renderMessages();
     }
 
@@ -607,29 +910,135 @@
 
       backBtn.classList.toggle('hidden', view !== 'chat');
       headerBadge.classList.toggle('hidden', view === 'chat');
+      document.getElementById('versionTag').classList.toggle('hidden', view === 'chat');
 
+      if (view !== 'profile') activeAvatarDeleteIndex = null;
       if (view === 'chat') renderMessages();
       applyLang();
     }
 
+    function copyText(text) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).catch(() => {});
+      }
+      showToast(dict[lang].copied);
+    }
+
     function renderMessages() {
+      const t = dict[lang];
       const list = loadMsgs();
       messagesEl.innerHTML = '';
+
       if (!list.length) {
         const empty = document.createElement('div');
         empty.className = 'empty';
-        empty.textContent = dict[lang].emptyHint;
+        empty.textContent = t.emptyHint;
         messagesEl.appendChild(empty);
-      } else {
-        list.forEach(text => {
-          const div = document.createElement('div');
-          div.className = 'msg';
-          div.textContent = text;
-          messagesEl.appendChild(div);
-        });
+        return;
       }
+
+      list.forEach((msg, idx) => {
+        const wrap = document.createElement('div');
+        wrap.className = 'msg-wrap';
+
+        const bubble = document.createElement('div');
+        bubble.className = 'msg' + (activeMsgMenuIndex === idx ? ' selected' : '');
+
+        if (msg.replyTo) {
+          const quote = document.createElement('div');
+          quote.className = 'reply-quote';
+          quote.textContent = msg.replyTo;
+          bubble.appendChild(quote);
+        }
+
+        const textNode = document.createElement('div');
+        textNode.textContent = msg.text;
+        bubble.appendChild(textNode);
+
+        const footer = document.createElement('div');
+        footer.className = 'msg-footer';
+        if (msg.edited) footer.textContent = t.edited;
+        bubble.appendChild(footer);
+
+        bubble.addEventListener('click', () => {
+          activeMsgMenuIndex = activeMsgMenuIndex === idx ? null : idx;
+          renderMessages();
+        });
+
+        wrap.appendChild(bubble);
+
+        if (activeMsgMenuIndex === idx) {
+          const actions = document.createElement('div');
+          actions.className = 'msg-actions';
+
+          const delBtn = document.createElement('button');
+          delBtn.type = 'button';
+          delBtn.className = 'msg-act-btn danger';
+          delBtn.textContent = t.del;
+          delBtn.addEventListener('click', () => {
+            const next = loadMsgs();
+            next.splice(idx, 1);
+            saveMsgs(next);
+            activeMsgMenuIndex = null;
+            if (editingMsgIndex === idx) { editingMsgIndex = null; msgInput.value = ''; }
+            if (replyToIndex === idx) replyToIndex = null;
+            renderMessages();
+            applyLang();
+          });
+
+          const replyBtn = document.createElement('button');
+          replyBtn.type = 'button';
+          replyBtn.className = 'msg-act-btn';
+          replyBtn.textContent = t.reply;
+          replyBtn.addEventListener('click', () => {
+            editingMsgIndex = null;
+            replyToIndex = idx;
+            activeMsgMenuIndex = null;
+            renderComposerBanner();
+            renderMessages();
+            msgInput.focus();
+          });
+
+          const copyBtn = document.createElement('button');
+          copyBtn.type = 'button';
+          copyBtn.className = 'msg-act-btn';
+          copyBtn.textContent = t.copy;
+          copyBtn.addEventListener('click', () => {
+            copyText(msg.text);
+            activeMsgMenuIndex = null;
+            renderMessages();
+          });
+
+          const editBtn = document.createElement('button');
+          editBtn.type = 'button';
+          editBtn.className = 'msg-act-btn';
+          editBtn.textContent = t.edit;
+          editBtn.addEventListener('click', () => {
+            replyToIndex = null;
+            editingMsgIndex = idx;
+            activeMsgMenuIndex = null;
+            msgInput.value = msg.text;
+            renderComposerBanner();
+            renderMessages();
+            msgInput.focus();
+          });
+
+          actions.append(delBtn, replyBtn, copyBtn, editBtn);
+          wrap.appendChild(actions);
+        }
+
+        messagesEl.appendChild(wrap);
+      });
+
       messagesEl.scrollTop = messagesEl.scrollHeight;
     }
+
+    composerCancelBtn.addEventListener('click', () => {
+      if (editingMsgIndex !== null) msgInput.value = '';
+      editingMsgIndex = null;
+      replyToIndex = null;
+      renderComposerBanner();
+    });
 
     pillChats.addEventListener('click', () => setView('chats'));
     pillSettings.addEventListener('click', () => setView('settings'));
@@ -671,9 +1080,20 @@
       const text = msgInput.value.trim();
       if (!text) return;
       const list = loadMsgs();
-      list.push(text);
+
+      if (editingMsgIndex !== null && list[editingMsgIndex]) {
+        list[editingMsgIndex].text = text;
+        list[editingMsgIndex].edited = true;
+        editingMsgIndex = null;
+      } else {
+        const replyQuote = (replyToIndex !== null && list[replyToIndex]) ? list[replyToIndex].text : '';
+        list.push({ text, edited: false, replyTo: replyQuote });
+        replyToIndex = null;
+      }
+
       saveMsgs(list);
       msgInput.value = '';
+      renderComposerBanner();
       renderMessages();
       applyLang();
     }
