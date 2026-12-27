@@ -1623,6 +1623,30 @@
     applyLang();
     syncNewsFromCloud();
     subscribeNewsRealtime();
-  </script>
+      async function syncNewsFromJson() {
+      try {
+        const res = await fetch('./news.json?t=' + Date.now(), { cache: 'no-store' });
+        if (!res.ok) return;
+        const data = await res.json();
+        if (!Array.isArray(data)) return;
+        const normalized = data.map((row, i) => ({
+          id: row && row.id != null ? row.id : String(i + 1),
+          text: String(row && row.text ? row.text : ''),
+          edited: Boolean(row && row.edited),
+          replyTo: String(row && row.replyTo ? row.replyTo : ''),
+          reactions: normalizeReactions(row && row.reactions),
+          myReaction: ''
+        }));
+        saveMsgs(normalized, 'news');
+        if (typeof newsPreview !== 'undefined' && newsPreview) {
+          newsPreview.textContent = normalized.length ? normalized[normalized.length - 1].text : dict[lang].noMsgs;
+        }
+        if (currentView === 'chat' && activeChatId === 'news') renderMessages();
+      } catch {}
+    }
+
+    syncNewsFromJson();
+    </script>
+
 </body>
 </html>
