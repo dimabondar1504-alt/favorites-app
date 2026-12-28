@@ -53,27 +53,27 @@
       --ring: #0f172a;
     }
     body.gray-theme {
-      --bg: #27272a;
-      --bg-chat: #18181b;
-      --panel: #3f3f46;
-      --border: #52525b;
-      --subborder: #3f3f46;
-      --text: #fafafa;
-      --muted: #d4d4d8;
-      --empty: #a1a1aa;
-      --accent: #71717a;
-      --accent-hover: #a1a1aa;
-      --pill-text: #e4e4e7;
-      --input-bg: #27272a;
-      --msg-bg: #52525b;
+      --bg: #1c1c1e;
+      --bg-chat: #141416;
+      --panel: #2c2c2e;
+      --border: #3a3a3c;
+      --subborder: #2c2c2e;
+      --text: #f2f2f7;
+      --muted: #a1a1a6;
+      --empty: #7c7c80;
+      --accent: #636366;
+      --accent-hover: #8e8e93;
+      --pill-text: #d1d1d6;
+      --input-bg: #1c1c1e;
+      --msg-bg: #48484a;
       --msg-text: #ffffff;
-      --quote-bg: rgba(24, 24, 27, 0.38);
-      --quote-border: #e4e4e7;
-      --footer-text: #e4e4e7;
-      --banner-bg: #3f3f46;
-      --banner-border: #71717a;
-      --banner-text: #fafafa;
-      --ring: #fafafa;
+      --quote-bg: rgba(20, 20, 22, 0.35);
+      --quote-border: #d1d1d6;
+      --footer-text: #e5e5ea;
+      --banner-bg: #3a3a3c;
+      --banner-border: #636366;
+      --banner-text: #f2f2f7;
+      --ring: #f2f2f7;
     }
     body.blue-theme {
       --bg: #0c2d57;
@@ -196,6 +196,15 @@
       align-items: center;
       padding: 6px 4px;
     }
+    .status-line {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+    .status-line.online {
+      color: #4ade80;
+      font-weight: 600;
+    }
     .verified-badge {
       display: inline-flex;
       align-items: center;
@@ -294,7 +303,7 @@
       justify-content: center;
       gap: 12px;
       flex-wrap: wrap;
-      max-width: 420px;
+      max-width: 440px;
     }
     .avatar-wrap {
       display: flex;
@@ -320,6 +329,19 @@
       transition: transform 0.12s ease, border-color 0.12s ease;
     }
     .avatar-circle:active { transform: scale(0.96); }
+    .avatar-circle.more-av {
+      background: #334155;
+      color: #f8fafc;
+      font-size: 12px;
+      font-weight: 700;
+      line-height: 1.15;
+      text-align: center;
+      padding: 6px;
+    }
+    .avatar-circle.emoji-av {
+      background: #e2e8f0;
+      color: #0f172a;
+    }
     .avatar-circle.cat-av { background: #fde68a; }
     .avatar-circle.dog-av { background: #bae6fd; }
     .avatar-circle.plus-av {
@@ -350,6 +372,23 @@
       font-weight: 600;
       cursor: pointer;
     }
+    .emoji-picker-grid {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 8px;
+      max-height: 260px;
+      overflow-y: auto;
+    }
+    .emoji-pick-btn {
+      font-size: 24px;
+      padding: 8px 4px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      cursor: pointer;
+      line-height: 1;
+    }
+    .emoji-pick-btn:active { transform: scale(0.94); }
     .nick-display {
       font-size: 20px;
       font-weight: 700;
@@ -611,7 +650,7 @@
     }
     .modal-card {
       width: 100%;
-      max-width: 320px;
+      max-width: 340px;
       background: var(--panel);
       border: 1px solid var(--border);
       border-radius: 18px;
@@ -649,7 +688,7 @@
     <div class="header-right">
       <button class="icon-btn hidden" id="renameChatBtn" title="Rename">✎</button>
       <span class="badge" id="headerBadge">BETA</span>
-      <span class="version-tag" id="versionTag">1.2.3</span>
+      <span class="version-tag" id="versionTag">1.2.4</span>
     </div>
   </header>
 
@@ -704,6 +743,9 @@
   <main id="tabProfile" class="hidden">
     <div class="profile-box">
       <div class="avatar-row" id="avatarRow">
+        <div class="avatar-wrap" id="moreWrap">
+          <button type="button" class="avatar-circle more-av" id="moreAvatarsBtn">ещё<br>аватарки</button>
+        </div>
         <div class="avatar-wrap">
           <button type="button" class="avatar-circle cat-av selected" data-av="cat" title="Cat">🐱</button>
         </div>
@@ -767,6 +809,16 @@
 
   <button type="button" class="secret-dot" id="secretDotBtn" aria-label="Code"></button>
 
+  <div class="modal-backdrop hidden" id="emojiModal">
+    <div class="modal-card" id="emojiModalCard">
+      <div class="modal-title">Выберите смайлик</div>
+      <div class="emoji-picker-grid" id="emojiPickerGrid"></div>
+      <div class="nick-actions">
+        <button class="cancel-btn" id="emojiCloseBtn" style="flex:1;">Закрыть</button>
+      </div>
+    </div>
+  </div>
+
   <div class="modal-backdrop hidden" id="codeModal">
     <div class="modal-card" id="codeModalCard">
       <div class="modal-title" id="codeModalTitle">Введите 6-значный код</div>
@@ -809,6 +861,7 @@
     const NICK_KEY = 'keeper_nickname_v1';
     const AV_SELECTED_KEY = 'keeper_avatar_selected_v1';
     const AV_CUSTOM_KEY = 'keeper_avatar_custom_v1';
+    const AV_EMOJI_KEY = 'keeper_avatar_emoji_v1';
     const THEME_KEY = 'keeper_theme_v1';
     const BIO_KEY = 'keeper_bio_v1';
     const USERNAME_KEY = 'keeper_username_v1';
@@ -817,7 +870,15 @@
     const NEWS_MSGS_KEY = 'keeper_news_messages_v1';
     const NEWS_TITLE_KEY = 'keeper_news_title_v1';
     const MANAGER_CODE = '211921';
+    const MAX_CUSTOM_AVATARS = 5;
     const REACTIONS = ['👍', '👎', '❤️', '🔥'];
+    const EMOJI_AVATARS = [
+      '😎', '🤠', '🥳', '🤖', '👻', '👽',
+      '🦊', '🐼', '🐨', '🐯', '🦁', '🐸',
+      '🐙', '🦄', '🐲', '🦇', '🐳', '🦉',
+      '⚡', '🔥', '💎', '👑', '🎮', '🎧',
+      '🍕', '🍩', '🍔', '🌙', '☀️', '🌈'
+    ];
 
     const dict = {
       ru: {
@@ -840,7 +901,10 @@
         codeTitle: 'Введите 6-значный код', managerGranted: 'вы получили доступ к менеджеру и галочку',
         renameTitle: 'Название чата',
         searchPlaceholder: 'Поиск по @юз...',
-        userNotFound: 'Пользователь не найден'
+        userNotFound: 'Пользователь не найден',
+        photoLimit: 'Максимум 5 аватарок из галереи. Удалите одну, чтобы добавить новую.',
+        online: 'в сети',
+        justNow: 'был только что'
       },
       en: {
         chats: 'Chats', settings: 'Settings', profile: 'Profile',
@@ -862,7 +926,10 @@
         codeTitle: 'Enter 6-digit code', managerGranted: 'you got manager access and verification badge',
         renameTitle: 'Chat title',
         searchPlaceholder: 'Search by @username...',
-        userNotFound: 'User not found'
+        userNotFound: 'User not found',
+        photoLimit: 'Max 5 gallery avatars. Delete one to add another.',
+        online: 'online',
+        justNow: 'last seen just now'
       },
       uk: {
         chats: 'Чати', settings: 'Налаштування', profile: 'Профіль',
@@ -884,7 +951,10 @@
         codeTitle: 'Введіть 6-значний код', managerGranted: 'ви отримали доступ до менеджера та галочку',
         renameTitle: 'Назва чату',
         searchPlaceholder: 'Пошук за @юз...',
-        userNotFound: 'Користувача не знайдено'
+        userNotFound: 'Користувача не знайдено',
+        photoLimit: 'Максимум 5 аватарів з галереї. Видаліть один, щоб додати новий.',
+        online: 'в мережі',
+        justNow: 'був щойно'
       },
       zh: {
         chats: '聊天', settings: '设置', profile: '个人资料',
@@ -906,7 +976,10 @@
         codeTitle: '输入6位代码', managerGranted: '你已获得管理员权限和官方认证标识',
         renameTitle: '聊天名称',
         searchPlaceholder: '按 @用户名 搜索...',
-        userNotFound: '未找到用户'
+        userNotFound: '未找到用户',
+        photoLimit: '最多添加5张相册头像。请先删除一张。',
+        online: '在线',
+        justNow: '刚刚在线'
       }
     };
 
@@ -963,9 +1036,16 @@
     let searchTimer = null;
 
     const avatarRow = document.getElementById('avatarRow');
+    const moreWrap = document.getElementById('moreWrap');
+    const moreAvatarsBtn = document.getElementById('moreAvatarsBtn');
     const plusWrap = document.getElementById('plusWrap');
     const plusAvatarBtn = document.getElementById('plusAvatarBtn');
     const avatarFileInput = document.getElementById('avatarFileInput');
+
+    const emojiModal = document.getElementById('emojiModal');
+    const emojiModalCard = document.getElementById('emojiModalCard');
+    const emojiPickerGrid = document.getElementById('emojiPickerGrid');
+    const emojiCloseBtn = document.getElementById('emojiCloseBtn');
 
     const nickDisplay = document.getElementById('nickDisplay');
     const usernameDisplay = document.getElementById('usernameDisplay');
@@ -1030,6 +1110,57 @@
       toastTimer = setTimeout(() => toastEl.classList.add('hidden'), duration);
     }
 
+    function formatLastSeen(lastSeenIso) {
+      const t = dict[lang];
+      if (!lastSeenIso) return { text: t.justNow, online: false };
+      const ts = new Date(lastSeenIso).getTime();
+      if (!Number.isFinite(ts)) return { text: t.justNow, online: false };
+
+      const diffSec = Math.max(0, Math.floor((Date.now() - ts) / 1000));
+      if (diffSec < 60) {
+        if (diffSec <= 25) return { text: t.online, online: true };
+        return { text: t.justNow, online: false };
+      }
+
+      const diffMin = Math.floor(diffSec / 60);
+      if (diffMin < 60) {
+        if (lang === 'en') return { text: `last seen ${diffMin}m ago`, online: false };
+        if (lang === 'uk') return { text: `був ${diffMin} хв тому`, online: false };
+        if (lang === 'zh') return { text: `${diffMin}分钟前在线`, online: false };
+        return { text: `был ${diffMin} мин назад`, online: false };
+      }
+
+      const diffHours = Math.floor(diffMin / 60);
+      if (diffHours < 24) {
+        if (lang === 'en') return { text: `last seen ${diffHours}h ago`, online: false };
+        if (lang === 'uk') return { text: `був ${diffHours} год тому`, online: false };
+        if (lang === 'zh') return { text: `${diffHours}小时前在线`, online: false };
+        return { text: `был ${diffHours} ч назад`, online: false };
+      }
+
+      const diffDays = Math.floor(diffHours / 24);
+      if (diffDays < 30) {
+        if (lang === 'en') return { text: `last seen ${diffDays}d ago`, online: false };
+        if (lang === 'uk') return { text: `був ${diffDays} дн тому`, online: false };
+        if (lang === 'zh') return { text: `${diffDays}天前在线`, online: false };
+        return { text: `был ${diffDays} дн назад`, online: false };
+      }
+
+      const diffMonths = Math.floor(diffDays / 30);
+      if (diffMonths < 12) {
+        if (lang === 'en') return { text: `last seen ${diffMonths}mo ago`, online: false };
+        if (lang === 'uk') return { text: `був ${diffMonths} міс тому`, online: false };
+        if (lang === 'zh') return { text: `${diffMonths}个月前在线`, online: false };
+        return { text: `был ${diffMonths} мес назад`, online: false };
+      }
+
+      const diffYears = Math.floor(diffDays / 365);
+      if (lang === 'en') return { text: `last seen ${diffYears}y ago`, online: false };
+      if (lang === 'uk') return { text: `був ${diffYears} р тому`, online: false };
+      if (lang === 'zh') return { text: `${diffYears}年前在线`, online: false };
+      return { text: `был ${diffYears} г назад`, online: false };
+    }
+
     function normalizeReactions(raw) {
       const base = { '👍': 0, '👎': 0, '❤️': 0, '🔥': 0 };
       if (!raw || typeof raw !== 'object') return base;
@@ -1080,8 +1211,7 @@
       return localStorage.getItem(MANAGER_ACCESS_KEY) === '1';
     }
     function getNewsTitle() {
-      const saved = (localStorage.getItem(NEWS_TITLE_KEY) || '').trim();
-      return saved || dict[lang].newsDefault;
+      return dict[lang].newsDefault;
     }
 
     function getNick() { return sanitizeNick(localStorage.getItem(NICK_KEY) || ''); }
@@ -1090,6 +1220,8 @@
     function setUsername(val) { localStorage.setItem(USERNAME_KEY, val.trim()); }
     function getBio() { return (localStorage.getItem(BIO_KEY) || '').trim(); }
     function setBio(val) { localStorage.setItem(BIO_KEY, val.trim()); }
+    function getEmojiAvatar() { return (localStorage.getItem(AV_EMOJI_KEY) || '').trim(); }
+    function setEmojiAvatar(emoji) { localStorage.setItem(AV_EMOJI_KEY, emoji); }
 
     function isValidUsernameWithAt(val) {
       if (!val.startsWith('@')) return false;
@@ -1100,17 +1232,23 @@
     function loadCustomAvatars() {
       try {
         const raw = JSON.parse(localStorage.getItem(AV_CUSTOM_KEY) || '[]');
-        return Array.isArray(raw) ? raw : [];
+        return Array.isArray(raw) ? raw.slice(0, MAX_CUSTOM_AVATARS) : [];
       } catch { return []; }
     }
-    function saveCustomAvatars(list) { localStorage.setItem(AV_CUSTOM_KEY, JSON.stringify(list)); }
+    function saveCustomAvatars(list) { localStorage.setItem(AV_CUSTOM_KEY, JSON.stringify(list.slice(0, MAX_CUSTOM_AVATARS))); }
     function getSelectedAvatar() {
       const saved = localStorage.getItem(AV_SELECTED_KEY);
-      return (!saved || saved === 'white') ? 'cat' : saved;
+      if (!saved || saved === 'white') return 'cat';
+      if (saved === 'emoji' && !getEmojiAvatar()) return 'cat';
+      return saved;
     }
     function getAvatarValueForCloud() {
       const sel = getSelectedAvatar();
       if (sel === 'dog' || sel === 'cat') return sel;
+      if (sel === 'emoji') {
+        const em = getEmojiAvatar();
+        return em ? 'emoji:' + em : 'cat';
+      }
       if (sel.startsWith('custom_')) {
         const idx = Number(sel.replace('custom_', ''));
         const list = loadCustomAvatars();
@@ -1151,7 +1289,7 @@
         const { data: existing } = await sb
           .from('profiles')
           .select('username,owner_id')
-          .eq('username', username)
+          .ilike('username', username)
           .maybeSingle();
 
         if (existing && existing.owner_id && existing.owner_id !== ownerId) {
@@ -1165,6 +1303,7 @@
           }
         }
 
+        const nowIso = new Date().toISOString();
         const { error } = await sb.from('profiles').upsert({
           username,
           owner_id: ownerId,
@@ -1172,7 +1311,8 @@
           bio: getBio(),
           avatar: getAvatarValueForCloud(),
           verified: hasManagerAccess(),
-          updated_at: new Date().toISOString()
+          last_seen: nowIso,
+          updated_at: nowIso
         }, { onConflict: 'username' });
 
         if (error) {
@@ -1184,6 +1324,18 @@
         showToast('Save err: ' + (e && e.message ? e.message : e), 3500);
         return false;
       }
+    }
+
+    async function touchLastSeen() {
+      if (!sb) return;
+      const username = getUsername().trim().replace(/^@+/, '').toLowerCase();
+      if (!username || !isValidUsernameWithAt('@' + username)) return;
+      try {
+        await sb.from('profiles')
+          .update({ last_seen: new Date().toISOString() })
+          .eq('username', username)
+          .eq('owner_id', getOwnerId());
+      } catch {}
     }
 
     function applyTheme() {
@@ -1221,12 +1373,31 @@
     function renderAvatars() {
       const customList = loadCustomAvatars();
       const selected = getSelectedAvatar();
-      avatarRow.querySelectorAll('.custom-av-wrap').forEach(el => el.remove());
+      const emojiAv = getEmojiAvatar();
+
+      avatarRow.querySelectorAll('.dynamic-av-wrap').forEach(el => el.remove());
+
+      if (emojiAv) {
+        const wrap = document.createElement('div');
+        wrap.className = 'avatar-wrap dynamic-av-wrap';
+
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'avatar-circle emoji-av' + (selected === 'emoji' ? ' selected' : '');
+        btn.dataset.av = 'emoji';
+        btn.textContent = emojiAv;
+        btn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          setSelectedAvatar('emoji');
+        });
+        wrap.appendChild(btn);
+        avatarRow.insertBefore(wrap, plusWrap);
+      }
 
       customList.forEach((src, idx) => {
         const id = 'custom_' + idx;
         const wrap = document.createElement('div');
-        wrap.className = 'avatar-wrap custom-av-wrap';
+        wrap.className = 'avatar-wrap dynamic-av-wrap';
 
         const btn = document.createElement('button');
         btn.type = 'button';
@@ -1266,6 +1437,35 @@
       });
     }
 
+    function buildEmojiPicker() {
+      emojiPickerGrid.innerHTML = '';
+      EMOJI_AVATARS.forEach(emoji => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'emoji-pick-btn';
+        btn.textContent = emoji;
+        btn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          setEmojiAvatar(emoji);
+          localStorage.setItem(AV_SELECTED_KEY, 'emoji');
+          visibleAvatarDeleteIndex = null;
+          emojiModal.classList.add('hidden');
+          renderAvatars();
+          upsertProfileToCloud();
+        });
+        emojiPickerGrid.appendChild(btn);
+      });
+    }
+
+    moreAvatarsBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      buildEmojiPicker();
+      emojiModal.classList.remove('hidden');
+    });
+    emojiCloseBtn.addEventListener('click', () => emojiModal.classList.add('hidden'));
+    emojiModalCard.addEventListener('click', (e) => e.stopPropagation());
+    emojiModal.addEventListener('click', () => emojiModal.classList.add('hidden'));
+
     avatarRow.querySelectorAll('.avatar-circle[data-av]').forEach(btn => {
       btn.addEventListener('click', (e) => {
         e.stopPropagation();
@@ -1275,6 +1475,11 @@
 
     plusAvatarBtn.addEventListener('click', (e) => {
       e.stopPropagation();
+      const list = loadCustomAvatars();
+      if (list.length >= MAX_CUSTOM_AVATARS) {
+        showToast(dict[lang].photoLimit, 2800);
+        return;
+      }
       visibleAvatarDeleteIndex = null;
       renderAvatars();
       avatarFileInput.value = '';
@@ -1302,11 +1507,20 @@
     avatarFileInput.addEventListener('change', () => {
       const file = avatarFileInput.files && avatarFileInput.files[0];
       if (!file) return;
+      const list = loadCustomAvatars();
+      if (list.length >= MAX_CUSTOM_AVATARS) {
+        showToast(dict[lang].photoLimit, 2800);
+        return;
+      }
       compressImageToDataUrl(file, 160, (dataUrl) => {
-        const list = loadCustomAvatars();
-        list.push(dataUrl);
-        saveCustomAvatars(list);
-        localStorage.setItem(AV_SELECTED_KEY, 'custom_' + (list.length - 1));
+        const cur = loadCustomAvatars();
+        if (cur.length >= MAX_CUSTOM_AVATARS) {
+          showToast(dict[lang].photoLimit, 2800);
+          return;
+        }
+        cur.push(dataUrl);
+        saveCustomAvatars(cur);
+        localStorage.setItem(AV_SELECTED_KEY, 'custom_' + (cur.length - 1));
         visibleAvatarDeleteIndex = null;
         renderAvatars();
         upsertProfileToCloud();
@@ -1392,7 +1606,7 @@
       if (currentView === 'chat') {
         const isNews = activeChatId === 'news';
         headerTitle.textContent = isNews ? getNewsTitle() : t.fav;
-        renameChatBtn.classList.toggle('hidden', !(isNews && hasManagerAccess()));
+        renameChatBtn.classList.add('hidden');
         inputBar.classList.toggle('hidden', isNews);
       } else {
         headerTitle.textContent = 'KEEPER';
@@ -1455,7 +1669,14 @@
         return;
       }
 
-      profiles.forEach(profile => {
+      const uniqueMap = new Map();
+      profiles.forEach(p => {
+        const key = String(p.username || '').trim().toLowerCase();
+        if (key && !uniqueMap.has(key)) uniqueMap.set(key, p);
+      });
+      const uniqueProfiles = Array.from(uniqueMap.values());
+
+      uniqueProfiles.forEach(profile => {
         const card = document.createElement('div');
         card.className = 'search-card';
 
@@ -1467,6 +1688,8 @@
           img.alt = 'Avatar';
           img.className = 'avatar-img-fill';
           av.appendChild(img);
+        } else if (typeof profile.avatar === 'string' && profile.avatar.startsWith('emoji:')) {
+          av.textContent = profile.avatar.slice(6);
         } else if (profile.avatar === 'dog') {
           av.textContent = '🐶';
         } else {
@@ -1486,12 +1709,17 @@
         uname.style.textAlign = 'left';
         uname.textContent = '@' + profile.username;
 
+        const statusInfo = formatLastSeen(profile.last_seen);
+        const statusEl = document.createElement('div');
+        statusEl.className = 'status-line' + (statusInfo.online ? ' online' : '');
+        statusEl.textContent = statusInfo.text;
+
         const bio = document.createElement('div');
         bio.className = 'chat-preview';
         bio.style.whiteSpace = 'normal';
         bio.textContent = profile.bio || dict[lang].noBio;
 
-        meta.append(title, uname, bio);
+        meta.append(title, uname, statusEl, bio);
         card.append(av, meta);
         userSearchResult.appendChild(card);
       });
@@ -1513,17 +1741,19 @@
       try {
         const { data, error } = await sb
           .from('profiles')
-          .select('username,nickname,bio,avatar,verified')
+          .select('username,nickname,bio,avatar,verified,last_seen')
           .ilike('username', q + '%')
-          .limit(10);
+          .limit(20);
         if (error) {
           renderSearchError('Ошибка базы: ' + error.message);
           return;
         }
         const sorted = (data || []).sort((a, b) => {
-          if (a.username === q) return -1;
-          if (b.username === q) return 1;
-          return a.username.localeCompare(b.username);
+          const au = String(a.username || '').toLowerCase();
+          const bu = String(b.username || '').toLowerCase();
+          if (au === q) return -1;
+          if (bu === q) return 1;
+          return au.localeCompare(bu);
         });
         renderUserCards(sorted);
       } catch (e) {
@@ -1756,28 +1986,11 @@
     codeSubmitBtn.addEventListener('click', submitCodeModal);
     codeInput.addEventListener('keydown', (e) => { if (e.key === 'Enter') submitCodeModal(); });
 
-    renameChatBtn.addEventListener('click', (e) => {
-      e.stopPropagation();
-      if (activeChatId !== 'news' || !hasManagerAccess()) return;
-      renameInput.value = getNewsTitle();
-      renameModal.classList.remove('hidden');
-      renameInput.focus();
-    });
-
     function closeRenameModal() { renameModal.classList.add('hidden'); }
-    function saveRenameModal() {
-      const val = renameInput.value.trim();
-      if (val) localStorage.setItem(NEWS_TITLE_KEY, val);
-      else localStorage.removeItem(NEWS_TITLE_KEY);
-      closeRenameModal();
-      applyLang();
-    }
-
     renameModalCard.addEventListener('click', (e) => e.stopPropagation());
     renameModal.addEventListener('click', closeRenameModal);
     renameCancelBtn.addEventListener('click', closeRenameModal);
-    renameSaveBtn.addEventListener('click', saveRenameModal);
-    renameInput.addEventListener('keydown', (e) => { if (e.key === 'Enter') saveRenameModal(); });
+    renameSaveBtn.addEventListener('click', closeRenameModal);
 
     composerCancelBtn.addEventListener('click', () => {
       if (editingMsgIndex !== null) msgInput.value = '';
@@ -1957,6 +2170,10 @@
     applyLang();
     syncNewsFromJson();
     upsertProfileToCloud();
+    setInterval(touchLastSeen, 30000);
+    document.addEventListener('visibilitychange', () => {
+      if (!document.hidden) touchLastSeen();
+    });
   </script>
 </body>
 </html>
