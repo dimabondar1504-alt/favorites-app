@@ -125,6 +125,28 @@
       color: #fff;
     }
     main { flex: 1; overflow-y: auto; display: flex; flex-direction: column; }
+    .search-box {
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--subborder);
+      background: var(--bg);
+    }
+    .search-result {
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--subborder);
+      background: var(--panel);
+    }
+    .search-card {
+      display: flex;
+      gap: 12px;
+      align-items: center;
+    }
+    .avatar-img-fill {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      border-radius: 50%;
+      display: block;
+    }
     .chat-item {
       display: flex;
       align-items: center;
@@ -144,6 +166,7 @@
       justify-content: center;
       font-size: 21px;
       flex-shrink: 0;
+      overflow: hidden;
     }
     .chat-meta { flex: 1; min-width: 0; }
     .chat-title { font-weight: 600; font-size: 15px; }
@@ -563,6 +586,11 @@
   </div>
 
   <main id="tabChats">
+    <div class="search-box">
+      <input id="userSearchInput" type="search" placeholder="Поиск по @юз..." autocomplete="off" />
+    </div>
+    <div id="userSearchResult" class="search-result hidden"></div>
+
     <div class="chat-item" id="openFav">
       <div class="avatar">📖</div>
       <div class="chat-meta">
@@ -731,7 +759,9 @@
         edited: 'изменено', copied: 'Скопировано', copyFail: 'Не удалось скопировать',
         replyPrefix: 'Ответ на: ', editPrefix: 'Изменение: ',
         codeTitle: 'Введите 6-значный код', managerGranted: 'вы получили доступ к менеджеру',
-        renameTitle: 'Название чата'
+        renameTitle: 'Название чата',
+        searchPlaceholder: 'Поиск по @юз...',
+        userNotFound: 'Пользователь не найден'
       },
       en: {
         chats: 'Chats', settings: 'Settings', profile: 'Profile',
@@ -749,7 +779,9 @@
         edited: 'edited', copied: 'Copied', copyFail: 'Copy failed',
         replyPrefix: 'Reply to: ', editPrefix: 'Editing: ',
         codeTitle: 'Enter 6-digit code', managerGranted: 'you got access to the manager',
-        renameTitle: 'Chat title'
+        renameTitle: 'Chat title',
+        searchPlaceholder: 'Search by @username...',
+        userNotFound: 'User not found'
       },
       uk: {
         chats: 'Чати', settings: 'Налаштування', profile: 'Профіль',
@@ -767,7 +799,9 @@
         edited: 'змінено', copied: 'Скопійовано', copyFail: 'Не вдалося скопіювати',
         replyPrefix: 'Відповідь на: ', editPrefix: 'Редагування: ',
         codeTitle: 'Введіть 6-значний код', managerGranted: 'ви отримали доступ до менеджера',
-        renameTitle: 'Назва чату'
+        renameTitle: 'Назва чату',
+        searchPlaceholder: 'Пошук за @юз...',
+        userNotFound: 'Користувача не знайдено'
       },
       zh: {
         chats: '聊天', settings: '设置', profile: '个人资料',
@@ -785,7 +819,9 @@
         edited: '已编辑', copied: '已复制', copyFail: '复制失败',
         replyPrefix: '回复：', editPrefix: '正在编辑：',
         codeTitle: '输入6位代码', managerGranted: '你已获得管理员权限',
-        renameTitle: '聊天名称'
+        renameTitle: '聊天名称',
+        searchPlaceholder: '按 @用户名 搜索...',
+        userNotFound: '未找到用户'
       }
     };
 
@@ -833,6 +869,10 @@
     const msgInput = document.getElementById('msgInput');
     const sendBtn = document.getElementById('sendBtn');
     const toastEl = document.getElementById('toast');
+
+    const userSearchInput = document.getElementById('userSearchInput');
+    const userSearchResult = document.getElementById('userSearchResult');
+    let searchTimer = null;
 
     const avatarRow = document.getElementById('avatarRow');
     const plusWrap = document.getElementById('plusWrap');
@@ -957,10 +997,39 @@
       const saved = localStorage.getItem(AV_SELECTED_KEY);
       return (!saved || saved === 'white') ? 'cat' : saved;
     }
+    function getAvatarValueForCloud() {
+      const sel = getSelectedAvatar();
+      if (sel === 'dog' || sel === 'cat') return sel;
+      if (sel.startsWith('custom_')) {
+        const idx = Number(sel.replace('custom_', ''));
+        const list = loadCustomAvatars();
+        const src = list[idx];
+        if (typeof src === 'string' && src.startsWith('data:image/') && src.length < 180000) {
+          return src;
+        }
+      }
+      return 'cat';
+    }
     function setSelectedAvatar(id) {
       localStorage.setItem(AV_SELECTED_KEY, id);
       visibleAvatarDeleteIndex = null;
       renderAvatars();
+      upsertProfileToCloud();
+    }
+
+    async function upsertProfileToCloud() {
+      if (!sb) return;
+      const username = getUsername().trim().replace(/^@+/, '').toLowerCase();
+      if (!username || !isValidUsername(username)) return;
+      try {
+        await sb.from('profiles').upsert({
+          username,
+          nickname: getNick(),
+          bio: getBio(),
+          avatar: getAvatarValueForCloud(),
+          updated_at: new Date().toISOString()
+        }, { onConflict: 'username' });
+      } catch {}
     }
 
     function applyTheme() {
@@ -986,6 +1055,7 @@
         if (curIdx > index) localStorage.setItem(AV_SELECTED_KEY, 'custom_' + (curIdx - 1));
       }
       renderAvatars();
+      upsertProfileToCloud();
     }
 
     function renderAvatars() {
@@ -1062,7 +1132,7 @@
           else { if (h > maxSize) { w = Math.round(w * maxSize / h); h = maxSize; } }
           canvas.width = w; canvas.height = h;
           canvas.getContext('2d').drawImage(img, 0, 0, w, h);
-          callback(canvas.toDataURL('image/jpeg', 0.8));
+          callback(canvas.toDataURL('image/jpeg', 0.72));
         };
         img.src = reader.result;
       };
@@ -1072,13 +1142,14 @@
     avatarFileInput.addEventListener('change', () => {
       const file = avatarFileInput.files && avatarFileInput.files[0];
       if (!file) return;
-      compressImageToDataUrl(file, 256, (dataUrl) => {
+      compressImageToDataUrl(file, 160, (dataUrl) => {
         const list = loadCustomAvatars();
         list.push(dataUrl);
         saveCustomAvatars(list);
         localStorage.setItem(AV_SELECTED_KEY, 'custom_' + (list.length - 1));
         visibleAvatarDeleteIndex = null;
         renderAvatars();
+        upsertProfileToCloud();
       });
     });
 
@@ -1100,7 +1171,6 @@
       renderAvatars();
     }
 
-    // v1.2.2: никому нельзя писать/редактировать/удалять в «Новости KEEPER»
     function canManageNews() {
       return activeChatId !== 'news';
     }
@@ -1134,6 +1204,7 @@
       themeLabel.textContent = t.themeLabel;
       themeDarkBtn.textContent = t.themeDark;
       themeLightBtn.textContent = t.themeLight;
+      userSearchInput.placeholder = t.searchPlaceholder;
       favTitle.textContent = t.fav;
       newsTitle.textContent = getNewsTitle();
       msgInput.placeholder = t.placeholder;
@@ -1197,6 +1268,89 @@
       }
       applyLang();
     }
+
+    function renderUserCard(profile) {
+      userSearchResult.innerHTML = '';
+      if (!profile) {
+        const empty = document.createElement('div');
+        empty.className = 'chat-preview';
+        empty.textContent = dict[lang].userNotFound;
+        userSearchResult.appendChild(empty);
+        userSearchResult.classList.remove('hidden');
+        return;
+      }
+
+      const card = document.createElement('div');
+      card.className = 'search-card';
+
+      const av = document.createElement('div');
+      av.className = 'avatar';
+      if (typeof profile.avatar === 'string' && profile.avatar.startsWith('data:image/')) {
+        const img = document.createElement('img');
+        img.src = profile.avatar;
+        img.alt = 'Avatar';
+        img.className = 'avatar-img-fill';
+        av.appendChild(img);
+      } else if (profile.avatar === 'dog') {
+        av.textContent = '🐶';
+      } else {
+        av.textContent = '🐱';
+      }
+
+      const meta = document.createElement('div');
+      meta.className = 'chat-meta';
+
+      const title = document.createElement('div');
+      title.className = 'chat-title';
+      title.textContent = profile.nickname || dict[lang].noNick;
+
+      const uname = document.createElement('div');
+      uname.className = 'username-display';
+      uname.style.textAlign = 'left';
+      uname.textContent = '@' + profile.username;
+
+      const bio = document.createElement('div');
+      bio.className = 'chat-preview';
+      bio.style.whiteSpace = 'normal';
+      bio.textContent = profile.bio || dict[lang].noBio;
+
+      meta.append(title, uname, bio);
+      card.append(av, meta);
+      userSearchResult.appendChild(card);
+      userSearchResult.classList.remove('hidden');
+    }
+
+    async function searchProfileByUsername(raw) {
+      const q = raw.trim().replace(/^@+/, '').toLowerCase();
+      if (!q) {
+        userSearchResult.classList.add('hidden');
+        userSearchResult.innerHTML = '';
+        return;
+      }
+      if (!sb) {
+        renderUserCard(null);
+        return;
+      }
+      try {
+        const { data, error } = await sb
+          .from('profiles')
+          .select('username,nickname,bio,avatar')
+          .eq('username', q)
+          .maybeSingle();
+        if (error) {
+          renderUserCard(null);
+          return;
+        }
+        renderUserCard(data);
+      } catch {
+        renderUserCard(null);
+      }
+    }
+
+    userSearchInput.addEventListener('input', () => {
+      clearTimeout(searchTimer);
+      searchTimer = setTimeout(() => searchProfileByUsername(userSearchInput.value), 250);
+    });
 
     function fallbackCopy(text) {
       try {
@@ -1478,7 +1632,12 @@
       nickInput.focus();
     });
     cancelNickBtn.addEventListener('click', () => nickForm.classList.add('hidden'));
-    function saveNickname() { setNick(nickInput.value.trim()); nickForm.classList.add('hidden'); renderProfile(); }
+    function saveNickname() {
+      setNick(nickInput.value.trim());
+      nickForm.classList.add('hidden');
+      renderProfile();
+      upsertProfileToCloud();
+    }
     saveNickBtn.addEventListener('click', saveNickname);
     nickInput.addEventListener('keydown', e => { if (e.key === 'Enter') saveNickname(); });
 
@@ -1510,6 +1669,7 @@
       usernameForm.classList.add('hidden');
       usernameError.classList.add('hidden');
       renderProfile();
+      upsertProfileToCloud();
     }
     saveUsernameBtn.addEventListener('click', saveUsername);
     usernameInput.addEventListener('keydown', e => { if (e.key === 'Enter') saveUsername(); });
@@ -1521,7 +1681,12 @@
       bioInput.focus();
     });
     cancelBioBtn.addEventListener('click', () => bioForm.classList.add('hidden'));
-    function saveBio() { setBio(bioInput.value.trim()); bioForm.classList.add('hidden'); renderProfile(); }
+    function saveBio() {
+      setBio(bioInput.value.trim());
+      bioForm.classList.add('hidden');
+      renderProfile();
+      upsertProfileToCloud();
+    }
     saveBioBtn.addEventListener('click', saveBio);
     bioInput.addEventListener('keydown', e => { if (e.key === 'Enter') saveBio(); });
 
@@ -1589,6 +1754,7 @@
     applyTheme();
     applyLang();
     syncNewsFromJson();
+    upsertProfileToCloud();
   </script>
 </body>
 </html>
