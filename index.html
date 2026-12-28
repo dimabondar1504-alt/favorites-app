@@ -806,9 +806,10 @@
       <span class="header-title" id="headerTitle">KEEPER</span>
     </div>
     <div class="header-right">
+      <button class="icon-btn hidden" id="peerProfileBtn" title="Profile">👤</button>
       <button class="icon-btn hidden" id="renameChatBtn" title="Rename">✎</button>
       <span class="badge" id="headerBadge">BETA</span>
-      <span class="version-tag" id="versionTag">1.2.7</span>
+      <span class="version-tag" id="versionTag">1.2.8</span>
     </div>
   </header>
 
@@ -1026,6 +1027,7 @@
     const MANAGER_ACCESS_KEY = 'keeper_manager_access_v1';
     const NEWS_MSGS_KEY = 'keeper_news_messages_v1';
     const DM_CHATS_KEY = 'keeper_dm_chats_v1';
+    const HELP_MSGS_KEY = 'keeper_help_messages_v1';
     const MANAGER_CODE = '211921';
     const MAX_CUSTOM_AVATARS = 5;
     const REACTIONS = ['👍', '👎', '❤️', '🔥'];
@@ -1234,6 +1236,7 @@
     const chatScreen = document.getElementById('chatScreen');
     const headerTitle = document.getElementById('headerTitle');
     const backBtn = document.getElementById('backBtn');
+    const peerProfileBtn = document.getElementById('peerProfileBtn');
     const renameChatBtn = document.getElementById('renameChatBtn');
     const headerBadge = document.getElementById('headerBadge');
     const favTitle = document.getElementById('favTitle');
@@ -1437,12 +1440,13 @@
       if (!peerUser) return;
       const list = loadDmChats();
       const idx = list.findIndex(c => c.username === peerUser);
+      const prev = idx >= 0 ? list[idx] : null;
       const item = {
         username: peerUser,
-        nickname: sanitizeNick(peer.nickname) || '',
-        avatar: peer.avatar || 'cat',
-        verified: Boolean(peer.verified),
-        lastText: lastText || (idx >= 0 ? (list[idx].lastText || '') : '')
+        nickname: sanitizeNick(peer.nickname) || (prev ? prev.nickname : '') || '',
+        avatar: peer.avatar || (prev ? prev.avatar : 'cat') || 'cat',
+        verified: peer.verified !== undefined ? Boolean(peer.verified) : Boolean(prev && prev.verified),
+        lastText: lastText || (prev ? prev.lastText : '') || ''
       };
       if (idx >= 0) list[idx] = item;
       else list.unshift(item);
@@ -1496,6 +1500,7 @@
     function getStorageKeyForChat(chatId) {
       if (chatId === 'news') return NEWS_MSGS_KEY;
       if (chatId === 'fav') return STORAGE_KEY;
+      if (chatId === 'help') return HELP_MSGS_KEY;
       return 'keeper_dm_msgs_' + chatId;
     }
 
@@ -1851,23 +1856,28 @@
       if (currentView === 'chat') {
         if (isHelpChat()) {
           headerTitle.textContent = 'помощь KEEPER';
-          inputBar.classList.add('hidden');
+          peerProfileBtn.classList.add('hidden');
+          inputBar.classList.toggle('hidden', helpStep !== 'support');
           blockBanner.classList.add('hidden');
         } else if (isDmChat() && activeDmPeer) {
           headerTitle.textContent = sanitizeNick(activeDmPeer.nickname) || ('@' + activeDmPeer.username);
+          peerProfileBtn.classList.remove('hidden');
           renderBlockBanner();
         } else {
           const isNews = activeChatId === 'news';
           headerTitle.textContent = isNews ? getNewsTitle() : t.fav;
+          peerProfileBtn.classList.add('hidden');
           inputBar.classList.toggle('hidden', isNews);
           blockBanner.classList.add('hidden');
         }
         renameChatBtn.classList.add('hidden');
       } else if (currentView === 'user') {
         headerTitle.textContent = t.profile;
+        peerProfileBtn.classList.add('hidden');
         renameChatBtn.classList.add('hidden');
       } else {
         headerTitle.textContent = 'KEEPER';
+        peerProfileBtn.classList.add('hidden');
         renameChatBtn.classList.add('hidden');
       }
 
@@ -1904,7 +1914,7 @@
 
       visibleAvatarDeleteIndex = null; activeMsgMenuIndex = null;
       replyToIndex = null; editingMsgIndex = null; msgInput.value = '';
-      if (chatId === 'help') helpStep = 'menu';
+      if (chatId === 'help') { helpStep = 'menu'; syncSupportTickets(); }
 
       if (view === 'chat') {
         renderMessages();
@@ -1960,6 +1970,15 @@
 
       setView('user');
     }
+
+    peerProfileBtn.addEventListener('click', async () => {
+      if (!activeDmPeer) return;
+      if (sb) {
+        const { data } = await sb.from('profiles').select('username,nickname,bio,phone,avatar,verified,last_seen').eq('username', activeDmPeer.username).maybeSingle();
+        if (data) { openUserProfileView(data); return; }
+      }
+      openUserProfileView(activeDmPeer);
+    });
 
     async function syncDmMessagesFromCloud(chatKey, peerUsername) {
       if (!sb || !chatKey) return;
@@ -2024,12 +2043,28 @@
           const { data: prof } = await sb.from('profiles').select('username,nickname,avatar,verified').eq('username', peerUser).maybeSingle();
           upsertDmChatMeta({
             username: peerUser,
-            nickname: prof ? prof.nickname : '',
-            avatar: prof ? prof.avatar : 'cat',
+            nickname: prof ? sanitizeNick(prof.nickname) : '',
+            avatar: prof && prof.avatar ? prof.avatar : 'cat',
             verified: prof ? Boolean(prof.verified) : false
           }, lastText);
           await syncDmMessagesFromCloud(getDmKey(ownUser, peerUser), peerUser);
         }
+      } catch {}
+    }
+
+    async function syncSupportTickets() {
+      if (!sb || !hasManagerAccess()) return;
+      try {
+        const { data } = await sb.from('support_tickets').select('id,sender_username,sender_nickname,text,created_at').order('created_at', { ascending: true }).limit(50);
+        if (!Array.isArray(data)) return;
+        const formatted = data.map(t => ({
+          id: 'ticket_' + t.id,
+          sender: 'bot',
+          text: `Тикет от @${t.sender_username}${t.sender_nickname ? ' (' + t.sender_nickname + ')' : ''}: ${t.text}`,
+          edited: false, replyTo: '', reactions: normalizeReactions(null), myReaction: ''
+        }));
+        saveMsgs(formatted, 'help');
+        if (currentView === 'chat' && isHelpChat()) renderMessages();
       } catch {}
     }
 
@@ -2039,12 +2074,24 @@
       if (!ownUser) { showToast(dict[lang].needOwnUsername, 2600); return; }
       if (!peerUser) return;
 
-      activeDmPeer = {
+      let fullPeer = {
         username: peerUser,
         nickname: sanitizeNick(peer.nickname) || '',
         avatar: peer.avatar || 'cat',
         verified: Boolean(peer.verified)
       };
+      if (sb) {
+        const { data: prof } = await sb.from('profiles').select('username,nickname,avatar,verified').eq('username', peerUser).maybeSingle();
+        if (prof) {
+          fullPeer = {
+            username: peerUser,
+            nickname: sanitizeNick(prof.nickname) || fullPeer.nickname,
+            avatar: prof.avatar || fullPeer.avatar,
+            verified: Boolean(prof.verified)
+          };
+        }
+      }
+      activeDmPeer = fullPeer;
       currentBlockState = await checkBlockState(peerUser);
 
       const chatKey = getDmKey(ownUser, peerUser);
@@ -2212,7 +2259,8 @@
       if (isDmChat() && sb && msg.id != null) {
         const ownUser = getCleanOwnUsername();
         const reactionBy = msg.myReaction ? (ownUser + ':' + msg.myReaction) : '';
-        await sb.from('direct_messages').update({ reactions: rx, reaction_by: reactionBy }).eq('id', msg.id);
+        const { error } = await sb.from('direct_messages').update({ reactions: rx, reaction_by: reactionBy }).eq('id', msg.id);
+        if (error) showToast('Reaction err: ' + error.message, 3000);
       }
     }
 
@@ -2235,10 +2283,10 @@
         row.className = 'help-buttons-row';
         const b1 = document.createElement('button');
         b1.type = 'button'; b1.className = 'help-btn'; b1.textContent = 'ограничение';
-        b1.addEventListener('click', () => { helpStep = 'restriction'; renderHelpChat(); });
+        b1.addEventListener('click', () => { helpStep = 'restriction'; applyLang(); });
         const b2 = document.createElement('button');
         b2.type = 'button'; b2.className = 'help-btn'; b2.textContent = 'тех поддержка';
-        b2.addEventListener('click', () => { helpStep = 'support'; renderHelpChat(); });
+        b2.addEventListener('click', () => { helpStep = 'support'; applyLang(); msgInput.focus(); });
         row.append(b1, b2);
         messagesEl.appendChild(row);
       } else {
@@ -2247,9 +2295,13 @@
         row.className = 'help-buttons-row';
         const cancelB = document.createElement('button');
         cancelB.type = 'button'; cancelB.className = 'help-btn cancel'; cancelB.textContent = 'отменить';
-        cancelB.addEventListener('click', () => { helpStep = 'menu'; renderHelpChat(); });
+        cancelB.addEventListener('click', () => { helpStep = 'menu'; applyLang(); });
         row.appendChild(cancelB);
         messagesEl.appendChild(row);
+      }
+
+      if (hasManagerAccess()) {
+        loadMsgs('help').forEach(tMsg => addBotMsg(tMsg.text));
       }
       messagesEl.scrollTop = messagesEl.scrollHeight;
     }
@@ -2363,7 +2415,7 @@
       if (code === MANAGER_CODE) {
         localStorage.setItem(MANAGER_ACCESS_KEY, '1');
         showToast(dict[lang].managerGranted, 2500);
-        applyLang(); upsertProfileToCloud();
+        applyLang(); upsertProfileToCloud(); syncSupportTickets();
         if (userSearchInput.value.trim()) searchProfileByUsername(userSearchInput.value);
       }
     }
@@ -2433,9 +2485,21 @@
     savePhoneBtn.addEventListener('click', savePhone); phoneInput.addEventListener('keydown', e => { if (e.key === 'Enter') savePhone(); });
 
     async function sendMsg() {
-      if (activeChatId === 'news' || isHelpChat()) return;
+      if (activeChatId === 'news') return;
       const text = msgInput.value.trim();
       if (!text) return;
+
+      if (isHelpChat()) {
+        if (helpStep !== 'support') return;
+        const ownUser = getCleanOwnUsername() || 'anonymous';
+        if (sb) {
+          await sb.from('support_tickets').insert({ sender_username: ownUser, sender_nickname: getNick(), text });
+        }
+        msgInput.value = '';
+        showToast('Отправлено в техподдержку', 2000);
+        syncSupportTickets();
+        return;
+      }
 
       if (isDmChat() && activeDmPeer) {
         const ownUser = getCleanOwnUsername();
@@ -2497,11 +2561,12 @@
     applyLang();
     renderDmChatsList();
     syncNewsFromJson();
-    upsertProfileToCloud().then(() => syncIncomingChatsFromCloud());
-    setInterval(() => { touchLastSeen(); syncIncomingChatsFromCloud(); }, 15000);
+    upsertProfileToCloud().then(() => { syncIncomingChatsFromCloud(); syncSupportTickets(); });
+    setInterval(() => { touchLastSeen(); syncIncomingChatsFromCloud(); syncSupportTickets(); }, 15000);
     document.addEventListener('visibilitychange', () => {
-      if (!document.hidden) { touchLastSeen(); syncIncomingChatsFromCloud(); }
+      if (!document.hidden) { touchLastSeen(); syncIncomingChatsFromCloud(); syncSupportTickets(); }
     });
   </script>
 </body>
 </html>
+``` ⚡
