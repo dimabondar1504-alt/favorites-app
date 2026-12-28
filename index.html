@@ -52,6 +52,52 @@
       --banner-text: #0f172a;
       --ring: #0f172a;
     }
+    body.gray-theme {
+      --bg: #27272a;
+      --bg-chat: #18181b;
+      --panel: #3f3f46;
+      --border: #52525b;
+      --subborder: #3f3f46;
+      --text: #fafafa;
+      --muted: #d4d4d8;
+      --empty: #a1a1aa;
+      --accent: #71717a;
+      --accent-hover: #a1a1aa;
+      --pill-text: #e4e4e7;
+      --input-bg: #27272a;
+      --msg-bg: #52525b;
+      --msg-text: #ffffff;
+      --quote-bg: rgba(24, 24, 27, 0.38);
+      --quote-border: #e4e4e7;
+      --footer-text: #e4e4e7;
+      --banner-bg: #3f3f46;
+      --banner-border: #71717a;
+      --banner-text: #fafafa;
+      --ring: #fafafa;
+    }
+    body.blue-theme {
+      --bg: #0c2d57;
+      --bg-chat: #081e3b;
+      --panel: #134074;
+      --border: #1d5fa3;
+      --subborder: #134074;
+      --text: #eff6ff;
+      --muted: #bfdbfe;
+      --empty: #93c5fd;
+      --accent: #0284c7;
+      --accent-hover: #38bdf8;
+      --pill-text: #dbeafe;
+      --input-bg: #0c2d57;
+      --msg-bg: #0284c7;
+      --msg-text: #ffffff;
+      --quote-bg: rgba(8, 30, 59, 0.38);
+      --quote-border: #7dd3fc;
+      --footer-text: #e0f2fe;
+      --banner-bg: #0369a1;
+      --banner-border: #38bdf8;
+      --banner-text: #f0f9ff;
+      --ring: #eff6ff;
+    }
     * { box-sizing: border-box; }
     body {
       margin: 0;
@@ -131,9 +177,12 @@
       background: var(--bg);
     }
     .search-result {
-      padding: 12px 16px;
+      padding: 8px 12px;
       border-bottom: 1px solid var(--subborder);
       background: var(--panel);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
     }
     .search-error {
       color: #f87171;
@@ -145,6 +194,22 @@
       display: flex;
       gap: 12px;
       align-items: center;
+      padding: 6px 4px;
+    }
+    .verified-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: #38bdf8;
+      color: #ffffff;
+      font-size: 11px;
+      font-weight: 800;
+      margin-left: 6px;
+      vertical-align: middle;
+      flex-shrink: 0;
     }
     .avatar-img-fill {
       width: 100%;
@@ -175,7 +240,7 @@
       overflow: hidden;
     }
     .chat-meta { flex: 1; min-width: 0; }
-    .chat-title { font-weight: 600; font-size: 15px; }
+    .chat-title { font-weight: 600; font-size: 15px; display: flex; align-items: center; flex-wrap: wrap; }
     .chat-preview {
       color: var(--muted);
       font-size: 13px;
@@ -291,6 +356,9 @@
       color: var(--text);
       min-height: 26px;
       text-align: center;
+      display: flex;
+      align-items: center;
+      justify-content: center;
     }
     .username-display {
       font-size: 14px;
@@ -581,7 +649,7 @@
     <div class="header-right">
       <button class="icon-btn hidden" id="renameChatBtn" title="Rename">✎</button>
       <span class="badge" id="headerBadge">BETA</span>
-      <span class="version-tag" id="versionTag">1.2.2</span>
+      <span class="version-tag" id="versionTag">1.2.3</span>
     </div>
   </header>
 
@@ -627,6 +695,8 @@
       <div class="theme-grid">
         <button class="theme-btn active" data-theme="dark" id="themeDarkBtn">Чёрная</button>
         <button class="theme-btn" data-theme="light" id="themeLightBtn">Белая</button>
+        <button class="theme-btn" data-theme="gray" id="themeGrayBtn">Серая</button>
+        <button class="theme-btn" data-theme="blue" id="themeBlueBtn">Синяя</button>
       </div>
     </div>
   </main>
@@ -665,7 +735,7 @@
       </div>
 
       <div class="nick-form hidden" id="usernameForm">
-        <input id="usernameInput" type="text" maxlength="32" placeholder="username_1" />
+        <input id="usernameInput" type="text" maxlength="33" placeholder="@username_1" />
         <div class="form-error hidden" id="usernameError"></div>
         <div class="nick-actions">
           <button class="save-btn" id="saveUsernameBtn">Сохранить</button>
@@ -742,6 +812,7 @@
     const THEME_KEY = 'keeper_theme_v1';
     const BIO_KEY = 'keeper_bio_v1';
     const USERNAME_KEY = 'keeper_username_v1';
+    const OWNER_ID_KEY = 'keeper_owner_id_v1';
     const MANAGER_ACCESS_KEY = 'keeper_manager_access_v1';
     const NEWS_MSGS_KEY = 'keeper_news_messages_v1';
     const NEWS_TITLE_KEY = 'keeper_news_title_v1';
@@ -751,80 +822,88 @@
     const dict = {
       ru: {
         chats: 'Чаты', settings: 'Настройки', profile: 'Профиль',
-        langLabel: 'Язык', themeLabel: 'Тема', themeDark: 'Чёрная', themeLight: 'Белая',
+        langLabel: 'Язык', themeLabel: 'Тема', themeDark: 'Чёрная', themeLight: 'Белая', themeGray: 'Серая', themeBlue: 'Синяя',
         fav: 'Избранное', newsDefault: 'Новости KEEPER', noMsgs: 'Пока нет сообщений',
         emptyHint: 'Пока нет сообщений — напиши первое снизу.',
         emptyNewsHint: 'Пока нет новостей.', placeholder: 'Написать сообщение...',
         addNick: 'Добавить ник', editNick: 'Изменить ник', nickPlaceholder: 'Введите ник...',
-        addUsername: 'Добавить юз', editUsername: 'Изменить юз', usernamePlaceholder: 'Только en, цифры, _ и -',
+        addUsername: 'Добавить юз', editUsername: 'Изменить юз', usernamePlaceholder: '@username_1',
         noUsername: 'Юз не задан',
-        usernameErr: 'Минимум 4 символа, только английские буквы, цифры, _ и -, и хотя бы 1 буква.',
+        usernameMustStartAt: 'Юз должен начинаться с @.',
+        usernameErr: 'Формат: @ + минимум 4 символа (en, цифры, _ и -, хотя бы 1 буква).',
+        usernameTaken: 'Этот юз уже занят другим пользователем.',
         addBio: 'Добавить описание', editBio: 'Изменить описание', bioPlaceholder: 'Введите описание...',
         noBio: 'Описание не задано', save: 'Сохранить', cancel: 'Отмена', noNick: 'Ник не задан',
         del: 'Удалить', reply: 'Ответить', copy: 'Копировать', edit: 'Изменить',
         edited: 'изменено', copied: 'Скопировано', copyFail: 'Не удалось скопировать',
         replyPrefix: 'Ответ на: ', editPrefix: 'Изменение: ',
-        codeTitle: 'Введите 6-значный код', managerGranted: 'вы получили доступ к менеджеру',
+        codeTitle: 'Введите 6-значный код', managerGranted: 'вы получили доступ к менеджеру и галочку',
         renameTitle: 'Название чата',
         searchPlaceholder: 'Поиск по @юз...',
         userNotFound: 'Пользователь не найден'
       },
       en: {
         chats: 'Chats', settings: 'Settings', profile: 'Profile',
-        langLabel: 'Language', themeLabel: 'Theme', themeDark: 'Dark', themeLight: 'Light',
+        langLabel: 'Language', themeLabel: 'Theme', themeDark: 'Dark', themeLight: 'Light', themeGray: 'Gray', themeBlue: 'Blue',
         fav: 'Favorites', newsDefault: 'KEEPER News', noMsgs: 'No messages yet',
         emptyHint: 'No messages yet — send the first one below.',
         emptyNewsHint: 'No news yet.', placeholder: 'Write a message...',
         addNick: 'Add nickname', editNick: 'Edit nickname', nickPlaceholder: 'Enter nickname...',
-        addUsername: 'Add username', editUsername: 'Edit username', usernamePlaceholder: 'Only a-z, 0-9, _ and -',
+        addUsername: 'Add username', editUsername: 'Edit username', usernamePlaceholder: '@username_1',
         noUsername: 'No username set',
-        usernameErr: 'Min 4 chars, only English letters, digits, _ and -, and at least 1 letter.',
+        usernameMustStartAt: 'Username must start with @.',
+        usernameErr: 'Format: @ + min 4 chars (en, digits, _ and -, at least 1 letter).',
+        usernameTaken: 'This username is already taken.',
         addBio: 'Add bio', editBio: 'Edit bio', bioPlaceholder: 'Enter bio...',
         noBio: 'No bio set', save: 'Save', cancel: 'Cancel', noNick: 'No nickname set',
         del: 'Delete', reply: 'Reply', copy: 'Copy', edit: 'Edit',
         edited: 'edited', copied: 'Copied', copyFail: 'Copy failed',
         replyPrefix: 'Reply to: ', editPrefix: 'Editing: ',
-        codeTitle: 'Enter 6-digit code', managerGranted: 'you got access to the manager',
+        codeTitle: 'Enter 6-digit code', managerGranted: 'you got manager access and verification badge',
         renameTitle: 'Chat title',
         searchPlaceholder: 'Search by @username...',
         userNotFound: 'User not found'
       },
       uk: {
         chats: 'Чати', settings: 'Налаштування', profile: 'Профіль',
-        langLabel: 'Мова', themeLabel: 'Тема', themeDark: 'Чорна', themeLight: 'Біла',
+        langLabel: 'Мова', themeLabel: 'Тема', themeDark: 'Чорна', themeLight: 'Біла', themeGray: 'Сіра', themeBlue: 'Синя',
         fav: 'Обране', newsDefault: 'Новини KEEPER', noMsgs: 'Поки немає повідомлень',
         emptyHint: 'Поки немає повідомлень — напиши перше знизу.',
         emptyNewsHint: 'Поки немає новин.', placeholder: 'Написати повідомлення...',
         addNick: 'Додати нік', editNick: 'Змінити нік', nickPlaceholder: 'Введіть нік...',
-        addUsername: 'Додати юз', editUsername: 'Змінити юз', usernamePlaceholder: 'Тільки en, цифри, _ і -',
+        addUsername: 'Додати юз', editUsername: 'Змінити юз', usernamePlaceholder: '@username_1',
         noUsername: 'Юз не задано',
-        usernameErr: 'Мінімум 4 символи, тільки англійські літери, цифри, _ і -, і хоча б 1 літера.',
+        usernameMustStartAt: 'Юз має починатися з @.',
+        usernameErr: 'Формат: @ + мінімум 4 символи (en, цифри, _ і -, хоча б 1 літера).',
+        usernameTaken: 'Цей юз уже зайнятий іншим користувачем.',
         addBio: 'Додати опис', editBio: 'Змінити опис', bioPlaceholder: 'Введіть опис...',
         noBio: 'Опис не задано', save: 'Зберегти', cancel: 'Скасувати', noNick: 'Нік не задано',
         del: 'Видалити', reply: 'Відповісти', copy: 'Копіювати', edit: 'Змінити',
         edited: 'змінено', copied: 'Скопійовано', copyFail: 'Не вдалося скопіювати',
         replyPrefix: 'Відповідь на: ', editPrefix: 'Редагування: ',
-        codeTitle: 'Введіть 6-значний код', managerGranted: 'ви отримали доступ до менеджера',
+        codeTitle: 'Введіть 6-значний код', managerGranted: 'ви отримали доступ до менеджера та галочку',
         renameTitle: 'Назва чату',
         searchPlaceholder: 'Пошук за @юз...',
         userNotFound: 'Користувача не знайдено'
       },
       zh: {
         chats: '聊天', settings: '设置', profile: '个人资料',
-        langLabel: '语言', themeLabel: '主题', themeDark: '黑色', themeLight: '白色',
+        langLabel: '语言', themeLabel: '主题', themeDark: '黑色', themeLight: '白色', themeGray: '灰色', themeBlue: '蓝色',
         fav: '收藏', newsDefault: 'KEEPER 动态', noMsgs: '暂无消息',
         emptyHint: '暂无消息 — 在下方发送第一条。',
         emptyNewsHint: '暂无动态。', placeholder: '输入消息...',
         addNick: '添加昵称', editNick: '修改昵称', nickPlaceholder: '输入昵称...',
-        addUsername: '添加用户名', editUsername: '修改用户名', usernamePlaceholder: '仅限英文、数字、_ 和 -',
+        addUsername: '添加用户名', editUsername: '修改用户名', usernamePlaceholder: '@username_1',
         noUsername: '未设置用户名',
-        usernameErr: '至少4个字符，仅限英文字母、数字、_ 和 -，且至少包含1个英文字母。',
+        usernameMustStartAt: '用户名必须以 @ 开头。',
+        usernameErr: '格式：@ + 至少4个字符（英文、数字、_ 和 -，至少1个字母）。',
+        usernameTaken: '该用户名已被其他用户占用。',
         addBio: '添加简介', editBio: '修改简介', bioPlaceholder: '输入简介...',
         noBio: '未设置简介', save: '保存', cancel: '取消', noNick: '未设置昵称',
         del: '删除', reply: '回复', copy: '复制', edit: '编辑',
         edited: '已编辑', copied: '已复制', copyFail: '复制失败',
         replyPrefix: '回复：', editPrefix: '正在编辑：',
-        codeTitle: '输入6位代码', managerGranted: '你已获得管理员权限',
+        codeTitle: '输入6位代码', managerGranted: '你已获得管理员权限和官方认证标识',
         renameTitle: '聊天名称',
         searchPlaceholder: '按 @用户名 搜索...',
         userNotFound: '未找到用户'
@@ -835,8 +914,9 @@
     const savedLang = localStorage.getItem(LANG_KEY);
     let lang = allowedLangs.includes(savedLang) ? savedLang : 'ru';
 
+    const allowedThemes = ['dark', 'light', 'gray', 'blue'];
     const savedTheme = localStorage.getItem(THEME_KEY);
-    let theme = savedTheme === 'light' ? 'light' : 'dark';
+    let theme = allowedThemes.includes(savedTheme) ? savedTheme : 'dark';
 
     let currentView = 'chats';
     let activeChatId = 'fav';
@@ -867,6 +947,8 @@
     const themeLabel = document.getElementById('themeLabel');
     const themeDarkBtn = document.getElementById('themeDarkBtn');
     const themeLightBtn = document.getElementById('themeLightBtn');
+    const themeGrayBtn = document.getElementById('themeGrayBtn');
+    const themeBlueBtn = document.getElementById('themeBlueBtn');
     const messagesEl = document.getElementById('messages');
     const composerBanner = document.getElementById('composerBanner');
     const composerBannerText = document.getElementById('composerBannerText');
@@ -919,6 +1001,27 @@
     const renameInput = document.getElementById('renameInput');
     const renameSaveBtn = document.getElementById('renameSaveBtn');
     const renameCancelBtn = document.getElementById('renameCancelBtn');
+
+    function getOwnerId() {
+      let id = localStorage.getItem(OWNER_ID_KEY);
+      if (!id) {
+        id = 'u_' + Math.random().toString(36).slice(2) + '_' + Date.now().toString(36);
+        localStorage.setItem(OWNER_ID_KEY, id);
+      }
+      return id;
+    }
+
+    function sanitizeNick(val) {
+      return String(val || '').replace(/[✔✓☑️✅]/g, '').trim();
+    }
+
+    function createVerifiedBadge() {
+      const badge = document.createElement('span');
+      badge.className = 'verified-badge';
+      badge.title = 'KEEPER Verified';
+      badge.textContent = '✓';
+      return badge;
+    }
 
     function showToast(text, duration = 2200) {
       toastEl.textContent = text;
@@ -981,15 +1084,17 @@
       return saved || dict[lang].newsDefault;
     }
 
-    function getNick() { return (localStorage.getItem(NICK_KEY) || '').trim(); }
-    function setNick(val) { localStorage.setItem(NICK_KEY, val.trim()); }
+    function getNick() { return sanitizeNick(localStorage.getItem(NICK_KEY) || ''); }
+    function setNick(val) { localStorage.setItem(NICK_KEY, sanitizeNick(val)); }
     function getUsername() { return (localStorage.getItem(USERNAME_KEY) || '').trim(); }
     function setUsername(val) { localStorage.setItem(USERNAME_KEY, val.trim()); }
     function getBio() { return (localStorage.getItem(BIO_KEY) || '').trim(); }
     function setBio(val) { localStorage.setItem(BIO_KEY, val.trim()); }
 
-    function isValidUsername(val) {
-      return /^[A-Za-z0-9_-]{4,}$/.test(val) && /[A-Za-z]/.test(val);
+    function isValidUsernameWithAt(val) {
+      if (!val.startsWith('@')) return false;
+      const body = val.slice(1);
+      return /^[A-Za-z0-9_-]{4,}$/.test(body) && /[A-Za-z]/.test(body);
     }
 
     function loadCustomAvatars() {
@@ -1023,31 +1128,74 @@
       upsertProfileToCloud();
     }
 
-    async function upsertProfileToCloud() {
+    async function releaseUsernameInCloud(oldUsername) {
+      if (!sb || !oldUsername) return;
+      const clean = oldUsername.trim().replace(/^@+/, '').toLowerCase();
+      if (!clean) return;
+      try {
+        await sb.from('profiles').delete().eq('username', clean).eq('owner_id', getOwnerId());
+      } catch {}
+    }
+
+    async function upsertProfileToCloud(previousUsername = '') {
       if (!sb) {
         showToast('Нет Supabase SDK', 2500);
-        return;
+        return true;
       }
-      const username = getUsername().trim().replace(/^@+/, '').toLowerCase();
-      if (!username || !isValidUsername(username)) return;
+      const rawUser = getUsername().trim();
+      const username = rawUser.replace(/^@+/, '').toLowerCase();
+      if (!username || !isValidUsernameWithAt('@' + username)) return true;
+
+      const ownerId = getOwnerId();
       try {
+        const { data: existing } = await sb
+          .from('profiles')
+          .select('username,owner_id')
+          .eq('username', username)
+          .maybeSingle();
+
+        if (existing && existing.owner_id && existing.owner_id !== ownerId) {
+          return false;
+        }
+
+        if (previousUsername) {
+          const prevClean = previousUsername.trim().replace(/^@+/, '').toLowerCase();
+          if (prevClean && prevClean !== username) {
+            await releaseUsernameInCloud(prevClean);
+          }
+        }
+
         const { error } = await sb.from('profiles').upsert({
           username,
+          owner_id: ownerId,
           nickname: getNick(),
           bio: getBio(),
           avatar: getAvatarValueForCloud(),
+          verified: hasManagerAccess(),
           updated_at: new Date().toISOString()
         }, { onConflict: 'username' });
-        if (error) showToast('Save err: ' + error.message, 3500);
+
+        if (error) {
+          showToast('Save err: ' + error.message, 3500);
+          return false;
+        }
+        return true;
       } catch (e) {
         showToast('Save err: ' + (e && e.message ? e.message : e), 3500);
+        return false;
       }
     }
 
     function applyTheme() {
-      document.body.classList.toggle('light-theme', theme === 'light');
+      document.body.classList.remove('light-theme', 'gray-theme', 'blue-theme');
+      if (theme === 'light') document.body.classList.add('light-theme');
+      else if (theme === 'gray') document.body.classList.add('gray-theme');
+      else if (theme === 'blue') document.body.classList.add('blue-theme');
+
       themeDarkBtn.classList.toggle('active', theme === 'dark');
       themeLightBtn.classList.toggle('active', theme === 'light');
+      themeGrayBtn.classList.toggle('active', theme === 'gray');
+      themeBlueBtn.classList.toggle('active', theme === 'blue');
     }
 
     function deleteCustomAvatarAt(index) {
@@ -1168,8 +1316,12 @@
     function renderProfile() {
       const t = dict[lang];
       const nick = getNick(), username = getUsername(), bio = getBio();
-      nickDisplay.textContent = nick || t.noNick;
-      usernameDisplay.textContent = username ? '@' + username : t.noUsername;
+
+      nickDisplay.innerHTML = '';
+      nickDisplay.appendChild(document.createTextNode(nick || t.noNick));
+      if (hasManagerAccess()) nickDisplay.appendChild(createVerifiedBadge());
+
+      usernameDisplay.textContent = username ? (username.startsWith('@') ? username : '@' + username) : t.noUsername;
       bioDisplay.textContent = bio || t.noBio;
       nickToggleBtn.textContent = nick ? t.editNick : t.addNick;
       usernameToggleBtn.textContent = username ? t.editUsername : t.addUsername;
@@ -1216,6 +1368,8 @@
       themeLabel.textContent = t.themeLabel;
       themeDarkBtn.textContent = t.themeDark;
       themeLightBtn.textContent = t.themeLight;
+      themeGrayBtn.textContent = t.themeGray;
+      themeBlueBtn.textContent = t.themeBlue;
       userSearchInput.placeholder = t.searchPlaceholder;
       favTitle.textContent = t.fav;
       newsTitle.textContent = getNewsTitle();
@@ -1290,9 +1444,9 @@
       userSearchResult.classList.remove('hidden');
     }
 
-    function renderUserCard(profile) {
+    function renderUserCards(profiles) {
       userSearchResult.innerHTML = '';
-      if (!profile) {
+      if (!profiles || !profiles.length) {
         const empty = document.createElement('div');
         empty.className = 'chat-preview';
         empty.textContent = dict[lang].userNotFound;
@@ -1301,43 +1455,47 @@
         return;
       }
 
-      const card = document.createElement('div');
-      card.className = 'search-card';
+      profiles.forEach(profile => {
+        const card = document.createElement('div');
+        card.className = 'search-card';
 
-      const av = document.createElement('div');
-      av.className = 'avatar';
-      if (typeof profile.avatar === 'string' && profile.avatar.startsWith('data:image/')) {
-        const img = document.createElement('img');
-        img.src = profile.avatar;
-        img.alt = 'Avatar';
-        img.className = 'avatar-img-fill';
-        av.appendChild(img);
-      } else if (profile.avatar === 'dog') {
-        av.textContent = '🐶';
-      } else {
-        av.textContent = '🐱';
-      }
+        const av = document.createElement('div');
+        av.className = 'avatar';
+        if (typeof profile.avatar === 'string' && profile.avatar.startsWith('data:image/')) {
+          const img = document.createElement('img');
+          img.src = profile.avatar;
+          img.alt = 'Avatar';
+          img.className = 'avatar-img-fill';
+          av.appendChild(img);
+        } else if (profile.avatar === 'dog') {
+          av.textContent = '🐶';
+        } else {
+          av.textContent = '🐱';
+        }
 
-      const meta = document.createElement('div');
-      meta.className = 'chat-meta';
+        const meta = document.createElement('div');
+        meta.className = 'chat-meta';
 
-      const title = document.createElement('div');
-      title.className = 'chat-title';
-      title.textContent = profile.nickname || dict[lang].noNick;
+        const title = document.createElement('div');
+        title.className = 'chat-title';
+        title.appendChild(document.createTextNode(sanitizeNick(profile.nickname) || dict[lang].noNick));
+        if (profile.verified) title.appendChild(createVerifiedBadge());
 
-      const uname = document.createElement('div');
-      uname.className = 'username-display';
-      uname.style.textAlign = 'left';
-      uname.textContent = '@' + profile.username;
+        const uname = document.createElement('div');
+        uname.className = 'username-display';
+        uname.style.textAlign = 'left';
+        uname.textContent = '@' + profile.username;
 
-      const bio = document.createElement('div');
-      bio.className = 'chat-preview';
-      bio.style.whiteSpace = 'normal';
-      bio.textContent = profile.bio || dict[lang].noBio;
+        const bio = document.createElement('div');
+        bio.className = 'chat-preview';
+        bio.style.whiteSpace = 'normal';
+        bio.textContent = profile.bio || dict[lang].noBio;
 
-      meta.append(title, uname, bio);
-      card.append(av, meta);
-      userSearchResult.appendChild(card);
+        meta.append(title, uname, bio);
+        card.append(av, meta);
+        userSearchResult.appendChild(card);
+      });
+
       userSearchResult.classList.remove('hidden');
     }
 
@@ -1355,14 +1513,19 @@
       try {
         const { data, error } = await sb
           .from('profiles')
-          .select('username,nickname,bio,avatar')
-          .eq('username', q)
-          .maybeSingle();
+          .select('username,nickname,bio,avatar,verified')
+          .ilike('username', q + '%')
+          .limit(10);
         if (error) {
           renderSearchError('Ошибка базы: ' + error.message);
           return;
         }
-        renderUserCard(data);
+        const sorted = (data || []).sort((a, b) => {
+          if (a.username === q) return -1;
+          if (b.username === q) return 1;
+          return a.username.localeCompare(b.username);
+        });
+        renderUserCards(sorted);
       } catch (e) {
         renderSearchError('Сбой: ' + (e && e.message ? e.message : e));
       }
@@ -1370,7 +1533,7 @@
 
     userSearchInput.addEventListener('input', () => {
       clearTimeout(searchTimer);
-      searchTimer = setTimeout(() => searchProfileByUsername(userSearchInput.value), 250);
+      searchTimer = setTimeout(() => searchProfileByUsername(userSearchInput.value), 200);
     });
 
     function fallbackCopy(text) {
@@ -1583,6 +1746,7 @@
         localStorage.setItem(MANAGER_ACCESS_KEY, '1');
         showToast(dict[lang].managerGranted, 2500);
         applyLang();
+        upsertProfileToCloud();
       }
     }
 
@@ -1638,6 +1802,8 @@
 
     themeDarkBtn.addEventListener('click', () => { theme = 'dark'; localStorage.setItem(THEME_KEY, theme); applyTheme(); });
     themeLightBtn.addEventListener('click', () => { theme = 'light'; localStorage.setItem(THEME_KEY, theme); applyTheme(); });
+    themeGrayBtn.addEventListener('click', () => { theme = 'gray'; localStorage.setItem(THEME_KEY, theme); applyTheme(); });
+    themeBlueBtn.addEventListener('click', () => { theme = 'blue'; localStorage.setItem(THEME_KEY, theme); applyTheme(); });
 
     function hideAllProfileForms() {
       nickForm.classList.add('hidden');
@@ -1654,7 +1820,7 @@
     });
     cancelNickBtn.addEventListener('click', () => nickForm.classList.add('hidden'));
     function saveNickname() {
-      setNick(nickInput.value.trim());
+      setNick(nickInput.value);
       nickForm.classList.add('hidden');
       renderProfile();
       upsertProfileToCloud();
@@ -1664,7 +1830,8 @@
 
     usernameToggleBtn.addEventListener('click', () => {
       hideAllProfileForms();
-      usernameInput.value = getUsername();
+      const cur = getUsername();
+      usernameInput.value = cur ? (cur.startsWith('@') ? cur : '@' + cur) : '@';
       usernameForm.classList.remove('hidden');
       usernameInput.focus();
     });
@@ -1672,25 +1839,39 @@
       usernameForm.classList.add('hidden');
       usernameError.classList.add('hidden');
     });
-    function saveUsername() {
-      const val = usernameInput.value.trim().replace(/^@+/, '');
-      if (!val) {
+    async function saveUsername() {
+      const raw = usernameInput.value.trim();
+      if (!raw || raw === '@') {
+        const oldUser = getUsername();
         setUsername('');
+        await releaseUsernameInCloud(oldUser);
         usernameForm.classList.add('hidden');
         usernameError.classList.add('hidden');
         renderProfile();
         return;
       }
-      if (!isValidUsername(val)) {
+      if (!raw.startsWith('@')) {
+        usernameError.textContent = dict[lang].usernameMustStartAt;
+        usernameError.classList.remove('hidden');
+        return;
+      }
+      if (!isValidUsernameWithAt(raw)) {
         usernameError.textContent = dict[lang].usernameErr;
         usernameError.classList.remove('hidden');
         return;
       }
-      setUsername(val);
+      const prevUser = getUsername();
+      setUsername(raw);
+      const ok = await upsertProfileToCloud(prevUser);
+      if (!ok) {
+        setUsername(prevUser);
+        usernameError.textContent = dict[lang].usernameTaken;
+        usernameError.classList.remove('hidden');
+        return;
+      }
       usernameForm.classList.add('hidden');
       usernameError.classList.add('hidden');
       renderProfile();
-      upsertProfileToCloud();
     }
     saveUsernameBtn.addEventListener('click', saveUsername);
     usernameInput.addEventListener('keydown', e => { if (e.key === 'Enter') saveUsername(); });
