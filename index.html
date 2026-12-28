@@ -135,6 +135,12 @@
       border-bottom: 1px solid var(--subborder);
       background: var(--panel);
     }
+    .search-error {
+      color: #f87171;
+      font-size: 13px;
+      white-space: normal;
+      word-break: break-word;
+    }
     .search-card {
       display: flex;
       gap: 12px;
@@ -1018,18 +1024,24 @@
     }
 
     async function upsertProfileToCloud() {
-      if (!sb) return;
+      if (!sb) {
+        showToast('Нет Supabase SDK', 2500);
+        return;
+      }
       const username = getUsername().trim().replace(/^@+/, '').toLowerCase();
       if (!username || !isValidUsername(username)) return;
       try {
-        await sb.from('profiles').upsert({
+        const { error } = await sb.from('profiles').upsert({
           username,
           nickname: getNick(),
           bio: getBio(),
           avatar: getAvatarValueForCloud(),
           updated_at: new Date().toISOString()
         }, { onConflict: 'username' });
-      } catch {}
+        if (error) showToast('Save err: ' + error.message, 3500);
+      } catch (e) {
+        showToast('Save err: ' + (e && e.message ? e.message : e), 3500);
+      }
     }
 
     function applyTheme() {
@@ -1269,6 +1281,15 @@
       applyLang();
     }
 
+    function renderSearchError(text) {
+      userSearchResult.innerHTML = '';
+      const err = document.createElement('div');
+      err.className = 'search-error';
+      err.textContent = text;
+      userSearchResult.appendChild(err);
+      userSearchResult.classList.remove('hidden');
+    }
+
     function renderUserCard(profile) {
       userSearchResult.innerHTML = '';
       if (!profile) {
@@ -1328,7 +1349,7 @@
         return;
       }
       if (!sb) {
-        renderUserCard(null);
+        renderSearchError('Ошибка: Supabase SDK не загрузился');
         return;
       }
       try {
@@ -1338,12 +1359,12 @@
           .eq('username', q)
           .maybeSingle();
         if (error) {
-          renderUserCard(null);
+          renderSearchError('Ошибка базы: ' + error.message);
           return;
         }
         renderUserCard(data);
-      } catch {
-        renderUserCard(null);
+      } catch (e) {
+        renderSearchError('Сбой: ' + (e && e.message ? e.message : e));
       }
     }
 
