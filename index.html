@@ -194,8 +194,11 @@
       display: flex;
       gap: 12px;
       align-items: center;
-      padding: 6px 4px;
+      padding: 8px 6px;
+      border-radius: 14px;
+      cursor: pointer;
     }
+    .search-card:active { background: var(--bg); }
     .status-line {
       font-size: 12px;
       color: var(--muted);
@@ -257,6 +260,59 @@
       overflow: hidden;
       text-overflow: ellipsis;
       margin-top: 2px;
+    }
+    .user-view-screen {
+      flex: 1;
+      overflow-y: auto;
+      padding: 28px 20px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      gap: 24px;
+      background: var(--bg);
+    }
+    .user-view-top {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+      width: 100%;
+      max-width: 380px;
+    }
+    .user-view-avatar {
+      width: 120px;
+      height: 120px;
+      border-radius: 50%;
+      border: 3px solid var(--border);
+      background: #2b5278;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 56px;
+      overflow: hidden;
+    }
+    .user-view-actions {
+      width: 100%;
+      max-width: 380px;
+      display: flex;
+      gap: 10px;
+    }
+    .user-action-btn {
+      flex: 1;
+      padding: 13px 14px;
+      border-radius: 16px;
+      border: 1px solid var(--accent-hover);
+      background: var(--panel);
+      color: var(--text);
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .user-action-btn.danger {
+      border-color: #dc2626;
+      background: #7f1d1d;
+      color: #fecaca;
     }
     .settings-box {
       padding: 16px;
@@ -688,7 +744,7 @@
     <div class="header-right">
       <button class="icon-btn hidden" id="renameChatBtn" title="Rename">✎</button>
       <span class="badge" id="headerBadge">BETA</span>
-      <span class="version-tag" id="versionTag">1.2.4</span>
+      <span class="version-tag" id="versionTag">1.2.5</span>
     </div>
   </header>
 
@@ -795,6 +851,20 @@
     </div>
   </main>
 
+  <section id="userViewScreen" class="user-view-screen hidden">
+    <div class="user-view-top">
+      <div class="user-view-avatar" id="userViewAvatar">🐱</div>
+      <div class="nick-display" id="userViewNick"></div>
+      <div class="username-display" id="userViewUsername"></div>
+      <div class="status-line" id="userViewStatus"></div>
+      <div class="bio-display" id="userViewBio"></div>
+    </div>
+    <div class="user-view-actions">
+      <button type="button" class="user-action-btn" id="userMessageBtn">Написать</button>
+      <button type="button" class="user-action-btn danger" id="userBlockBtn">Заблокировать</button>
+    </div>
+  </section>
+
   <section id="chatScreen" class="hidden" style="flex:1;display:flex;flex-direction:column;">
     <div class="messages" id="messages"></div>
     <div class="composer-banner hidden" id="composerBanner">
@@ -872,6 +942,12 @@
     const MANAGER_CODE = '211921';
     const MAX_CUSTOM_AVATARS = 5;
     const REACTIONS = ['👍', '👎', '❤️', '🔥'];
+    const FORBIDDEN_USERNAMES = new Set([
+      'hello', 'pavel', 'durov', 'paveldurov', 'durovpavel', 'dobro', 'plohoy',
+      'boss', 'keeper', 'pelmen', 'pelmen149', 'yeloo', 'play', 'game', 'tort',
+      'kasino', 'godbay', 'yess', 'telegram', 'rubup', 'konys', 'sigma', 'catt',
+      'dogg', 'hameleon'
+    ]);
     const EMOJI_AVATARS = [
       '😎', '🤠', '🥳', '🤖', '👻', '👽',
       '🦊', '🐼', '🐨', '🐯', '🦁', '🐸',
@@ -892,6 +968,8 @@
         noUsername: 'Юз не задан',
         usernameMustStartAt: 'Юз должен начинаться с @.',
         usernameErr: 'Формат: @ + минимум 4 символа (en, цифры, _ и -, хотя бы 1 буква).',
+        usernameRepeated: 'Нельзя ставить юз из одинаковых символов.',
+        usernameForbidden: 'этот юз нельзя ставить',
         usernameTaken: 'Этот юз уже занят другим пользователем.',
         addBio: 'Добавить описание', editBio: 'Изменить описание', bioPlaceholder: 'Введите описание...',
         noBio: 'Описание не задано', save: 'Сохранить', cancel: 'Отмена', noNick: 'Ник не задан',
@@ -904,7 +982,10 @@
         userNotFound: 'Пользователь не найден',
         photoLimit: 'Максимум 5 аватарок из галереи. Удалите одну, чтобы добавить новую.',
         online: 'в сети',
-        justNow: 'был только что'
+        justNow: 'был только что',
+        writeBtn: 'Написать',
+        blockBtn: 'Заблокировать',
+        soonFeature: 'Скоро появится эта возможность'
       },
       en: {
         chats: 'Chats', settings: 'Settings', profile: 'Profile',
@@ -917,6 +998,8 @@
         noUsername: 'No username set',
         usernameMustStartAt: 'Username must start with @.',
         usernameErr: 'Format: @ + min 4 chars (en, digits, _ and -, at least 1 letter).',
+        usernameRepeated: 'Username cannot consist of identical characters.',
+        usernameForbidden: 'this username cannot be used',
         usernameTaken: 'This username is already taken.',
         addBio: 'Add bio', editBio: 'Edit bio', bioPlaceholder: 'Enter bio...',
         noBio: 'No bio set', save: 'Save', cancel: 'Cancel', noNick: 'No nickname set',
@@ -929,7 +1012,10 @@
         userNotFound: 'User not found',
         photoLimit: 'Max 5 gallery avatars. Delete one to add another.',
         online: 'online',
-        justNow: 'last seen just now'
+        justNow: 'last seen just now',
+        writeBtn: 'Message',
+        blockBtn: 'Block',
+        soonFeature: 'This feature will be available soon'
       },
       uk: {
         chats: 'Чати', settings: 'Налаштування', profile: 'Профіль',
@@ -942,6 +1028,8 @@
         noUsername: 'Юз не задано',
         usernameMustStartAt: 'Юз має починатися з @.',
         usernameErr: 'Формат: @ + мінімум 4 символи (en, цифри, _ і -, хоча б 1 літера).',
+        usernameRepeated: 'Не можна ставити юз з однакових символів.',
+        usernameForbidden: 'цей юз не можна ставити',
         usernameTaken: 'Цей юз уже зайнятий іншим користувачем.',
         addBio: 'Додати опис', editBio: 'Змінити опис', bioPlaceholder: 'Введіть опис...',
         noBio: 'Опис не задано', save: 'Зберегти', cancel: 'Скасувати', noNick: 'Нік не задано',
@@ -954,7 +1042,10 @@
         userNotFound: 'Користувача не знайдено',
         photoLimit: 'Максимум 5 аватарів з галереї. Видаліть один, щоб додати новий.',
         online: 'в мережі',
-        justNow: 'був щойно'
+        justNow: 'був щойно',
+        writeBtn: 'Написати',
+        blockBtn: 'Заблокувати',
+        soonFeature: 'Незабаром з’явиться ця можливість'
       },
       zh: {
         chats: '聊天', settings: '设置', profile: '个人资料',
@@ -967,6 +1058,8 @@
         noUsername: '未设置用户名',
         usernameMustStartAt: '用户名必须以 @ 开头。',
         usernameErr: '格式：@ + 至少4个字符（英文、数字、_ 和 -，至少1个字母）。',
+        usernameRepeated: '用户名不能全部为相同字符。',
+        usernameForbidden: '此用户名不可使用',
         usernameTaken: '该用户名已被其他用户占用。',
         addBio: '添加简介', editBio: '修改简介', bioPlaceholder: '输入简介...',
         noBio: '未设置简介', save: '保存', cancel: '取消', noNick: '未设置昵称',
@@ -979,7 +1072,10 @@
         userNotFound: '未找到用户',
         photoLimit: '最多添加5张相册头像。请先删除一张。',
         online: '在线',
-        justNow: '刚刚在线'
+        justNow: '刚刚在线',
+        writeBtn: '发消息',
+        blockBtn: '屏蔽',
+        soonFeature: '该功能即将上线'
       }
     };
 
@@ -1006,6 +1102,14 @@
     const tabChats = document.getElementById('tabChats');
     const tabSettings = document.getElementById('tabSettings');
     const tabProfile = document.getElementById('tabProfile');
+    const userViewScreen = document.getElementById('userViewScreen');
+    const userViewAvatar = document.getElementById('userViewAvatar');
+    const userViewNick = document.getElementById('userViewNick');
+    const userViewUsername = document.getElementById('userViewUsername');
+    const userViewStatus = document.getElementById('userViewStatus');
+    const userViewBio = document.getElementById('userViewBio');
+    const userMessageBtn = document.getElementById('userMessageBtn');
+    const userBlockBtn = document.getElementById('userBlockBtn');
     const chatScreen = document.getElementById('chatScreen');
     const headerTitle = document.getElementById('headerTitle');
     const backBtn = document.getElementById('backBtn');
@@ -1229,6 +1333,17 @@
       return /^[A-Za-z0-9_-]{4,}$/.test(body) && /[A-Za-z]/.test(body);
     }
 
+    function isRepeatedUsernameBody(val) {
+      const body = val.trim().replace(/^@+/, '').toLowerCase();
+      if (!body) return false;
+      return new Set(body.split('')).size === 1;
+    }
+
+    function isForbiddenUsername(val) {
+      const body = val.trim().replace(/^@+/, '').toLowerCase();
+      return FORBIDDEN_USERNAMES.has(body);
+    }
+
     function loadCustomAvatars() {
       try {
         const raw = JSON.parse(localStorage.getItem(AV_CUSTOM_KEY) || '[]');
@@ -1283,6 +1398,7 @@
       const rawUser = getUsername().trim();
       const username = rawUser.replace(/^@+/, '').toLowerCase();
       if (!username || !isValidUsernameWithAt('@' + username)) return true;
+      if (isForbiddenUsername(username) || isRepeatedUsernameBody(username)) return false;
 
       const ownerId = getOwnerId();
       try {
@@ -1585,6 +1701,8 @@
       themeGrayBtn.textContent = t.themeGray;
       themeBlueBtn.textContent = t.themeBlue;
       userSearchInput.placeholder = t.searchPlaceholder;
+      userMessageBtn.textContent = t.writeBtn;
+      userBlockBtn.textContent = t.blockBtn;
       favTitle.textContent = t.fav;
       newsTitle.textContent = getNewsTitle();
       msgInput.placeholder = t.placeholder;
@@ -1608,6 +1726,9 @@
         headerTitle.textContent = isNews ? getNewsTitle() : t.fav;
         renameChatBtn.classList.add('hidden');
         inputBar.classList.toggle('hidden', isNews);
+      } else if (currentView === 'user') {
+        headerTitle.textContent = t.profile;
+        renameChatBtn.classList.add('hidden');
       } else {
         headerTitle.textContent = 'KEEPER';
         renameChatBtn.classList.add('hidden');
@@ -1629,12 +1750,13 @@
       tabChats.classList.toggle('hidden', view !== 'chats');
       tabSettings.classList.toggle('hidden', view !== 'settings');
       tabProfile.classList.toggle('hidden', view !== 'profile');
+      userViewScreen.classList.toggle('hidden', view !== 'user');
       chatScreen.classList.toggle('hidden', view !== 'chat');
-      pillBar.classList.toggle('hidden', view === 'chat');
+      pillBar.classList.toggle('hidden', view === 'chat' || view === 'user');
 
-      backBtn.classList.toggle('hidden', view !== 'chat');
-      headerBadge.classList.toggle('hidden', view === 'chat');
-      document.getElementById('versionTag').classList.toggle('hidden', view === 'chat');
+      backBtn.classList.toggle('hidden', view !== 'chat' && view !== 'user');
+      headerBadge.classList.toggle('hidden', view === 'chat' || view === 'user');
+      document.getElementById('versionTag').classList.toggle('hidden', view === 'chat' || view === 'user');
 
       visibleAvatarDeleteIndex = null;
       activeMsgMenuIndex = null;
@@ -1647,6 +1769,41 @@
         if (chatId === 'news') syncNewsFromJson();
       }
       applyLang();
+    }
+
+    function fillAvatarElement(container, avatarValue, altText = 'Avatar') {
+      container.innerHTML = '';
+      if (typeof avatarValue === 'string' && avatarValue.startsWith('data:image/')) {
+        const img = document.createElement('img');
+        img.src = avatarValue;
+        img.alt = altText;
+        img.className = 'avatar-img-fill';
+        container.appendChild(img);
+      } else if (typeof avatarValue === 'string' && avatarValue.startsWith('emoji:')) {
+        container.textContent = avatarValue.slice(6);
+      } else if (avatarValue === 'dog') {
+        container.textContent = '🐶';
+      } else {
+        container.textContent = '🐱';
+      }
+    }
+
+    function openUserProfileView(profile) {
+      const t = dict[lang];
+      fillAvatarElement(userViewAvatar, profile.avatar, 'User avatar');
+
+      userViewNick.innerHTML = '';
+      userViewNick.appendChild(document.createTextNode(sanitizeNick(profile.nickname) || t.noNick));
+      if (profile.verified) userViewNick.appendChild(createVerifiedBadge());
+
+      userViewUsername.textContent = profile.username ? '@' + profile.username : t.noUsername;
+
+      const statusInfo = formatLastSeen(profile.last_seen);
+      userViewStatus.className = 'status-line' + (statusInfo.online ? ' online' : '');
+      userViewStatus.textContent = statusInfo.text;
+
+      userViewBio.textContent = profile.bio || t.noBio;
+      setView('user');
     }
 
     function renderSearchError(text) {
@@ -1671,8 +1828,8 @@
 
       const uniqueMap = new Map();
       profiles.forEach(p => {
-        const key = String(p.username || '').trim().toLowerCase();
-        if (key && !uniqueMap.has(key)) uniqueMap.set(key, p);
+        const key = String(p.username || '').trim().toLowerCase() || ('id_' + (p.owner_id || Math.random()));
+        if (!uniqueMap.has(key)) uniqueMap.set(key, p);
       });
       const uniqueProfiles = Array.from(uniqueMap.values());
 
@@ -1682,19 +1839,7 @@
 
         const av = document.createElement('div');
         av.className = 'avatar';
-        if (typeof profile.avatar === 'string' && profile.avatar.startsWith('data:image/')) {
-          const img = document.createElement('img');
-          img.src = profile.avatar;
-          img.alt = 'Avatar';
-          img.className = 'avatar-img-fill';
-          av.appendChild(img);
-        } else if (typeof profile.avatar === 'string' && profile.avatar.startsWith('emoji:')) {
-          av.textContent = profile.avatar.slice(6);
-        } else if (profile.avatar === 'dog') {
-          av.textContent = '🐶';
-        } else {
-          av.textContent = '🐱';
-        }
+        fillAvatarElement(av, profile.avatar, 'Avatar');
 
         const meta = document.createElement('div');
         meta.className = 'chat-meta';
@@ -1707,7 +1852,7 @@
         const uname = document.createElement('div');
         uname.className = 'username-display';
         uname.style.textAlign = 'left';
-        uname.textContent = '@' + profile.username;
+        uname.textContent = profile.username ? '@' + profile.username : dict[lang].noUsername;
 
         const statusInfo = formatLastSeen(profile.last_seen);
         const statusEl = document.createElement('div');
@@ -1721,6 +1866,7 @@
 
         meta.append(title, uname, statusEl, bio);
         card.append(av, meta);
+        card.addEventListener('click', () => openUserProfileView(profile));
         userSearchResult.appendChild(card);
       });
 
@@ -1739,9 +1885,27 @@
         return;
       }
       try {
+        if (hasManagerAccess() && (q === 'все' || q === 'all')) {
+          const { data, error } = await sb
+            .from('profiles')
+            .select('username,nickname,bio,avatar,verified,last_seen,owner_id')
+            .limit(200);
+          if (error) {
+            renderSearchError('Ошибка базы: ' + error.message);
+            return;
+          }
+          const filtered = (data || []).filter(p => {
+            const hasNick = Boolean(sanitizeNick(p.nickname));
+            const hasUser = Boolean(String(p.username || '').trim());
+            return hasNick || hasUser;
+          });
+          renderUserCards(filtered);
+          return;
+        }
+
         const { data, error } = await sb
           .from('profiles')
-          .select('username,nickname,bio,avatar,verified,last_seen')
+          .select('username,nickname,bio,avatar,verified,last_seen,owner_id')
           .ilike('username', q + '%')
           .limit(20);
         if (error) {
@@ -1764,6 +1928,13 @@
     userSearchInput.addEventListener('input', () => {
       clearTimeout(searchTimer);
       searchTimer = setTimeout(() => searchProfileByUsername(userSearchInput.value), 200);
+    });
+
+    userMessageBtn.addEventListener('click', () => {
+      showToast(dict[lang].soonFeature, 2000);
+    });
+    userBlockBtn.addEventListener('click', () => {
+      showToast(dict[lang].soonFeature, 2000);
     });
 
     function fallbackCopy(text) {
@@ -1977,6 +2148,7 @@
         showToast(dict[lang].managerGranted, 2500);
         applyLang();
         upsertProfileToCloud();
+        if (userSearchInput.value.trim()) searchProfileByUsername(userSearchInput.value);
       }
     }
 
@@ -2065,6 +2237,16 @@
       }
       if (!raw.startsWith('@')) {
         usernameError.textContent = dict[lang].usernameMustStartAt;
+        usernameError.classList.remove('hidden');
+        return;
+      }
+      if (isForbiddenUsername(raw)) {
+        usernameError.textContent = dict[lang].usernameForbidden;
+        usernameError.classList.remove('hidden');
+        return;
+      }
+      if (isRepeatedUsernameBody(raw)) {
+        usernameError.textContent = dict[lang].usernameRepeated;
         usernameError.classList.remove('hidden');
         return;
       }
