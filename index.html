@@ -552,7 +552,7 @@
     <div class="header-right">
       <button class="icon-btn hidden" id="renameChatBtn" title="Rename">✎</button>
       <span class="badge" id="headerBadge">BETA</span>
-      <span class="version-tag" id="versionTag">1.2.1</span>
+      <span class="version-tag" id="versionTag">1.2.2</span>
     </div>
   </header>
 
@@ -564,7 +564,7 @@
 
   <main id="tabChats">
     <div class="chat-item" id="openFav">
-      <div class="avatar">⭐</div>
+      <div class="avatar">📖</div>
       <div class="chat-meta">
         <div class="chat-title" id="favTitle">Избранное</div>
         <div class="chat-preview" id="favPreview">Пока нет сообщений</div>
@@ -927,46 +927,6 @@
       localStorage.setItem(getStorageKeyForChat(chatId), JSON.stringify(list));
     }
 
-    async function syncNewsFromCloud() {
-      if (!sb) return;
-      try {
-        const { data, error } = await sb
-          .from('news_messages')
-          .select('*')
-          .order('created_at', { ascending: true })
-          .limit(200);
-        if (error || !Array.isArray(data)) return;
-
-        const localNews = loadMsgs('news');
-        const normalized = data.map((row, i) => {
-          const prev = localNews.find(m => m.id != null && m.id === row.id) || localNews[i];
-          return {
-            id: row.id,
-            text: String(row.text ?? row.content ?? ''),
-            edited: Boolean(row.edited),
-            replyTo: String(row.reply_to ?? row.replyTo ?? ''),
-            reactions: normalizeReactions(row.reactions || (prev && prev.reactions)),
-            myReaction: (prev && prev.myReaction) || ''
-          };
-        });
-        saveMsgs(normalized, 'news');
-        if (currentView === 'chat' && activeChatId === 'news') renderMessages();
-        const newsList = loadMsgs('news');
-        newsPreview.textContent = newsList.length ? newsList[newsList.length - 1].text : dict[lang].noMsgs;
-      } catch {}
-    }
-
-    function subscribeNewsRealtime() {
-      if (!sb) return;
-      try {
-        sb.channel('keeper-news-live')
-          .on('postgres_changes', { event: '*', schema: 'public', table: 'news_messages' }, () => {
-            syncNewsFromCloud();
-          })
-          .subscribe();
-      } catch {}
-    }
-
     function hasManagerAccess() {
       return localStorage.getItem(MANAGER_ACCESS_KEY) === '1';
     }
@@ -1140,8 +1100,9 @@
       renderAvatars();
     }
 
+    // v1.2.2: никому нельзя писать/редактировать/удалять в «Новости KEEPER»
     function canManageNews() {
-      return activeChatId !== 'news' || hasManagerAccess();
+      return activeChatId !== 'news';
     }
 
     function renderComposerBanner() {
@@ -1195,7 +1156,7 @@
         const isNews = activeChatId === 'news';
         headerTitle.textContent = isNews ? getNewsTitle() : t.fav;
         renameChatBtn.classList.toggle('hidden', !(isNews && hasManagerAccess()));
-        inputBar.classList.toggle('hidden', isNews && !hasManagerAccess());
+        inputBar.classList.toggle('hidden', isNews);
       } else {
         headerTitle.textContent = 'KEEPER';
         renameChatBtn.classList.add('hidden');
@@ -1232,7 +1193,7 @@
 
       if (view === 'chat') {
         renderMessages();
-        if (chatId === 'news') syncNewsFromCloud();
+        if (chatId === 'news') syncNewsFromJson();
       }
       applyLang();
     }
@@ -1379,9 +1340,8 @@
             delBtn.type = 'button';
             delBtn.className = 'msg-act-btn danger';
             delBtn.textContent = t.del;
-            delBtn.addEventListener('click', async () => {
+            delBtn.addEventListener('click', () => {
               const next = loadMsgs(activeChatId);
-              const removed = next[idx];
               next.splice(idx, 1);
               saveMsgs(next, activeChatId);
               activeMsgMenuIndex = null;
@@ -1389,9 +1349,6 @@
               if (replyToIndex === idx) replyToIndex = null;
               renderMessages();
               applyLang();
-              if (activeChatId === 'news' && sb && removed && removed.id != null) {
-                await sb.from('news_messages').delete().eq('id', removed.id);
-              }
             });
 
             const replyBtn = document.createElement('button');
@@ -1584,9 +1541,6 @@
         renderComposerBanner();
         renderMessages();
         applyLang();
-        if (activeChatId === 'news' && sb && target.id != null) {
-          await sb.from('news_messages').update({ text, edited: true }).eq('id', target.id);
-        }
         return;
       }
 
@@ -1600,43 +1554,30 @@
       renderComposerBanner();
       renderMessages();
       applyLang();
-
-      if (activeChatId === 'news' && sb) {
-        const { data, error } = await sb
-          .from('news_messages')
-          .insert([{ text, reply_to: replyQuote, edited: false }])
-          .select()
-          .single();
-        if (!error && data) {
-          const updated = loadMsgs('news');
-          const last = updated[updated.length - 1];
-          if (last) last.id = data.id;
-          saveMsgs(updated, 'news');
-        }
-      }
     }
 
     sendBtn.addEventListener('click', sendMsg);
     msgInput.addEventListener('keydown', e => { if (e.key === 'Enter') sendMsg(); });
 
-    applyTheme();
-    applyLang();
-    syncNewsFromCloud();
-    subscribeNewsRealtime();
-      async function syncNewsFromJson() {
+    async function syncNewsFromJson() {
       try {
         const res = await fetch('./news.json?t=' + Date.now(), { cache: 'no-store' });
         if (!res.ok) return;
         const data = await res.json();
         if (!Array.isArray(data)) return;
-        const normalized = data.map((row, i) => ({
-          id: row && row.id != null ? row.id : String(i + 1),
-          text: String(row && row.text ? row.text : ''),
-          edited: Boolean(row && row.edited),
-          replyTo: String(row && row.replyTo ? row.replyTo : ''),
-          reactions: normalizeReactions(row && row.reactions),
-          myReaction: ''
-        }));
+        const prevList = loadMsgs('news');
+        const normalized = data.map((row, i) => {
+          const id = row && row.id != null ? row.id : String(i + 1);
+          const prev = prevList.find(m => m.id != null && String(m.id) === String(id)) || prevList[i];
+          return {
+            id,
+            text: String(row && row.text ? row.text : ''),
+            edited: Boolean(row && row.edited),
+            replyTo: String(row && row.replyTo ? row.replyTo : ''),
+            reactions: normalizeReactions(row && row.reactions || (prev && prev.reactions)),
+            myReaction: (prev && prev.myReaction) || ''
+          };
+        });
         saveMsgs(normalized, 'news');
         if (typeof newsPreview !== 'undefined' && newsPreview) {
           newsPreview.textContent = normalized.length ? normalized[normalized.length - 1].text : dict[lang].noMsgs;
@@ -1645,8 +1586,9 @@
       } catch {}
     }
 
+    applyTheme();
+    applyLang();
     syncNewsFromJson();
-    </script>
-
+  </script>
 </body>
 </html>
