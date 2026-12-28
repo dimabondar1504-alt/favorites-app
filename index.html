@@ -239,6 +239,7 @@
       margin-left: 6px;
       vertical-align: middle;
       flex-shrink: 0;
+      cursor: pointer;
     }
     .avatar-img-fill {
       width: 100%;
@@ -314,9 +315,10 @@
       max-width: 380px;
       display: flex;
       gap: 10px;
+      flex-wrap: wrap;
     }
     .user-action-btn {
-      flex: 1;
+      flex: 1 1 45%;
       padding: 13px 14px;
       border-radius: 16px;
       border: 1px solid var(--accent-hover);
@@ -574,6 +576,39 @@
       color: var(--peer-msg-text);
     }
     .msg.selected { outline: 2px solid #93c5fd; }
+    .help-buttons-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 4px;
+      align-self: flex-start;
+    }
+    .help-btn {
+      padding: 9px 14px;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      background: var(--panel);
+      color: var(--text);
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .help-btn.cancel {
+      border-color: #dc2626;
+      color: #fca5a5;
+    }
+    .block-banner {
+      padding: 14px;
+      background: var(--panel);
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      text-align: center;
+      font-size: 14px;
+      font-weight: 600;
+    }
     .reply-quote {
       font-size: 12px;
       color: #ffffff;
@@ -773,7 +808,7 @@
     <div class="header-right">
       <button class="icon-btn hidden" id="renameChatBtn" title="Rename">✎</button>
       <span class="badge" id="headerBadge">BETA</span>
-      <span class="version-tag" id="versionTag">1.2.6</span>
+      <span class="version-tag" id="versionTag">1.2.7</span>
     </div>
   </header>
 
@@ -801,6 +836,13 @@
       <div class="chat-meta">
         <div class="chat-title" id="newsTitle">Новости KEEPER</div>
         <div class="chat-preview" id="newsPreview">Пока нет сообщений</div>
+      </div>
+    </div>
+    <div class="chat-item" id="openHelp">
+      <div class="avatar">🛟</div>
+      <div class="chat-meta">
+        <div class="chat-title">помощь KEEPER</div>
+        <div class="chat-preview">привет, выбери проблему снизу</div>
       </div>
     </div>
     <div id="dmChatsList"></div>
@@ -904,11 +946,16 @@
     <div class="user-view-actions">
       <button type="button" class="user-action-btn" id="userMessageBtn">Написать</button>
       <button type="button" class="user-action-btn danger" id="userBlockBtn">Заблокировать</button>
+      <button type="button" class="user-action-btn danger hidden" id="deleteChatBtn">Удалить чат</button>
     </div>
   </section>
 
   <section id="chatScreen" class="hidden" style="flex:1;display:flex;flex-direction:column;">
     <div class="messages" id="messages"></div>
+    <div class="block-banner hidden" id="blockBanner">
+      <div id="blockBannerText"></div>
+      <button type="button" class="nick-btn hidden" id="unblockBtn">Разблокировать</button>
+    </div>
     <div class="composer-banner hidden" id="composerBanner">
       <div class="composer-banner-text" id="composerBannerText"></div>
       <button type="button" class="composer-cancel" id="composerCancelBtn">✕</button>
@@ -957,10 +1004,7 @@
 
   <script>
     const tg = window.Telegram && window.Telegram.WebApp;
-    if (tg) {
-      tg.ready();
-      tg.expand();
-    }
+    if (tg) { tg.ready(); tg.expand(); }
 
     const SUPABASE_URL = 'https://klwoflyfthbzynqqpwyw.supabase.co';
     const SUPABASE_KEY = 'sb_publishable_ZCp9qhGuHWToZ10VchEGaw_mL0fRv0O';
@@ -981,7 +1025,6 @@
     const OWNER_ID_KEY = 'keeper_owner_id_v1';
     const MANAGER_ACCESS_KEY = 'keeper_manager_access_v1';
     const NEWS_MSGS_KEY = 'keeper_news_messages_v1';
-    const NEWS_TITLE_KEY = 'keeper_news_title_v1';
     const DM_CHATS_KEY = 'keeper_dm_chats_v1';
     const MANAGER_CODE = '211921';
     const MAX_CUSTOM_AVATARS = 5;
@@ -990,7 +1033,8 @@
       'hello', 'pavel', 'durov', 'paveldurov', 'durovpavel', 'dobro', 'plohoy',
       'boss', 'keeper', 'pelmen', 'pelmen149', 'yeloo', 'play', 'game', 'tort',
       'kasino', 'godbay', 'yess', 'telegram', 'rubup', 'konys', 'sigma', 'catt',
-      'dogg', 'hameleon'
+      'dogg', 'hameleon', 'krot', 'papa', 'baba', 'robot', 'tiktok', 'instagram',
+      'gram', 'admin'
     ]);
     const EMOJI_AVATARS = [
       '😎', '🤠', '🥳', '🤖', '👻', '👽',
@@ -1020,21 +1064,20 @@
         addPhone: 'Добавить номер', editPhone: 'Изменить номер',
         phonePlaceholder: '+380XXXXXXXXX, +7..., +44...',
         phoneErr: 'Доступны только номера UA, RU, GB, BY, KZ, PL, BG, NO.',
-        noPhone: 'Номер не скрыт/не задан',
         save: 'Сохранить', cancel: 'Отмена', noNick: 'Ник не задан',
         del: 'Удалить', reply: 'Ответить', copy: 'Копировать', edit: 'Изменить',
         edited: 'изменено', copied: 'Скопировано', copyFail: 'Не удалось скопировать',
         replyPrefix: 'Ответ на: ', editPrefix: 'Изменение: ',
         codeTitle: 'Введите 6-значный код', managerGranted: 'вы получили доступ к менеджеру и галочку',
-        renameTitle: 'Название чата',
-        searchPlaceholder: 'Поиск по @юз...',
+        renameTitle: 'Название чата', searchPlaceholder: 'Поиск по @юз...',
         userNotFound: 'Пользователь не найден',
         photoLimit: 'Максимум 5 аватарок из галереи. Удалите одну, чтобы добавить новую.',
-        online: 'в сети',
-        justNow: 'был только что',
-        writeBtn: 'Написать',
-        blockBtn: 'Заблокировать',
-        soonFeature: 'Скоро появится эта возможность',
+        online: 'в сети', justNow: 'был только что',
+        writeBtn: 'Написать', blockBtn: 'Заблокировать', unblockBtn: 'Разблокировать',
+        deleteChatBtn: 'Удалить чат',
+        youBlocked: 'вы заблокировали пользователя',
+        youAreBlocked: 'вас заблокировали',
+        verifiedToast: 'это официальная галочка',
         needOwnUsername: 'Сначала добавь свой @юз в профиле',
         dmEmpty: 'Напиши первое сообщение этому пользователю.'
       },
@@ -1057,21 +1100,20 @@
         addPhone: 'Add phone', editPhone: 'Edit phone',
         phonePlaceholder: '+380..., +7..., +44...',
         phoneErr: 'Only UA, RU, GB, BY, KZ, PL, BG, NO numbers are allowed.',
-        noPhone: 'No phone',
         save: 'Save', cancel: 'Cancel', noNick: 'No nickname set',
         del: 'Delete', reply: 'Reply', copy: 'Copy', edit: 'Edit',
         edited: 'edited', copied: 'Copied', copyFail: 'Copy failed',
         replyPrefix: 'Reply to: ', editPrefix: 'Editing: ',
         codeTitle: 'Enter 6-digit code', managerGranted: 'you got manager access and verification badge',
-        renameTitle: 'Chat title',
-        searchPlaceholder: 'Search by @username...',
+        renameTitle: 'Chat title', searchPlaceholder: 'Search by @username...',
         userNotFound: 'User not found',
         photoLimit: 'Max 5 gallery avatars. Delete one to add another.',
-        online: 'online',
-        justNow: 'last seen just now',
-        writeBtn: 'Message',
-        blockBtn: 'Block',
-        soonFeature: 'This feature will be available soon',
+        online: 'online', justNow: 'last seen just now',
+        writeBtn: 'Message', blockBtn: 'Block', unblockBtn: 'Unblock',
+        deleteChatBtn: 'Delete chat',
+        youBlocked: 'you blocked this user',
+        youAreBlocked: 'you have been blocked',
+        verifiedToast: 'this is an official verified badge',
         needOwnUsername: 'Set your own @username in Profile first',
         dmEmpty: 'Send the first message to this user.'
       },
@@ -1094,21 +1136,20 @@
         addPhone: 'Додати номер', editPhone: 'Змінити номер',
         phonePlaceholder: '+380XXXXXXXXX, +7..., +44...',
         phoneErr: 'Доступні лише номери UA, RU, GB, BY, KZ, PL, BG, NO.',
-        noPhone: 'Номер не задано',
         save: 'Зберегти', cancel: 'Скасувати', noNick: 'Нік не задано',
         del: 'Видалити', reply: 'Відповісти', copy: 'Копіювати', edit: 'Змінити',
         edited: 'змінено', copied: 'Скопійовано', copyFail: 'Не вдалося скопіювати',
         replyPrefix: 'Відповідь на: ', editPrefix: 'Редагування: ',
         codeTitle: 'Введіть 6-значний код', managerGranted: 'ви отримали доступ до менеджера та галочку',
-        renameTitle: 'Назва чату',
-        searchPlaceholder: 'Пошук за @юз...',
+        renameTitle: 'Назва чату', searchPlaceholder: 'Пошук за @юз...',
         userNotFound: 'Користувача не знайдено',
         photoLimit: 'Максимум 5 аватарів з галереї. Видаліть один, щоб додати новий.',
-        online: 'в мережі',
-        justNow: 'був щойно',
-        writeBtn: 'Написати',
-        blockBtn: 'Заблокувати',
-        soonFeature: 'Незабаром з’явиться ця можливість',
+        online: 'в мережі', justNow: 'був щойно',
+        writeBtn: 'Написати', blockBtn: 'Заблокувати', unblockBtn: 'Розблокувати',
+        deleteChatBtn: 'Видалити чат',
+        youBlocked: 'ви заблокували користувача',
+        youAreBlocked: 'вас заблокували',
+        verifiedToast: 'це офіційна галочка',
         needOwnUsername: 'Спочатку додай свій @юз у профілі',
         dmEmpty: 'Напиши перше повідомлення цьому користувачу.'
       },
@@ -1131,21 +1172,20 @@
         addPhone: '添加手机号', editPhone: '修改手机号',
         phonePlaceholder: '+380..., +7..., +44...',
         phoneErr: '仅支持 UA、RU、GB、BY、KZ、PL、BG、NO 号码。',
-        noPhone: '未设置号码',
         save: '保存', cancel: '取消', noNick: '未设置昵称',
         del: '删除', reply: '回复', copy: '复制', edit: '编辑',
         edited: '已编辑', copied: '已复制', copyFail: '复制失败',
         replyPrefix: '回复：', editPrefix: '正在编辑：',
         codeTitle: '输入6位代码', managerGranted: '你已获得管理员权限和官方认证标识',
-        renameTitle: '聊天名称',
-        searchPlaceholder: '按 @用户名 搜索...',
+        renameTitle: '聊天名称', searchPlaceholder: '按 @用户名 搜索...',
         userNotFound: '未找到用户',
         photoLimit: '最多添加5张相册头像。请先删除一张。',
-        online: '在线',
-        justNow: '刚刚在线',
-        writeBtn: '发消息',
-        blockBtn: '屏蔽',
-        soonFeature: '该功能即将上线',
+        online: '在线', justNow: '刚刚在线',
+        writeBtn: '发消息', blockBtn: '屏蔽', unblockBtn: '解除屏蔽',
+        deleteChatBtn: '删除聊天',
+        youBlocked: '你已屏蔽该用户',
+        youAreBlocked: '你已被该用户屏蔽',
+        verifiedToast: '这是官方认证标识',
         needOwnUsername: '请先在个人资料中设置你的 @用户名',
         dmEmpty: '向该用户发送第一条消息。'
       }
@@ -1170,6 +1210,8 @@
     let toastTimer = null;
     let dmPollTimer = null;
     let dmChannel = null;
+    let helpStep = 'menu'; // 'menu' | 'restriction' | 'support'
+    let currentBlockState = { iBlocked: false, blockedMe: false };
 
     const pillBar = document.getElementById('pillBar');
     const pillChats = document.getElementById('pillChats');
@@ -1188,6 +1230,7 @@
     const userViewBio = document.getElementById('userViewBio');
     const userMessageBtn = document.getElementById('userMessageBtn');
     const userBlockBtn = document.getElementById('userBlockBtn');
+    const deleteChatBtn = document.getElementById('deleteChatBtn');
     const chatScreen = document.getElementById('chatScreen');
     const headerTitle = document.getElementById('headerTitle');
     const backBtn = document.getElementById('backBtn');
@@ -1198,6 +1241,7 @@
     const openNews = document.getElementById('openNews');
     const newsTitle = document.getElementById('newsTitle');
     const newsPreview = document.getElementById('newsPreview');
+    const openHelp = document.getElementById('openHelp');
     const langLabel = document.getElementById('langLabel');
     const themeLabel = document.getElementById('themeLabel');
     const themeDarkBtn = document.getElementById('themeDarkBtn');
@@ -1205,6 +1249,9 @@
     const themeGrayBtn = document.getElementById('themeGrayBtn');
     const themeBlueBtn = document.getElementById('themeBlueBtn');
     const messagesEl = document.getElementById('messages');
+    const blockBanner = document.getElementById('blockBanner');
+    const blockBannerText = document.getElementById('blockBannerText');
+    const unblockBtn = document.getElementById('unblockBtn');
     const composerBanner = document.getElementById('composerBanner');
     const composerBannerText = document.getElementById('composerBannerText');
     const composerCancelBtn = document.getElementById('composerCancelBtn');
@@ -1284,19 +1331,23 @@
       return String(val || '').replace(/[✔✓☑️✅]/g, '').trim();
     }
 
-    function createVerifiedBadge() {
-      const badge = document.createElement('span');
-      badge.className = 'verified-badge';
-      badge.title = 'KEEPER Verified';
-      badge.textContent = '✓';
-      return badge;
-    }
-
     function showToast(text, duration = 2200) {
       toastEl.textContent = text;
       toastEl.classList.remove('hidden');
       clearTimeout(toastTimer);
       toastTimer = setTimeout(() => toastEl.classList.add('hidden'), duration);
+    }
+
+    function createVerifiedBadge() {
+      const badge = document.createElement('span');
+      badge.className = 'verified-badge';
+      badge.title = 'KEEPER Verified';
+      badge.textContent = '✓';
+      badge.addEventListener('click', (e) => {
+        e.stopPropagation();
+        showToast(dict[lang].verifiedToast, 2200);
+      });
+      return badge;
     }
 
     function normalizePhone(raw) {
@@ -1326,45 +1377,17 @@
       if (!lastSeenIso) return { text: t.justNow, online: false };
       const ts = new Date(lastSeenIso).getTime();
       if (!Number.isFinite(ts)) return { text: t.justNow, online: false };
-
       const diffSec = Math.max(0, Math.floor((Date.now() - ts) / 1000));
       if (diffSec < 60) {
         if (diffSec <= 25) return { text: t.online, online: true };
         return { text: t.justNow, online: false };
       }
       const diffMin = Math.floor(diffSec / 60);
-      if (diffMin < 60) {
-        if (lang === 'en') return { text: `last seen ${diffMin}m ago`, online: false };
-        if (lang === 'uk') return { text: `був ${diffMin} хв тому`, online: false };
-        if (lang === 'zh') return { text: `${diffMin}分钟前在线`, online: false };
-        return { text: `был ${diffMin} мин назад`, online: false };
-      }
+      if (diffMin < 60) return { text: `был ${diffMin} мин назад`, online: false };
       const diffHours = Math.floor(diffMin / 60);
-      if (diffHours < 24) {
-        if (lang === 'en') return { text: `last seen ${diffHours}h ago`, online: false };
-        if (lang === 'uk') return { text: `був ${diffHours} год тому`, online: false };
-        if (lang === 'zh') return { text: `${diffHours}小时前在线`, online: false };
-        return { text: `был ${diffHours} ч назад`, online: false };
-      }
+      if (diffHours < 24) return { text: `был ${diffHours} ч назад`, online: false };
       const diffDays = Math.floor(diffHours / 24);
-      if (diffDays < 30) {
-        if (lang === 'en') return { text: `last seen ${diffDays}d ago`, online: false };
-        if (lang === 'uk') return { text: `був ${diffDays} дн тому`, online: false };
-        if (lang === 'zh') return { text: `${diffDays}天前在线`, online: false };
-        return { text: `был ${diffDays} дн назад`, online: false };
-      }
-      const diffMonths = Math.floor(diffDays / 30);
-      if (diffMonths < 12) {
-        if (lang === 'en') return { text: `last seen ${diffMonths}mo ago`, online: false };
-        if (lang === 'uk') return { text: `був ${diffMonths} міс тому`, online: false };
-        if (lang === 'zh') return { text: `${diffMonths}个月前在线`, online: false };
-        return { text: `был ${diffMonths} мес назад`, online: false };
-      }
-      const diffYears = Math.floor(diffDays / 365);
-      if (lang === 'en') return { text: `last seen ${diffYears}y ago`, online: false };
-      if (lang === 'uk') return { text: `був ${diffYears} р тому`, online: false };
-      if (lang === 'zh') return { text: `${diffYears}年前在线`, online: false };
-      return { text: `был ${diffYears} г назад`, online: false };
+      return { text: `был ${diffDays} дн назад`, online: false };
     }
 
     function normalizeReactions(raw) {
@@ -1381,12 +1404,6 @@
       if (typeof item === 'string') {
         return { id: null, text: item, sender: '', edited: false, replyTo: '', reactions: normalizeReactions(null), myReaction: '' };
       }
-      let myReaction = '';
-      if (typeof item.myReaction === 'string' && REACTIONS.includes(item.myReaction)) {
-        myReaction = item.myReaction;
-      } else if (Array.isArray(item.myReactions) && item.myReactions.length > 0 && REACTIONS.includes(item.myReactions[0])) {
-        myReaction = item.myReactions[0];
-      }
       return {
         id: item && item.id != null ? item.id : null,
         text: String(item && (item.text ?? item.content) ? (item.text ?? item.content) : ''),
@@ -1394,7 +1411,7 @@
         edited: Boolean(item && item.edited),
         replyTo: item && (item.replyTo ?? item.reply_to) ? String(item.replyTo ?? item.reply_to) : '',
         reactions: normalizeReactions(item && item.reactions),
-        myReaction
+        myReaction: (item && typeof item.myReaction === 'string' && REACTIONS.includes(item.myReaction)) ? item.myReaction : ''
       };
     }
 
@@ -1415,7 +1432,7 @@
     function saveDmChats(list) {
       localStorage.setItem(DM_CHATS_KEY, JSON.stringify(list));
     }
-    function upsertDmChatMeta(peer) {
+    function upsertDmChatMeta(peer, lastText = '') {
       const peerUser = String(peer.username || '').replace(/^@+/, '').toLowerCase();
       if (!peerUser) return;
       const list = loadDmChats();
@@ -1425,25 +1442,31 @@
         nickname: sanitizeNick(peer.nickname) || '',
         avatar: peer.avatar || 'cat',
         verified: Boolean(peer.verified),
-        lastText: idx >= 0 ? (list[idx].lastText || '') : ''
+        lastText: lastText || (idx >= 0 ? (list[idx].lastText || '') : '')
       };
       if (idx >= 0) list[idx] = item;
       else list.unshift(item);
       saveDmChats(list);
       renderDmChatsList();
     }
-    function updateDmChatPreview(peerUser, text) {
-      const list = loadDmChats();
-      const idx = list.findIndex(c => c.username === peerUser);
-      if (idx >= 0) {
-        list[idx].lastText = text;
-        saveDmChats(list);
-        renderDmChatsList();
+    function removeDmChatMeta(peerUser) {
+      const clean = String(peerUser || '').replace(/^@+/, '').toLowerCase();
+      const list = loadDmChats().filter(c => c.username !== clean);
+      saveDmChats(list);
+      const ownUser = getCleanOwnUsername();
+      if (ownUser && clean) {
+        localStorage.removeItem('keeper_dm_msgs_' + getDmKey(ownUser, clean));
       }
+      renderDmChatsList();
     }
 
     function renderDmChatsList() {
-      const list = loadDmChats();
+      const ownUser = getCleanOwnUsername();
+      const list = loadDmChats().filter(c => {
+        if (!ownUser) return false;
+        const msgs = loadMsgs('dm_' + getDmKey(ownUser, c.username));
+        return msgs.length > 0 || Boolean(c.lastText);
+      });
       dmChatsList.innerHTML = '';
       list.forEach(peer => {
         const item = document.createElement('div');
@@ -1480,21 +1503,14 @@
       try {
         const raw = JSON.parse(localStorage.getItem(getStorageKeyForChat(chatId)) || '[]');
         return Array.isArray(raw) ? raw.map(normalizeMsg) : [];
-      } catch {
-        return [];
-      }
+      } catch { return []; }
     }
     function saveMsgs(list, chatId = activeChatId) {
       localStorage.setItem(getStorageKeyForChat(chatId), JSON.stringify(list));
     }
 
-    function hasManagerAccess() {
-      return localStorage.getItem(MANAGER_ACCESS_KEY) === '1';
-    }
-    function getNewsTitle() {
-      return dict[lang].newsDefault;
-    }
-
+    function hasManagerAccess() { return localStorage.getItem(MANAGER_ACCESS_KEY) === '1'; }
+    function getNewsTitle() { return dict[lang].newsDefault; }
     function getNick() { return sanitizeNick(localStorage.getItem(NICK_KEY) || ''); }
     function setNick(val) { localStorage.setItem(NICK_KEY, sanitizeNick(val)); }
     function getUsername() { return (localStorage.getItem(USERNAME_KEY) || '').trim(); }
@@ -1543,11 +1559,8 @@
       }
       if (sel.startsWith('custom_')) {
         const idx = Number(sel.replace('custom_', ''));
-        const list = loadCustomAvatars();
-        const src = list[idx];
-        if (typeof src === 'string' && src.startsWith('data:image/') && src.length < 180000) {
-          return src;
-        }
+        const src = loadCustomAvatars()[idx];
+        if (typeof src === 'string' && src.startsWith('data:image/') && src.length < 180000) return src;
       }
       return 'cat';
     }
@@ -1562,9 +1575,7 @@
       if (!sb || !oldUsername) return;
       const clean = oldUsername.trim().replace(/^@+/, '').toLowerCase();
       if (!clean) return;
-      try {
-        await sb.from('profiles').delete().eq('username', clean).eq('owner_id', getOwnerId());
-      } catch {}
+      try { await sb.from('profiles').delete().eq('username', clean).eq('owner_id', getOwnerId()); } catch {}
     }
 
     async function upsertProfileToCloud(previousUsername = '') {
@@ -1575,45 +1586,20 @@
 
       const ownerId = getOwnerId();
       try {
-        const { data: existing } = await sb
-          .from('profiles')
-          .select('username,owner_id')
-          .ilike('username', username)
-          .maybeSingle();
-
-        if (existing && existing.owner_id && existing.owner_id !== ownerId) {
-          return false;
-        }
-
+        const { data: existing } = await sb.from('profiles').select('username,owner_id').ilike('username', username).maybeSingle();
+        if (existing && existing.owner_id && existing.owner_id !== ownerId) return false;
         if (previousUsername) {
           const prevClean = previousUsername.trim().replace(/^@+/, '').toLowerCase();
-          if (prevClean && prevClean !== username) {
-            await releaseUsernameInCloud(prevClean);
-          }
+          if (prevClean && prevClean !== username) await releaseUsernameInCloud(prevClean);
         }
-
         const nowIso = new Date().toISOString();
         const { error } = await sb.from('profiles').upsert({
-          username,
-          owner_id: ownerId,
-          nickname: getNick(),
-          bio: getBio(),
-          phone: getPhone(),
-          avatar: getAvatarValueForCloud(),
-          verified: hasManagerAccess(),
-          last_seen: nowIso,
-          updated_at: nowIso
+          username, owner_id: ownerId, nickname: getNick(), bio: getBio(), phone: getPhone(),
+          avatar: getAvatarValueForCloud(), verified: hasManagerAccess(), last_seen: nowIso, updated_at: nowIso
         }, { onConflict: 'username' });
-
-        if (error) {
-          showToast('Save err: ' + error.message, 3500);
-          return false;
-        }
+        if (error) { showToast('Save err: ' + error.message, 3500); return false; }
         return true;
-      } catch (e) {
-        showToast('Save err: ' + (e && e.message ? e.message : e), 3500);
-        return false;
-      }
+      } catch { return false; }
     }
 
     async function touchLastSeen() {
@@ -1621,11 +1607,28 @@
       const username = getCleanOwnUsername();
       if (!username || !isValidUsernameWithAt('@' + username)) return;
       try {
-        await sb.from('profiles')
-          .update({ last_seen: new Date().toISOString() })
-          .eq('username', username)
-          .eq('owner_id', getOwnerId());
+        await sb.from('profiles').update({ last_seen: new Date().toISOString() }).eq('username', username).eq('owner_id', getOwnerId());
       } catch {}
+    }
+
+    async function checkBlockState(peerUsername) {
+      const ownUser = getCleanOwnUsername();
+      const peerUser = String(peerUsername || '').replace(/^@+/, '').toLowerCase();
+      if (!sb || !ownUser || !peerUser) return { iBlocked: false, blockedMe: false };
+      try {
+        const { data } = await sb
+          .from('user_blocks')
+          .select('blocker_username,blocked_username')
+          .in('blocker_username', [ownUser, peerUser])
+          .in('blocked_username', [ownUser, peerUser]);
+        const rows = Array.isArray(data) ? data : [];
+        return {
+          iBlocked: rows.some(r => r.blocker_username === ownUser && r.blocked_username === peerUser),
+          blockedMe: rows.some(r => r.blocker_username === peerUser && r.blocked_username === ownUser)
+        };
+      } catch {
+        return { iBlocked: false, blockedMe: false };
+      }
     }
 
     function applyTheme() {
@@ -1633,7 +1636,6 @@
       if (theme === 'light') document.body.classList.add('light-theme');
       else if (theme === 'gray') document.body.classList.add('gray-theme');
       else if (theme === 'blue') document.body.classList.add('blue-theme');
-
       themeDarkBtn.classList.toggle('active', theme === 'dark');
       themeLightBtn.classList.toggle('active', theme === 'light');
       themeGrayBtn.classList.toggle('active', theme === 'gray');
@@ -1646,25 +1648,21 @@
       const removedId = 'custom_' + index;
       list.splice(index, 1);
       saveCustomAvatars(list);
-
       if (visibleAvatarDeleteIndex === index) visibleAvatarDeleteIndex = null;
       else if (visibleAvatarDeleteIndex !== null && visibleAvatarDeleteIndex > index) visibleAvatarDeleteIndex -= 1;
-
       const selected = getSelectedAvatar();
       if (selected === removedId) localStorage.setItem(AV_SELECTED_KEY, 'cat');
       else if (selected.startsWith('custom_')) {
         const curIdx = Number(selected.replace('custom_', ''));
         if (curIdx > index) localStorage.setItem(AV_SELECTED_KEY, 'custom_' + (curIdx - 1));
       }
-      renderAvatars();
-      upsertProfileToCloud();
+      renderAvatars(); upsertProfileToCloud();
     }
 
     function renderAvatars() {
       const customList = loadCustomAvatars();
       const selected = getSelectedAvatar();
       const emojiAv = getEmojiAvatar();
-
       avatarRow.querySelectorAll('.dynamic-av-wrap').forEach(el => el.remove());
 
       if (emojiAv) {
@@ -1693,18 +1691,13 @@
         btn.appendChild(img);
         btn.addEventListener('click', (e) => {
           e.stopPropagation();
-          if (getSelectedAvatar() === id) {
-            visibleAvatarDeleteIndex = visibleAvatarDeleteIndex === idx ? null : idx;
-            renderAvatars();
-          } else setSelectedAvatar(id);
+          if (getSelectedAvatar() === id) { visibleAvatarDeleteIndex = visibleAvatarDeleteIndex === idx ? null : idx; renderAvatars(); }
+          else setSelectedAvatar(id);
         });
         wrap.appendChild(btn);
-
         if (visibleAvatarDeleteIndex === idx) {
           const delBtn = document.createElement('button');
-          delBtn.type = 'button';
-          delBtn.className = 'del-av-btn';
-          delBtn.textContent = dict[lang].del;
+          delBtn.type = 'button'; delBtn.className = 'del-av-btn'; delBtn.textContent = dict[lang].del;
           delBtn.addEventListener('click', (e) => { e.stopPropagation(); deleteCustomAvatarAt(idx); });
           wrap.appendChild(delBtn);
         }
@@ -1720,45 +1713,24 @@
       emojiPickerGrid.innerHTML = '';
       EMOJI_AVATARS.forEach(emoji => {
         const btn = document.createElement('button');
-        btn.type = 'button';
-        btn.className = 'emoji-pick-btn';
-        btn.textContent = emoji;
+        btn.type = 'button'; btn.className = 'emoji-pick-btn'; btn.textContent = emoji;
         btn.addEventListener('click', (e) => {
-          e.stopPropagation();
-          setEmojiAvatar(emoji);
-          localStorage.setItem(AV_SELECTED_KEY, 'emoji');
-          visibleAvatarDeleteIndex = null;
-          emojiModal.classList.add('hidden');
-          renderAvatars();
-          upsertProfileToCloud();
+          e.stopPropagation(); setEmojiAvatar(emoji); localStorage.setItem(AV_SELECTED_KEY, 'emoji');
+          visibleAvatarDeleteIndex = null; emojiModal.classList.add('hidden'); renderAvatars(); upsertProfileToCloud();
         });
         emojiPickerGrid.appendChild(btn);
       });
     }
 
-    moreAvatarsBtn.addEventListener('click', (e) => {
-      e.stopPropagation();
-      buildEmojiPicker();
-      emojiModal.classList.remove('hidden');
-    });
+    moreAvatarsBtn.addEventListener('click', (e) => { e.stopPropagation(); buildEmojiPicker(); emojiModal.classList.remove('hidden'); });
     emojiCloseBtn.addEventListener('click', () => emojiModal.classList.add('hidden'));
     emojiModalCard.addEventListener('click', (e) => e.stopPropagation());
     emojiModal.addEventListener('click', () => emojiModal.classList.add('hidden'));
-
-    avatarRow.querySelectorAll('.avatar-circle[data-av]').forEach(btn => {
-      btn.addEventListener('click', (e) => { e.stopPropagation(); setSelectedAvatar(btn.dataset.av); });
-    });
-
+    avatarRow.querySelectorAll('.avatar-circle[data-av]').forEach(btn => btn.addEventListener('click', (e) => { e.stopPropagation(); setSelectedAvatar(btn.dataset.av); }));
     plusAvatarBtn.addEventListener('click', (e) => {
       e.stopPropagation();
-      if (loadCustomAvatars().length >= MAX_CUSTOM_AVATARS) {
-        showToast(dict[lang].photoLimit, 2800);
-        return;
-      }
-      visibleAvatarDeleteIndex = null;
-      renderAvatars();
-      avatarFileInput.value = '';
-      avatarFileInput.click();
+      if (loadCustomAvatars().length >= MAX_CUSTOM_AVATARS) { showToast(dict[lang].photoLimit, 2800); return; }
+      visibleAvatarDeleteIndex = null; renderAvatars(); avatarFileInput.value = ''; avatarFileInput.click();
     });
 
     function compressImageToDataUrl(file, maxSize, callback) {
@@ -1782,53 +1754,32 @@
     avatarFileInput.addEventListener('change', () => {
       const file = avatarFileInput.files && avatarFileInput.files[0];
       if (!file) return;
-      if (loadCustomAvatars().length >= MAX_CUSTOM_AVATARS) {
-        showToast(dict[lang].photoLimit, 2800);
-        return;
-      }
+      if (loadCustomAvatars().length >= MAX_CUSTOM_AVATARS) { showToast(dict[lang].photoLimit, 2800); return; }
       compressImageToDataUrl(file, 160, (dataUrl) => {
         const cur = loadCustomAvatars();
-        if (cur.length >= MAX_CUSTOM_AVATARS) {
-          showToast(dict[lang].photoLimit, 2800);
-          return;
-        }
-        cur.push(dataUrl);
-        saveCustomAvatars(cur);
+        if (cur.length >= MAX_CUSTOM_AVATARS) { showToast(dict[lang].photoLimit, 2800); return; }
+        cur.push(dataUrl); saveCustomAvatars(cur);
         localStorage.setItem(AV_SELECTED_KEY, 'custom_' + (cur.length - 1));
-        visibleAvatarDeleteIndex = null;
-        renderAvatars();
-        upsertProfileToCloud();
+        visibleAvatarDeleteIndex = null; renderAvatars(); upsertProfileToCloud();
       });
     });
 
     function renderProfile() {
       const t = dict[lang];
       const nick = getNick(), username = getUsername(), bio = getBio(), phone = getPhone();
-
       nickDisplay.innerHTML = '';
       nickDisplay.appendChild(document.createTextNode(nick || t.noNick));
       if (hasManagerAccess()) nickDisplay.appendChild(createVerifiedBadge());
-
       usernameDisplay.textContent = username ? (username.startsWith('@') ? username : '@' + username) : t.noUsername;
       bioDisplay.textContent = bio || t.noBio;
-
-      if (phone) {
-        phoneDisplay.textContent = phone;
-        phoneDisplay.classList.remove('hidden');
-      } else {
-        phoneDisplay.classList.add('hidden');
-      }
-
+      if (phone) { phoneDisplay.textContent = phone; phoneDisplay.classList.remove('hidden'); }
+      else phoneDisplay.classList.add('hidden');
       nickToggleBtn.textContent = nick ? t.editNick : t.addNick;
       usernameToggleBtn.textContent = username ? t.editUsername : t.addUsername;
       bioToggleBtn.textContent = bio ? t.editBio : t.addBio;
       phoneToggleBtn.textContent = phone ? t.editPhone : t.addPhone;
-
-      nickInput.placeholder = t.nickPlaceholder;
-      usernameInput.placeholder = t.usernamePlaceholder;
-      bioInput.placeholder = t.bioPlaceholder;
-      phoneInput.placeholder = t.phonePlaceholder;
-
+      nickInput.placeholder = t.nickPlaceholder; usernameInput.placeholder = t.usernamePlaceholder;
+      bioInput.placeholder = t.bioPlaceholder; phoneInput.placeholder = t.phonePlaceholder;
       saveNickBtn.textContent = t.save; cancelNickBtn.textContent = t.cancel;
       saveUsernameBtn.textContent = t.save; cancelUsernameBtn.textContent = t.cancel;
       saveBioBtn.textContent = t.save; cancelBioBtn.textContent = t.cancel;
@@ -1836,20 +1787,14 @@
       renderAvatars();
     }
 
-    function isDmChat() {
-      return activeChatId.startsWith('dm_');
-    }
-    function canManageLocalChat() {
-      return activeChatId === 'fav';
-    }
+    function isDmChat() { return activeChatId.startsWith('dm_'); }
+    function isHelpChat() { return activeChatId === 'help'; }
+    function canManageLocalChat() { return activeChatId === 'fav'; }
 
     function renderComposerBanner() {
       const t = dict[lang];
       const list = loadMsgs(activeChatId);
-      if (!canManageLocalChat()) {
-        composerBanner.classList.add('hidden');
-        return;
-      }
+      if (!canManageLocalChat()) { composerBanner.classList.add('hidden'); return; }
       if (editingMsgIndex !== null && list[editingMsgIndex]) {
         composerBanner.classList.remove('hidden');
         composerBannerText.textContent = t.editPrefix + list[editingMsgIndex].text;
@@ -1862,33 +1807,41 @@
       }
     }
 
+    function renderBlockBanner() {
+      if (!isDmChat()) { blockBanner.classList.add('hidden'); return; }
+      if (currentBlockState.blockedMe) {
+        blockBanner.classList.remove('hidden');
+        blockBannerText.textContent = dict[lang].youAreBlocked;
+        unblockBtn.classList.add('hidden');
+        inputBar.classList.add('hidden');
+      } else if (currentBlockState.iBlocked) {
+        blockBanner.classList.remove('hidden');
+        blockBannerText.textContent = dict[lang].youBlocked;
+        unblockBtn.classList.remove('hidden');
+        unblockBtn.textContent = dict[lang].unblockBtn;
+        inputBar.classList.add('hidden');
+      } else {
+        blockBanner.classList.add('hidden');
+        inputBar.classList.remove('hidden');
+      }
+    }
+
     function applyLang() {
       const t = dict[lang];
       document.documentElement.lang = lang;
-      pillChats.textContent = t.chats;
-      pillSettings.textContent = t.settings;
-      pillProfile.textContent = t.profile;
-      langLabel.textContent = t.langLabel;
-      themeLabel.textContent = t.themeLabel;
-      themeDarkBtn.textContent = t.themeDark;
-      themeLightBtn.textContent = t.themeLight;
-      themeGrayBtn.textContent = t.themeGray;
-      themeBlueBtn.textContent = t.themeBlue;
+      pillChats.textContent = t.chats; pillSettings.textContent = t.settings; pillProfile.textContent = t.profile;
+      langLabel.textContent = t.langLabel; themeLabel.textContent = t.themeLabel;
+      themeDarkBtn.textContent = t.themeDark; themeLightBtn.textContent = t.themeLight;
+      themeGrayBtn.textContent = t.themeGray; themeBlueBtn.textContent = t.themeBlue;
       userSearchInput.placeholder = t.searchPlaceholder;
       userMessageBtn.textContent = t.writeBtn;
-      userBlockBtn.textContent = t.blockBtn;
-      favTitle.textContent = t.fav;
-      newsTitle.textContent = getNewsTitle();
-      msgInput.placeholder = t.placeholder;
-      codeModalTitle.textContent = t.codeTitle;
-      renameModalTitle.textContent = t.renameTitle;
-      codeCancelBtn.textContent = t.cancel;
-      renameSaveBtn.textContent = t.save;
-      renameCancelBtn.textContent = t.cancel;
-
-      document.querySelectorAll('.lang-btn').forEach(btn => {
-        btn.classList.toggle('active', btn.dataset.lang === lang);
-      });
+      userBlockBtn.textContent = currentBlockState.iBlocked ? t.unblockBtn : t.blockBtn;
+      deleteChatBtn.textContent = t.deleteChatBtn;
+      favTitle.textContent = t.fav; newsTitle.textContent = getNewsTitle();
+      msgInput.placeholder = t.placeholder; codeModalTitle.textContent = t.codeTitle;
+      renameModalTitle.textContent = t.renameTitle; codeCancelBtn.textContent = t.cancel;
+      renameSaveBtn.textContent = t.save; renameCancelBtn.textContent = t.cancel;
+      document.querySelectorAll('.lang-btn').forEach(btn => btn.classList.toggle('active', btn.dataset.lang === lang));
 
       const favList = loadMsgs('fav');
       favPreview.textContent = favList.length ? favList[favList.length - 1].text : t.noMsgs;
@@ -1896,14 +1849,20 @@
       newsPreview.textContent = newsList.length ? newsList[newsList.length - 1].text : t.noMsgs;
 
       if (currentView === 'chat') {
-        const isNews = activeChatId === 'news';
-        if (isDmChat() && activeDmPeer) {
+        if (isHelpChat()) {
+          headerTitle.textContent = 'помощь KEEPER';
+          inputBar.classList.add('hidden');
+          blockBanner.classList.add('hidden');
+        } else if (isDmChat() && activeDmPeer) {
           headerTitle.textContent = sanitizeNick(activeDmPeer.nickname) || ('@' + activeDmPeer.username);
+          renderBlockBanner();
         } else {
+          const isNews = activeChatId === 'news';
           headerTitle.textContent = isNews ? getNewsTitle() : t.fav;
+          inputBar.classList.toggle('hidden', isNews);
+          blockBanner.classList.add('hidden');
         }
         renameChatBtn.classList.add('hidden');
-        inputBar.classList.toggle('hidden', isNews);
       } else if (currentView === 'user') {
         headerTitle.textContent = t.profile;
         renameChatBtn.classList.add('hidden');
@@ -1914,22 +1873,17 @@
 
       renderProfile();
       renderComposerBanner();
+      renderDmChatsList();
       if (currentView === 'chat') renderMessages();
     }
 
     function stopDmSync() {
-      clearInterval(dmPollTimer);
-      dmPollTimer = null;
-      if (dmChannel && sb) {
-        try { sb.removeChannel(dmChannel); } catch {}
-        dmChannel = null;
-      }
+      clearInterval(dmPollTimer); dmPollTimer = null;
+      if (dmChannel && sb) { try { sb.removeChannel(dmChannel); } catch {} dmChannel = null; }
     }
 
     function setView(view, chatId = 'fav') {
-      if (view !== 'chat' || !chatId.startsWith('dm_')) {
-        stopDmSync();
-      }
+      if (view !== 'chat' || !chatId.startsWith('dm_')) stopDmSync();
       currentView = view;
       if (view === 'chat') activeChatId = chatId;
 
@@ -1948,11 +1902,9 @@
       headerBadge.classList.toggle('hidden', view === 'chat' || view === 'user');
       document.getElementById('versionTag').classList.toggle('hidden', view === 'chat' || view === 'user');
 
-      visibleAvatarDeleteIndex = null;
-      activeMsgMenuIndex = null;
-      replyToIndex = null;
-      editingMsgIndex = null;
-      msgInput.value = '';
+      visibleAvatarDeleteIndex = null; activeMsgMenuIndex = null;
+      replyToIndex = null; editingMsgIndex = null; msgInput.value = '';
+      if (chatId === 'help') helpStep = 'menu';
 
       if (view === 'chat') {
         renderMessages();
@@ -1969,36 +1921,43 @@
         container.appendChild(img);
       } else if (typeof avatarValue === 'string' && avatarValue.startsWith('emoji:')) {
         container.textContent = avatarValue.slice(6);
-      } else if (avatarValue === 'dog') {
-        container.textContent = '🐶';
-      } else {
-        container.textContent = '🐱';
-      }
+      } else if (avatarValue === 'dog') container.textContent = '🐶';
+      else container.textContent = '🐱';
     }
 
-    function openUserProfileView(profile) {
+    async function openUserProfileView(profile) {
       activeViewedUser = profile;
       const t = dict[lang];
-      fillAvatarElement(userViewAvatar, profile.avatar, 'User avatar');
+      const peerUser = String(profile.username || '').replace(/^@+/, '').toLowerCase();
+      const ownUser = getCleanOwnUsername();
+      currentBlockState = await checkBlockState(peerUser);
 
+      fillAvatarElement(userViewAvatar, profile.avatar, 'User avatar');
       userViewNick.innerHTML = '';
       userViewNick.appendChild(document.createTextNode(sanitizeNick(profile.nickname) || t.noNick));
       if (profile.verified) userViewNick.appendChild(createVerifiedBadge());
 
-      userViewUsername.textContent = profile.username ? '@' + profile.username : t.noUsername;
+      if (currentBlockState.blockedMe) {
+        userViewUsername.classList.add('hidden');
+        userViewPhone.classList.add('hidden');
+        userViewBio.classList.add('hidden');
+      } else {
+        userViewUsername.classList.remove('hidden');
+        userViewUsername.textContent = profile.username ? '@' + profile.username : t.noUsername;
+        if (profile.phone) { userViewPhone.textContent = profile.phone; userViewPhone.classList.remove('hidden'); }
+        else userViewPhone.classList.add('hidden');
+        userViewBio.classList.remove('hidden');
+        userViewBio.textContent = profile.bio || t.noBio;
+      }
 
       const statusInfo = formatLastSeen(profile.last_seen);
       userViewStatus.className = 'status-line' + (statusInfo.online ? ' online' : '');
       userViewStatus.textContent = statusInfo.text;
 
-      if (profile.phone) {
-        userViewPhone.textContent = profile.phone;
-        userViewPhone.classList.remove('hidden');
-      } else {
-        userViewPhone.classList.add('hidden');
-      }
+      const hasChatMsgs = ownUser && peerUser && (loadMsgs('dm_' + getDmKey(ownUser, peerUser)).length > 0);
+      deleteChatBtn.classList.toggle('hidden', !hasChatMsgs);
+      userBlockBtn.textContent = currentBlockState.iBlocked ? t.unblockBtn : t.blockBtn;
 
-      userViewBio.textContent = profile.bio || t.noBio;
       setView('user');
     }
 
@@ -2007,29 +1966,69 @@
       try {
         const { data, error } = await sb
           .from('direct_messages')
-          .select('id,sender_username,recipient_username,text,created_at')
+          .select('id,sender_username,recipient_username,text,reactions,reaction_by,created_at')
           .eq('chat_key', chatKey)
           .order('created_at', { ascending: true })
           .limit(200);
         if (error || !Array.isArray(data)) return;
 
-        const normalized = data.map(row => ({
-          id: row.id,
-          sender: String(row.sender_username || '').toLowerCase(),
-          text: String(row.text || ''),
-          edited: false,
-          replyTo: '',
-          reactions: normalizeReactions(null),
-          myReaction: ''
-        }));
+        const ownUser = getCleanOwnUsername();
+        const normalized = data.map(row => {
+          const rx = normalizeReactions(row.reactions);
+          let myReaction = '';
+          if (row.reaction_by && row.reaction_by.startsWith(ownUser + ':')) {
+            const em = row.reaction_by.slice(ownUser.length + 1);
+            if (REACTIONS.includes(em)) myReaction = em;
+          }
+          return {
+            id: row.id,
+            sender: String(row.sender_username || '').toLowerCase(),
+            text: String(row.text || ''),
+            edited: false,
+            replyTo: '',
+            reactions: rx,
+            myReaction
+          };
+        });
 
         const storageId = 'dm_' + chatKey;
         saveMsgs(normalized, storageId);
         if (normalized.length) {
-          updateDmChatPreview(peerUsername, normalized[normalized.length - 1].text);
+          upsertDmChatMeta({ username: peerUsername }, normalized[normalized.length - 1].text);
         }
-        if (currentView === 'chat' && activeChatId === storageId) {
-          renderMessages();
+        if (currentView === 'chat' && activeChatId === storageId) renderMessages();
+      } catch {}
+    }
+
+    async function syncIncomingChatsFromCloud() {
+      const ownUser = getCleanOwnUsername();
+      if (!sb || !ownUser) return;
+      try {
+        const { data, error } = await sb
+          .from('direct_messages')
+          .select('chat_key,sender_username,recipient_username,text,created_at')
+          .or(`sender_username.eq.${ownUser},recipient_username.eq.${ownUser}`)
+          .order('created_at', { ascending: false })
+          .limit(100);
+        if (error || !Array.isArray(data) || !data.length) return;
+
+        const seenPeers = new Map();
+        data.forEach(row => {
+          const s = String(row.sender_username || '').toLowerCase();
+          const r = String(row.recipient_username || '').toLowerCase();
+          const peer = s === ownUser ? r : s;
+          if (peer && !seenPeers.has(peer)) seenPeers.set(peer, row.text || '');
+        });
+
+        for (const [peerUser, lastText] of seenPeers.entries()) {
+          const { data: prof } = await sb.from('profiles').select('username,nickname,avatar,verified').eq('username', peerUser).maybeSingle();
+          upsertDmChatMeta({
+            username: peerUser,
+            nickname: prof ? prof.nickname : '',
+            avatar: prof ? prof.avatar : 'cat',
+            verified: prof ? Boolean(prof.verified) : false
+          }, lastText);
+          await syncDmMessagesFromCloud(getDmKey(ownUser, peerUser), peerUser);
         }
       } catch {}
     }
@@ -2037,10 +2036,7 @@
     async function openDirectChat(peer) {
       const ownUser = getCleanOwnUsername();
       const peerUser = String(peer.username || '').replace(/^@+/, '').toLowerCase();
-      if (!ownUser) {
-        showToast(dict[lang].needOwnUsername, 2600);
-        return;
-      }
+      if (!ownUser) { showToast(dict[lang].needOwnUsername, 2600); return; }
       if (!peerUser) return;
 
       activeDmPeer = {
@@ -2049,48 +2045,41 @@
         avatar: peer.avatar || 'cat',
         verified: Boolean(peer.verified)
       };
-      upsertDmChatMeta(activeDmPeer);
+      currentBlockState = await checkBlockState(peerUser);
 
       const chatKey = getDmKey(ownUser, peerUser);
       const storageId = 'dm_' + chatKey;
       setView('chat', storageId);
-
       await syncDmMessagesFromCloud(chatKey, peerUser);
 
       stopDmSync();
       if (sb) {
         dmChannel = sb.channel('dm_' + chatKey)
-          .on('postgres_changes', {
-            event: 'INSERT',
-            schema: 'public',
-            table: 'direct_messages',
-            filter: 'chat_key=eq.' + chatKey
-          }, () => {
+          .on('postgres_changes', { event: '*', schema: 'public', table: 'direct_messages', filter: 'chat_key=eq.' + chatKey }, () => {
             syncDmMessagesFromCloud(chatKey, peerUser);
           })
           .subscribe();
       }
-      dmPollTimer = setInterval(() => syncDmMessagesFromCloud(chatKey, peerUser), 4000);
+      dmPollTimer = setInterval(async () => {
+        currentBlockState = await checkBlockState(peerUser);
+        renderBlockBanner();
+        await syncDmMessagesFromCloud(chatKey, peerUser);
+      }, 3000);
     }
 
     function renderSearchError(text) {
       userSearchResult.innerHTML = '';
       const err = document.createElement('div');
-      err.className = 'search-error';
-      err.textContent = text;
-      userSearchResult.appendChild(err);
-      userSearchResult.classList.remove('hidden');
+      err.className = 'search-error'; err.textContent = text;
+      userSearchResult.appendChild(err); userSearchResult.classList.remove('hidden');
     }
 
     function renderUserCards(profiles) {
       userSearchResult.innerHTML = '';
       if (!profiles || !profiles.length) {
         const empty = document.createElement('div');
-        empty.className = 'chat-preview';
-        empty.textContent = dict[lang].userNotFound;
-        userSearchResult.appendChild(empty);
-        userSearchResult.classList.remove('hidden');
-        return;
+        empty.className = 'chat-preview'; empty.textContent = dict[lang].userNotFound;
+        userSearchResult.appendChild(empty); userSearchResult.classList.remove('hidden'); return;
       }
 
       const uniqueMap = new Map();
@@ -2102,89 +2091,47 @@
       Array.from(uniqueMap.values()).forEach(profile => {
         const card = document.createElement('div');
         card.className = 'search-card';
-
-        const av = document.createElement('div');
-        av.className = 'avatar';
+        const av = document.createElement('div'); av.className = 'avatar';
         fillAvatarElement(av, profile.avatar, 'Avatar');
-
-        const meta = document.createElement('div');
-        meta.className = 'chat-meta';
-
-        const title = document.createElement('div');
-        title.className = 'chat-title';
+        const meta = document.createElement('div'); meta.className = 'chat-meta';
+        const title = document.createElement('div'); title.className = 'chat-title';
         title.appendChild(document.createTextNode(sanitizeNick(profile.nickname) || dict[lang].noNick));
         if (profile.verified) title.appendChild(createVerifiedBadge());
-
-        const uname = document.createElement('div');
-        uname.className = 'username-display';
-        uname.style.textAlign = 'left';
+        const uname = document.createElement('div'); uname.className = 'username-display'; uname.style.textAlign = 'left';
         uname.textContent = '@' + profile.username;
-
         const statusInfo = formatLastSeen(profile.last_seen);
         const statusEl = document.createElement('div');
         statusEl.className = 'status-line' + (statusInfo.online ? ' online' : '');
         statusEl.textContent = statusInfo.text;
-
-        const bio = document.createElement('div');
-        bio.className = 'chat-preview';
-        bio.style.whiteSpace = 'normal';
+        const bio = document.createElement('div'); bio.className = 'chat-preview'; bio.style.whiteSpace = 'normal';
         bio.textContent = profile.bio || dict[lang].noBio;
-
         meta.append(title, uname, statusEl, bio);
         card.append(av, meta);
         card.addEventListener('click', () => openUserProfileView(profile));
         userSearchResult.appendChild(card);
       });
-
       userSearchResult.classList.remove('hidden');
     }
 
     async function searchProfileByUsername(raw) {
       const q = raw.trim().replace(/^@+/, '').toLowerCase();
-      if (!q) {
-        userSearchResult.classList.add('hidden');
-        userSearchResult.innerHTML = '';
-        return;
-      }
-      if (!sb) {
-        renderSearchError('Ошибка: Supabase SDK не загрузился');
-        return;
-      }
+      if (!q) { userSearchResult.classList.add('hidden'); userSearchResult.innerHTML = ''; return; }
+      if (!sb) { renderSearchError('Ошибка: Supabase SDK не загрузился'); return; }
       try {
         if (hasManagerAccess() && (q === 'все' || q === 'all')) {
-          const { data, error } = await sb
-            .from('profiles')
-            .select('username,nickname,bio,phone,avatar,verified,last_seen')
-            .limit(200);
-          if (error) {
-            renderSearchError('Ошибка базы: ' + error.message);
-            return;
-          }
-          const filtered = (data || []).filter(p => Boolean(String(p.username || '').trim()));
-          renderUserCards(filtered);
+          const { data, error } = await sb.from('profiles').select('username,nickname,bio,phone,avatar,verified,last_seen').limit(200);
+          if (error) { renderSearchError('Ошибка базы: ' + error.message); return; }
+          renderUserCards((data || []).filter(p => Boolean(String(p.username || '').trim())));
           return;
         }
-
-        const { data, error } = await sb
-          .from('profiles')
-          .select('username,nickname,bio,phone,avatar,verified,last_seen')
-          .ilike('username', q + '%')
-          .limit(20);
-        if (error) {
-          renderSearchError('Ошибка базы: ' + error.message);
-          return;
-        }
+        const { data, error } = await sb.from('profiles').select('username,nickname,bio,phone,avatar,verified,last_seen').ilike('username', q + '%').limit(20);
+        if (error) { renderSearchError('Ошибка базы: ' + error.message); return; }
         const sorted = (data || []).sort((a, b) => {
-          const au = String(a.username || '').toLowerCase();
-          const bu = String(b.username || '').toLowerCase();
-          if (au === q) return -1;
-          if (bu === q) return 1;
-          return au.localeCompare(bu);
+          const au = String(a.username || '').toLowerCase(), bu = String(b.username || '').toLowerCase();
+          if (au === q) return -1; if (bu === q) return 1; return au.localeCompare(bu);
         });
         renderUserCards(sorted);
-      } catch (e) {
-        renderSearchError('Сбой: ' + (e && e.message ? e.message : e));
-      }
+      } catch (e) { renderSearchError('Сбой: ' + (e && e.message ? e.message : e)); }
     }
 
     userSearchInput.addEventListener('input', () => {
@@ -2192,56 +2139,123 @@
       searchTimer = setTimeout(() => searchProfileByUsername(userSearchInput.value), 200);
     });
 
-    userMessageBtn.addEventListener('click', () => {
-      if (!activeViewedUser) return;
-      openDirectChat(activeViewedUser);
+    userMessageBtn.addEventListener('click', () => { if (activeViewedUser) openDirectChat(activeViewedUser); });
+
+    userBlockBtn.addEventListener('click', async () => {
+      if (!activeViewedUser || !sb) return;
+      const ownUser = getCleanOwnUsername();
+      const peerUser = String(activeViewedUser.username || '').replace(/^@+/, '').toLowerCase();
+      if (!ownUser) { showToast(dict[lang].needOwnUsername, 2600); return; }
+      if (currentBlockState.iBlocked) {
+        await sb.from('user_blocks').delete().eq('blocker_username', ownUser).eq('blocked_username', peerUser);
+        currentBlockState.iBlocked = false;
+      } else {
+        await sb.from('user_blocks').upsert({ blocker_username: ownUser, blocked_username: peerUser });
+        currentBlockState.iBlocked = true;
+      }
+      userBlockBtn.textContent = currentBlockState.iBlocked ? dict[lang].unblockBtn : dict[lang].blockBtn;
+      showToast(currentBlockState.iBlocked ? dict[lang].youBlocked : dict[lang].unblockBtn, 2000);
     });
-    userBlockBtn.addEventListener('click', () => {
-      showToast(dict[lang].soonFeature, 2000);
+
+    unblockBtn.addEventListener('click', async () => {
+      if (!activeDmPeer || !sb) return;
+      const ownUser = getCleanOwnUsername();
+      if (!ownUser) return;
+      await sb.from('user_blocks').delete().eq('blocker_username', ownUser).eq('blocked_username', activeDmPeer.username);
+      currentBlockState.iBlocked = false;
+      renderBlockBanner();
+    });
+
+    deleteChatBtn.addEventListener('click', () => {
+      if (!activeViewedUser) return;
+      removeDmChatMeta(activeViewedUser.username);
+      deleteChatBtn.classList.add('hidden');
+      showToast(dict[lang].deleteChatBtn, 1800);
+      setView('chats');
     });
 
     function fallbackCopy(text) {
       try {
-        const ta = document.createElement('textarea');
-        ta.value = text; ta.setAttribute('readonly', '');
+        const ta = document.createElement('textarea'); ta.value = text; ta.setAttribute('readonly', '');
         ta.style.position = 'fixed'; ta.style.top = '-9999px'; ta.style.left = '-9999px';
-        document.body.appendChild(ta); ta.focus(); ta.select();
-        ta.setSelectionRange(0, ta.value.length);
-        const ok = document.execCommand('copy');
-        document.body.removeChild(ta);
-        return ok;
+        document.body.appendChild(ta); ta.focus(); ta.select(); ta.setSelectionRange(0, ta.value.length);
+        const ok = document.execCommand('copy'); document.body.removeChild(ta); return ok;
       } catch { return false; }
     }
 
     async function copyText(text) {
       let ok = false;
       if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
-        try { await navigator.clipboard.writeText(text); ok = true; }
-        catch { ok = fallbackCopy(text); }
+        try { await navigator.clipboard.writeText(text); ok = true; } catch { ok = fallbackCopy(text); }
       } else ok = fallbackCopy(text);
       showToast(ok ? dict[lang].copied : dict[lang].copyFail, 1500);
     }
 
-    function toggleReaction(msgIndex, emoji) {
+    async function toggleReaction(msgIndex, emoji) {
       const list = loadMsgs(activeChatId);
       const msg = list[msgIndex];
       if (!msg) return;
+      const rx = normalizeReactions(msg.reactions);
 
       if (msg.myReaction === emoji) {
-        msg.reactions[emoji] = Math.max(0, (msg.reactions[emoji] || 0) - 1);
+        rx[emoji] = Math.max(0, (rx[emoji] || 0) - 1);
         msg.myReaction = '';
       } else {
-        if (msg.myReaction) {
-          msg.reactions[msg.myReaction] = Math.max(0, (msg.reactions[msg.myReaction] || 0) - 1);
-        }
+        if (msg.myReaction) rx[msg.myReaction] = Math.max(0, (rx[msg.myReaction] || 0) - 1);
         msg.myReaction = emoji;
-        msg.reactions[emoji] = (msg.reactions[emoji] || 0) + 1;
+        rx[emoji] = (rx[emoji] || 0) + 1;
       }
+      msg.reactions = rx;
       saveMsgs(list, activeChatId);
       renderMessages();
+
+      if (isDmChat() && sb && msg.id != null) {
+        const ownUser = getCleanOwnUsername();
+        const reactionBy = msg.myReaction ? (ownUser + ':' + msg.myReaction) : '';
+        await sb.from('direct_messages').update({ reactions: rx, reaction_by: reactionBy }).eq('id', msg.id);
+      }
+    }
+
+    function renderHelpChat() {
+      messagesEl.innerHTML = '';
+      const addBotMsg = (text) => {
+        const wrap = document.createElement('div');
+        wrap.className = 'msg-wrap peer';
+        const bubble = document.createElement('div');
+        bubble.className = 'msg peer';
+        bubble.textContent = text;
+        wrap.appendChild(bubble);
+        messagesEl.appendChild(wrap);
+      };
+
+      addBotMsg('привет, выбери проблему снизу');
+
+      if (helpStep === 'menu') {
+        const row = document.createElement('div');
+        row.className = 'help-buttons-row';
+        const b1 = document.createElement('button');
+        b1.type = 'button'; b1.className = 'help-btn'; b1.textContent = 'ограничение';
+        b1.addEventListener('click', () => { helpStep = 'restriction'; renderHelpChat(); });
+        const b2 = document.createElement('button');
+        b2.type = 'button'; b2.className = 'help-btn'; b2.textContent = 'тех поддержка';
+        b2.addEventListener('click', () => { helpStep = 'support'; renderHelpChat(); });
+        row.append(b1, b2);
+        messagesEl.appendChild(row);
+      } else {
+        addBotMsg(helpStep === 'restriction' ? 'у вас нету ограничения' : 'напишите в чат проблему, вам ответят в течении 24 часов');
+        const row = document.createElement('div');
+        row.className = 'help-buttons-row';
+        const cancelB = document.createElement('button');
+        cancelB.type = 'button'; cancelB.className = 'help-btn cancel'; cancelB.textContent = 'отменить';
+        cancelB.addEventListener('click', () => { helpStep = 'menu'; renderHelpChat(); });
+        row.appendChild(cancelB);
+        messagesEl.appendChild(row);
+      }
+      messagesEl.scrollTop = messagesEl.scrollHeight;
     }
 
     function renderMessages() {
+      if (isHelpChat()) { renderHelpChat(); return; }
       const t = dict[lang];
       const isNews = activeChatId === 'news';
       const dmMode = isDmChat();
@@ -2267,37 +2281,27 @@
         bubble.className = 'msg' + (isPeer ? ' peer' : '') + (activeMsgMenuIndex === idx ? ' selected' : '');
 
         if (msg.replyTo) {
-          const quote = document.createElement('div');
-          quote.className = 'reply-quote';
-          quote.textContent = msg.replyTo;
+          const quote = document.createElement('div'); quote.className = 'reply-quote'; quote.textContent = msg.replyTo;
           bubble.appendChild(quote);
         }
-
-        const textNode = document.createElement('div');
-        textNode.textContent = msg.text;
+        const textNode = document.createElement('div'); textNode.textContent = msg.text;
         bubble.appendChild(textNode);
 
-        const footer = document.createElement('div');
-        footer.className = 'msg-footer';
+        const footer = document.createElement('div'); footer.className = 'msg-footer';
         if (msg.edited) footer.textContent = t.edited;
         bubble.appendChild(footer);
 
-        bubble.addEventListener('click', (e) => {
-          e.stopPropagation();
-          activeMsgMenuIndex = activeMsgMenuIndex === idx ? null : idx;
-          renderMessages();
-        });
+        bubble.addEventListener('click', (e) => { e.stopPropagation(); activeMsgMenuIndex = activeMsgMenuIndex === idx ? null : idx; renderMessages(); });
         wrap.appendChild(bubble);
 
-        const activeChips = REACTIONS.filter(e => (msg.reactions[e] || 0) > 0);
+        const rx = normalizeReactions(msg.reactions);
+        const activeChips = REACTIONS.filter(e => (rx[e] || 0) > 0);
         if (activeChips.length) {
-          const bar = document.createElement('div');
-          bar.className = 'reactions-bar';
+          const bar = document.createElement('div'); bar.className = 'reactions-bar';
           activeChips.forEach(emoji => {
             const chip = document.createElement('button');
-            chip.type = 'button';
-            chip.className = 'reaction-chip' + (msg.myReaction === emoji ? ' active' : '');
-            chip.textContent = emoji + ' ' + msg.reactions[emoji];
+            chip.type = 'button'; chip.className = 'reaction-chip' + (msg.myReaction === emoji ? ' active' : '');
+            chip.textContent = emoji + ' ' + rx[emoji];
             chip.addEventListener('click', (e) => { e.stopPropagation(); toggleReaction(idx, emoji); });
             bar.appendChild(chip);
           });
@@ -2305,70 +2309,43 @@
         }
 
         if (activeMsgMenuIndex === idx) {
-          const picker = document.createElement('div');
-          picker.className = 'reaction-picker';
+          const picker = document.createElement('div'); picker.className = 'reaction-picker';
           picker.addEventListener('click', (e) => e.stopPropagation());
           REACTIONS.forEach(emoji => {
             const rBtn = document.createElement('button');
-            rBtn.type = 'button';
-            rBtn.className = 'reaction-btn' + (msg.myReaction === emoji ? ' active' : '');
+            rBtn.type = 'button'; rBtn.className = 'reaction-btn' + (msg.myReaction === emoji ? ' active' : '');
             rBtn.textContent = emoji;
             rBtn.addEventListener('click', () => { toggleReaction(idx, emoji); activeMsgMenuIndex = null; renderMessages(); });
             picker.appendChild(rBtn);
           });
           wrap.appendChild(picker);
 
-          const actions = document.createElement('div');
-          actions.className = 'msg-actions';
+          const actions = document.createElement('div'); actions.className = 'msg-actions';
           actions.addEventListener('click', (e) => e.stopPropagation());
-
           const copyBtn = document.createElement('button');
-          copyBtn.type = 'button';
-          copyBtn.className = 'msg-act-btn';
-          copyBtn.textContent = t.copy;
+          copyBtn.type = 'button'; copyBtn.className = 'msg-act-btn'; copyBtn.textContent = t.copy;
           copyBtn.addEventListener('click', async () => { await copyText(msg.text); activeMsgMenuIndex = null; renderMessages(); });
           actions.appendChild(copyBtn);
 
           if (allowManage) {
-            const delBtn = document.createElement('button');
-            delBtn.type = 'button';
-            delBtn.className = 'msg-act-btn danger';
-            delBtn.textContent = t.del;
+            const delBtn = document.createElement('button'); delBtn.type = 'button'; delBtn.className = 'msg-act-btn danger'; delBtn.textContent = t.del;
             delBtn.addEventListener('click', () => {
-              const next = loadMsgs(activeChatId);
-              next.splice(idx, 1);
-              saveMsgs(next, activeChatId);
+              const next = loadMsgs(activeChatId); next.splice(idx, 1); saveMsgs(next, activeChatId);
               activeMsgMenuIndex = null;
               if (editingMsgIndex === idx) { editingMsgIndex = null; msgInput.value = ''; }
               if (replyToIndex === idx) replyToIndex = null;
               renderMessages(); applyLang();
             });
-            const replyBtn = document.createElement('button');
-            replyBtn.type = 'button';
-            replyBtn.className = 'msg-act-btn';
-            replyBtn.textContent = t.reply;
-            replyBtn.addEventListener('click', () => {
-              editingMsgIndex = null; replyToIndex = idx; activeMsgMenuIndex = null;
-              renderComposerBanner(); renderMessages(); msgInput.focus();
-            });
-            const editBtn = document.createElement('button');
-            editBtn.type = 'button';
-            editBtn.className = 'msg-act-btn';
-            editBtn.textContent = t.edit;
-            editBtn.addEventListener('click', () => {
-              replyToIndex = null; editingMsgIndex = idx; activeMsgMenuIndex = null;
-              msgInput.value = msg.text; renderComposerBanner(); renderMessages(); msgInput.focus();
-            });
-            actions.prepend(delBtn);
-            actions.append(replyBtn, editBtn);
+            const replyBtn = document.createElement('button'); replyBtn.type = 'button'; replyBtn.className = 'msg-act-btn'; replyBtn.textContent = t.reply;
+            replyBtn.addEventListener('click', () => { editingMsgIndex = null; replyToIndex = idx; activeMsgMenuIndex = null; renderComposerBanner(); renderMessages(); msgInput.focus(); });
+            const editBtn = document.createElement('button'); editBtn.type = 'button'; editBtn.className = 'msg-act-btn'; editBtn.textContent = t.edit;
+            editBtn.addEventListener('click', () => { replyToIndex = null; editingMsgIndex = idx; activeMsgMenuIndex = null; msgInput.value = msg.text; renderComposerBanner(); renderMessages(); msgInput.focus(); });
+            actions.prepend(delBtn); actions.append(replyBtn, editBtn);
           }
-
           wrap.appendChild(actions);
         }
-
         messagesEl.appendChild(wrap);
       });
-
       messagesEl.scrollTop = messagesEl.scrollHeight;
     }
 
@@ -2376,191 +2353,118 @@
       let needRender = false;
       if (visibleAvatarDeleteIndex !== null) { visibleAvatarDeleteIndex = null; needRender = true; }
       if (activeMsgMenuIndex !== null) { activeMsgMenuIndex = null; needRender = true; }
-      if (needRender) {
-        if (currentView === 'profile') renderAvatars();
-        if (currentView === 'chat') renderMessages();
-      }
+      if (needRender) { if (currentView === 'profile') renderAvatars(); if (currentView === 'chat') renderMessages(); }
     });
 
-    secretDotBtn.addEventListener('click', (e) => {
-      e.stopPropagation();
-      codeInput.value = '';
-      codeModal.classList.remove('hidden');
-      codeInput.focus();
-    });
-
+    secretDotBtn.addEventListener('click', (e) => { e.stopPropagation(); codeInput.value = ''; codeModal.classList.remove('hidden'); codeInput.focus(); });
     function closeCodeModal() { codeModal.classList.add('hidden'); codeInput.value = ''; }
     function submitCodeModal() {
-      const code = codeInput.value.trim();
-      closeCodeModal();
+      const code = codeInput.value.trim(); closeCodeModal();
       if (code === MANAGER_CODE) {
         localStorage.setItem(MANAGER_ACCESS_KEY, '1');
         showToast(dict[lang].managerGranted, 2500);
-        applyLang();
-        upsertProfileToCloud();
+        applyLang(); upsertProfileToCloud();
         if (userSearchInput.value.trim()) searchProfileByUsername(userSearchInput.value);
       }
     }
-
     codeModalCard.addEventListener('click', (e) => e.stopPropagation());
-    codeModal.addEventListener('click', closeCodeModal);
-    codeCancelBtn.addEventListener('click', closeCodeModal);
+    codeModal.addEventListener('click', closeCodeModal); codeCancelBtn.addEventListener('click', closeCodeModal);
     codeSubmitBtn.addEventListener('click', submitCodeModal);
     codeInput.addEventListener('keydown', (e) => { if (e.key === 'Enter') submitCodeModal(); });
 
     function closeRenameModal() { renameModal.classList.add('hidden'); }
     renameModalCard.addEventListener('click', (e) => e.stopPropagation());
-    renameModal.addEventListener('click', closeRenameModal);
-    renameCancelBtn.addEventListener('click', closeRenameModal);
-    renameSaveBtn.addEventListener('click', closeRenameModal);
+    renameModal.addEventListener('click', closeRenameModal); renameCancelBtn.addEventListener('click', closeRenameModal); renameSaveBtn.addEventListener('click', closeRenameModal);
 
-    composerCancelBtn.addEventListener('click', () => {
-      if (editingMsgIndex !== null) msgInput.value = '';
-      editingMsgIndex = null; replyToIndex = null;
-      renderComposerBanner();
-    });
-
+    composerCancelBtn.addEventListener('click', () => { if (editingMsgIndex !== null) msgInput.value = ''; editingMsgIndex = null; replyToIndex = null; renderComposerBanner(); });
     pillChats.addEventListener('click', () => setView('chats'));
     pillSettings.addEventListener('click', () => setView('settings'));
     pillProfile.addEventListener('click', () => setView('profile'));
     document.getElementById('openFav').addEventListener('click', () => setView('chat', 'fav'));
     openNews.addEventListener('click', () => setView('chat', 'news'));
+    openHelp.addEventListener('click', () => setView('chat', 'help'));
     backBtn.addEventListener('click', () => setView('chats'));
 
-    document.querySelectorAll('.lang-btn').forEach(btn => {
-      btn.addEventListener('click', () => {
-        lang = btn.dataset.lang;
-        localStorage.setItem(LANG_KEY, lang);
-        applyLang();
-      });
-    });
-
+    document.querySelectorAll('.lang-btn').forEach(btn => btn.addEventListener('click', () => { lang = btn.dataset.lang; localStorage.setItem(LANG_KEY, lang); applyLang(); }));
     themeDarkBtn.addEventListener('click', () => { theme = 'dark'; localStorage.setItem(THEME_KEY, theme); applyTheme(); });
     themeLightBtn.addEventListener('click', () => { theme = 'light'; localStorage.setItem(THEME_KEY, theme); applyTheme(); });
     themeGrayBtn.addEventListener('click', () => { theme = 'gray'; localStorage.setItem(THEME_KEY, theme); applyTheme(); });
     themeBlueBtn.addEventListener('click', () => { theme = 'blue'; localStorage.setItem(THEME_KEY, theme); applyTheme(); });
 
-    function hideAllProfileForms() {
-      nickForm.classList.add('hidden');
-      usernameForm.classList.add('hidden');
-      bioForm.classList.add('hidden');
-      phoneForm.classList.add('hidden');
-      usernameError.classList.add('hidden');
-      phoneError.classList.add('hidden');
-    }
-
-    nickToggleBtn.addEventListener('click', () => {
-      hideAllProfileForms(); nickInput.value = getNick(); nickForm.classList.remove('hidden'); nickInput.focus();
-    });
+    function hideAllProfileForms() { nickForm.classList.add('hidden'); usernameForm.classList.add('hidden'); bioForm.classList.add('hidden'); phoneForm.classList.add('hidden'); usernameError.classList.add('hidden'); phoneError.classList.add('hidden'); }
+    nickToggleBtn.addEventListener('click', () => { hideAllProfileForms(); nickInput.value = getNick(); nickForm.classList.remove('hidden'); nickInput.focus(); });
     cancelNickBtn.addEventListener('click', () => nickForm.classList.add('hidden'));
-    function saveNickname() {
-      setNick(nickInput.value); nickForm.classList.add('hidden'); renderProfile(); upsertProfileToCloud();
-    }
-    saveNickBtn.addEventListener('click', saveNickname);
-    nickInput.addEventListener('keydown', e => { if (e.key === 'Enter') saveNickname(); });
+    function saveNickname() { setNick(nickInput.value); nickForm.classList.add('hidden'); renderProfile(); upsertProfileToCloud(); }
+    saveNickBtn.addEventListener('click', saveNickname); nickInput.addEventListener('keydown', e => { if (e.key === 'Enter') saveNickname(); });
 
-    usernameToggleBtn.addEventListener('click', () => {
-      hideAllProfileForms();
-      const cur = getUsername();
-      usernameInput.value = cur ? (cur.startsWith('@') ? cur : '@' + cur) : '@';
-      usernameForm.classList.remove('hidden'); usernameInput.focus();
-    });
+    usernameToggleBtn.addEventListener('click', () => { hideAllProfileForms(); const cur = getUsername(); usernameInput.value = cur ? (cur.startsWith('@') ? cur : '@' + cur) : '@'; usernameForm.classList.remove('hidden'); usernameInput.focus(); });
     cancelUsernameBtn.addEventListener('click', () => { usernameForm.classList.add('hidden'); usernameError.classList.add('hidden'); });
     async function saveUsername() {
       const raw = usernameInput.value.trim();
       if (!raw || raw === '@') {
-        const oldUser = getUsername();
-        setUsername('');
-        await releaseUsernameInCloud(oldUser);
-        usernameForm.classList.add('hidden'); usernameError.classList.add('hidden'); renderProfile();
-        return;
+        const oldUser = getUsername(); setUsername(''); await releaseUsernameInCloud(oldUser);
+        usernameForm.classList.add('hidden'); usernameError.classList.add('hidden'); renderProfile(); return;
       }
       if (!raw.startsWith('@')) { usernameError.textContent = dict[lang].usernameMustStartAt; usernameError.classList.remove('hidden'); return; }
       if (isForbiddenUsername(raw)) { usernameError.textContent = dict[lang].usernameForbidden; usernameError.classList.remove('hidden'); return; }
       if (isRepeatedUsernameBody(raw)) { usernameError.textContent = dict[lang].usernameRepeated; usernameError.classList.remove('hidden'); return; }
       if (!isValidUsernameWithAt(raw)) { usernameError.textContent = dict[lang].usernameErr; usernameError.classList.remove('hidden'); return; }
-      const prevUser = getUsername();
-      setUsername(raw);
+      const prevUser = getUsername(); setUsername(raw);
       const ok = await upsertProfileToCloud(prevUser);
       if (!ok) { setUsername(prevUser); usernameError.textContent = dict[lang].usernameTaken; usernameError.classList.remove('hidden'); return; }
-      usernameForm.classList.add('hidden'); usernameError.classList.add('hidden'); renderProfile();
+      usernameForm.classList.add('hidden'); usernameError.classList.add('hidden'); renderProfile(); syncIncomingChatsFromCloud();
     }
-    saveUsernameBtn.addEventListener('click', saveUsername);
-    usernameInput.addEventListener('keydown', e => { if (e.key === 'Enter') saveUsername(); });
+    saveUsernameBtn.addEventListener('click', saveUsername); usernameInput.addEventListener('keydown', e => { if (e.key === 'Enter') saveUsername(); });
 
-    bioToggleBtn.addEventListener('click', () => {
-      hideAllProfileForms(); bioInput.value = getBio(); bioForm.classList.remove('hidden'); bioInput.focus();
-    });
+    bioToggleBtn.addEventListener('click', () => { hideAllProfileForms(); bioInput.value = getBio(); bioForm.classList.remove('hidden'); bioInput.focus(); });
     cancelBioBtn.addEventListener('click', () => bioForm.classList.add('hidden'));
     function saveBio() { setBio(bioInput.value.trim()); bioForm.classList.add('hidden'); renderProfile(); upsertProfileToCloud(); }
-    saveBioBtn.addEventListener('click', saveBio);
-    bioInput.addEventListener('keydown', e => { if (e.key === 'Enter') saveBio(); });
+    saveBioBtn.addEventListener('click', saveBio); bioInput.addEventListener('keydown', e => { if (e.key === 'Enter') saveBio(); });
 
-    phoneToggleBtn.addEventListener('click', () => {
-      hideAllProfileForms(); phoneInput.value = getPhone(); phoneForm.classList.remove('hidden'); phoneInput.focus();
-    });
+    phoneToggleBtn.addEventListener('click', () => { hideAllProfileForms(); phoneInput.value = getPhone(); phoneForm.classList.remove('hidden'); phoneInput.focus(); });
     cancelPhoneBtn.addEventListener('click', () => { phoneForm.classList.add('hidden'); phoneError.classList.add('hidden'); });
     function savePhone() {
       const raw = phoneInput.value.trim();
-      if (!raw) {
-        setPhone(''); phoneForm.classList.add('hidden'); phoneError.classList.add('hidden'); renderProfile(); upsertProfileToCloud();
-        return;
-      }
+      if (!raw) { setPhone(''); phoneForm.classList.add('hidden'); phoneError.classList.add('hidden'); renderProfile(); upsertProfileToCloud(); return; }
       const norm = normalizePhone(raw);
-      if (!isValidAllowedPhone(norm)) {
-        phoneError.textContent = dict[lang].phoneErr;
-        phoneError.classList.remove('hidden');
-        return;
-      }
-      setPhone(norm);
-      phoneForm.classList.add('hidden'); phoneError.classList.add('hidden');
-      renderProfile();
-      upsertProfileToCloud();
+      if (!isValidAllowedPhone(norm)) { phoneError.textContent = dict[lang].phoneErr; phoneError.classList.remove('hidden'); return; }
+      setPhone(norm); phoneForm.classList.add('hidden'); phoneError.classList.add('hidden'); renderProfile(); upsertProfileToCloud();
     }
-    savePhoneBtn.addEventListener('click', savePhone);
-    phoneInput.addEventListener('keydown', e => { if (e.key === 'Enter') savePhone(); });
+    savePhoneBtn.addEventListener('click', savePhone); phoneInput.addEventListener('keydown', e => { if (e.key === 'Enter') savePhone(); });
 
     async function sendMsg() {
-      if (activeChatId === 'news') return;
+      if (activeChatId === 'news' || isHelpChat()) return;
       const text = msgInput.value.trim();
       if (!text) return;
 
       if (isDmChat() && activeDmPeer) {
         const ownUser = getCleanOwnUsername();
         if (!ownUser) { showToast(dict[lang].needOwnUsername, 2600); return; }
+        const blockNow = await checkBlockState(activeDmPeer.username);
+        currentBlockState = blockNow;
+        renderBlockBanner();
+        if (blockNow.iBlocked || blockNow.blockedMe) return;
+
         const chatKey = getDmKey(ownUser, activeDmPeer.username);
         if (!sb) { showToast('Нет Supabase SDK', 2500); return; }
-
         const { error } = await sb.from('direct_messages').insert({
-          chat_key: chatKey,
-          sender_username: ownUser,
-          recipient_username: activeDmPeer.username,
-          text
+          chat_key: chatKey, sender_username: ownUser, recipient_username: activeDmPeer.username, text
         });
-        if (error) {
-          showToast('DM err: ' + error.message, 3500);
-          return;
-        }
+        if (error) { showToast('DM err: ' + error.message, 3500); return; }
         msgInput.value = '';
-        updateDmChatPreview(activeDmPeer.username, text);
+        upsertDmChatMeta(activeDmPeer, text);
         await syncDmMessagesFromCloud(chatKey, activeDmPeer.username);
         return;
       }
 
       const list = loadMsgs(activeChatId);
       if (editingMsgIndex !== null && list[editingMsgIndex]) {
-        const target = list[editingMsgIndex];
-        target.text = text; target.edited = true; editingMsgIndex = null;
-        saveMsgs(list, activeChatId); msgInput.value = '';
-        renderComposerBanner(); renderMessages(); applyLang();
-        return;
+        const target = list[editingMsgIndex]; target.text = text; target.edited = true; editingMsgIndex = null;
+        saveMsgs(list, activeChatId); msgInput.value = ''; renderComposerBanner(); renderMessages(); applyLang(); return;
       }
-
       const replyQuote = (replyToIndex !== null && list[replyToIndex]) ? list[replyToIndex].text : '';
       list.push({ id: null, text, sender: '', edited: false, replyTo: replyQuote, reactions: normalizeReactions(null), myReaction: '' });
-      replyToIndex = null;
-      saveMsgs(list, activeChatId); msgInput.value = '';
-      renderComposerBanner(); renderMessages(); applyLang();
+      replyToIndex = null; saveMsgs(list, activeChatId); msgInput.value = ''; renderComposerBanner(); renderMessages(); applyLang();
     }
 
     sendBtn.addEventListener('click', sendMsg);
@@ -2577,19 +2481,14 @@
           const id = row && row.id != null ? row.id : String(i + 1);
           const prev = prevList.find(m => m.id != null && String(m.id) === String(id)) || prevList[i];
           return {
-            id,
-            text: String(row && row.text ? row.text : ''),
-            sender: '',
-            edited: Boolean(row && row.edited),
+            id, text: String(row && row.text ? row.text : ''), sender: '', edited: Boolean(row && row.edited),
             replyTo: String(row && row.replyTo ? row.replyTo : ''),
             reactions: normalizeReactions(row && row.reactions || (prev && prev.reactions)),
             myReaction: (prev && prev.myReaction) || ''
           };
         });
         saveMsgs(normalized, 'news');
-        if (typeof newsPreview !== 'undefined' && newsPreview) {
-          newsPreview.textContent = normalized.length ? normalized[normalized.length - 1].text : dict[lang].noMsgs;
-        }
+        newsPreview.textContent = normalized.length ? normalized[normalized.length - 1].text : dict[lang].noMsgs;
         if (currentView === 'chat' && activeChatId === 'news') renderMessages();
       } catch {}
     }
@@ -2598,10 +2497,10 @@
     applyLang();
     renderDmChatsList();
     syncNewsFromJson();
-    upsertProfileToCloud();
-    setInterval(touchLastSeen, 30000);
+    upsertProfileToCloud().then(() => syncIncomingChatsFromCloud());
+    setInterval(() => { touchLastSeen(); syncIncomingChatsFromCloud(); }, 15000);
     document.addEventListener('visibilitychange', () => {
-      if (!document.hidden) touchLastSeen();
+      if (!document.hidden) { touchLastSeen(); syncIncomingChatsFromCloud(); }
     });
   </script>
 </body>
