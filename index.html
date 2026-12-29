@@ -207,15 +207,8 @@
       cursor: pointer;
     }
     .search-card:active { background: var(--bg); }
-    .status-line {
-      font-size: 12px;
-      color: var(--muted);
-      margin-top: 2px;
-    }
-    .status-line.online {
-      color: #4ade80;
-      font-weight: 600;
-    }
+    .status-line { font-size: 12px; color: var(--muted); margin-top: 2px; }
+    .status-line.online { color: #4ade80; font-weight: 600; }
     .phone-line {
       font-size: 14px;
       color: var(--text);
@@ -249,6 +242,7 @@
       display: block;
     }
     .chat-item {
+      position: relative;
       display: flex;
       align-items: center;
       gap: 12px;
@@ -257,6 +251,46 @@
       border-bottom: 1px solid var(--subborder);
     }
     .chat-item:active { background: var(--panel); }
+    .chat-more-btn {
+      background: none;
+      border: none;
+      color: var(--muted);
+      font-size: 20px;
+      line-height: 1;
+      padding: 6px 10px;
+      border-radius: 10px;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .chat-more-btn:hover { background: var(--panel); color: var(--text); }
+    .chat-menu {
+      position: absolute;
+      right: 14px;
+      top: 46px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 6px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      z-index: 30;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+      min-width: 165px;
+    }
+    .chat-menu-btn {
+      background: none;
+      border: none;
+      color: var(--text);
+      font-size: 14px;
+      font-weight: 600;
+      text-align: left;
+      padding: 9px 12px;
+      border-radius: 10px;
+      cursor: pointer;
+    }
+    .chat-menu-btn:hover { background: var(--bg); }
+    .chat-menu-btn.danger { color: #fca5a5; }
     .avatar {
       width: 46px;
       height: 46px;
@@ -279,6 +313,51 @@
       text-overflow: ellipsis;
       margin-top: 2px;
     }
+    .balance-box {
+      padding: 28px 16px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 18px;
+      max-width: 420px;
+      width: 100%;
+      margin: 0 auto;
+    }
+    .balance-card {
+      width: 100%;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 26px 20px;
+      text-align: center;
+    }
+    .balance-amount {
+      font-size: 38px;
+      font-weight: 800;
+      line-height: 1.1;
+    }
+    .balance-sub {
+      margin-top: 8px;
+      color: var(--muted);
+      font-size: 14px;
+    }
+    .balance-grid {
+      width: 100%;
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+    .balance-action-btn {
+      padding: 15px 14px;
+      border-radius: 16px;
+      border: 1px solid var(--border);
+      background: var(--panel);
+      color: var(--text);
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .balance-action-btn:active { background: var(--accent); color: #fff; }
     .user-view-screen {
       flex: 1;
       overflow-y: auto;
@@ -339,11 +418,7 @@
       flex-direction: column;
       gap: 12px;
     }
-    .section-label {
-      font-size: 13px;
-      color: var(--muted);
-      font-weight: 600;
-    }
+    .section-label { font-size: 13px; color: var(--muted); font-weight: 600; }
     .lang-grid, .theme-grid {
       display: grid;
       grid-template-columns: repeat(2, 1fr);
@@ -382,17 +457,8 @@
       flex-direction: column;
       gap: 10px;
     }
-    .accounts-heading {
-      font-size: 15px;
-      font-weight: 700;
-      text-align: center;
-      color: var(--text);
-    }
-    .accounts-list {
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-    }
+    .accounts-heading { font-size: 15px; font-weight: 700; text-align: center; color: var(--text); }
+    .accounts-list { display: flex; flex-direction: column; gap: 8px; }
     .account-card {
       display: flex;
       align-items: center;
@@ -403,10 +469,7 @@
       border: 1px solid var(--border);
       cursor: pointer;
     }
-    .account-card.active {
-      border-color: var(--accent-hover);
-      box-shadow: 0 0 0 1px var(--accent-hover);
-    }
+    .account-card.active { border-color: var(--accent-hover); box-shadow: 0 0 0 1px var(--accent-hover); }
     .account-badge {
       font-size: 11px;
       padding: 2px 8px;
@@ -424,12 +487,7 @@
       flex-wrap: wrap;
       max-width: 440px;
     }
-    .avatar-wrap {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 6px;
-    }
+    .avatar-wrap { display: flex; flex-direction: column; align-items: center; gap: 6px; }
     .avatar-circle {
       width: 72px;
       height: 72px;
@@ -457,10 +515,7 @@
       text-align: center;
       padding: 6px;
     }
-    .avatar-circle.emoji-av {
-      background: #e2e8f0;
-      color: #0f172a;
-    }
+    .avatar-circle.emoji-av { background: #e2e8f0; color: #0f172a; }
     .avatar-circle.cat-av { background: #fde68a; }
     .avatar-circle.dog-av { background: #bae6fd; }
     .avatar-circle.plus-av {
@@ -470,17 +525,8 @@
       font-weight: 700;
       border-color: #94a3b8;
     }
-    .avatar-circle.selected {
-      border-color: #000000;
-      box-shadow: 0 0 0 2px var(--ring);
-    }
-    .avatar-circle img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      display: block;
-      pointer-events: none;
-    }
+    .avatar-circle.selected { border-color: #000000; box-shadow: 0 0 0 2px var(--ring); }
+    .avatar-circle img { width: 100%; height: 100%; object-fit: cover; display: block; pointer-events: none; }
     .del-av-btn {
       padding: 4px 10px;
       border-radius: 10px;
@@ -507,7 +553,6 @@
       cursor: pointer;
       line-height: 1;
     }
-    .emoji-pick-btn:active { transform: scale(0.94); }
     .nick-display {
       font-size: 20px;
       font-weight: 700;
@@ -518,12 +563,7 @@
       align-items: center;
       justify-content: center;
     }
-    .username-display {
-      font-size: 14px;
-      font-weight: 600;
-      color: var(--accent-hover);
-      text-align: center;
-    }
+    .username-display { font-size: 14px; font-weight: 600; color: var(--accent-hover); text-align: center; }
     .bio-display {
       font-size: 14px;
       color: var(--muted);
@@ -533,22 +573,9 @@
       word-break: break-word;
       line-height: 1.4;
     }
-    .form-error {
-      font-size: 12px;
-      color: #f87171;
-      text-align: center;
-    }
-    .form-info {
-      font-size: 12px;
-      color: #4ade80;
-      text-align: center;
-    }
-    .profile-actions {
-      display: flex;
-      gap: 8px;
-      flex-wrap: wrap;
-      justify-content: center;
-    }
+    .form-error { font-size: 12px; color: #f87171; text-align: center; }
+    .form-info { font-size: 12px; color: #4ade80; text-align: center; }
+    .profile-actions { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; }
     .nick-btn {
       padding: 10px 16px;
       border-radius: 16px;
@@ -560,18 +587,8 @@
       cursor: pointer;
     }
     .nick-btn:active { background: var(--accent); color: #fff; }
-    .nick-form {
-      width: 100%;
-      max-width: 340px;
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
-    .nick-actions {
-      display: flex;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
+    .nick-form { width: 100%; max-width: 340px; display: flex; flex-direction: column; gap: 10px; }
+    .nick-actions { display: flex; gap: 8px; flex-wrap: wrap; }
     .save-btn {
       flex: 1;
       padding: 11px 14px;
@@ -601,16 +618,8 @@
       background: var(--bg-chat);
     }
     .empty { text-align: center; color: var(--empty); margin-top: 30px; font-size: 14px; }
-    .msg-wrap {
-      max-width: 82%;
-      align-self: flex-end;
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
-    }
-    .msg-wrap.peer {
-      align-self: flex-start;
-    }
+    .msg-wrap { max-width: 82%; align-self: flex-end; display: flex; flex-direction: column; gap: 4px; }
+    .msg-wrap.peer { align-self: flex-start; }
     .msg {
       background: var(--msg-bg);
       color: var(--msg-text);
@@ -621,18 +630,9 @@
       cursor: pointer;
       user-select: none;
     }
-    .msg.peer {
-      background: var(--peer-msg-bg);
-      color: var(--peer-msg-text);
-    }
+    .msg.peer { background: var(--peer-msg-bg); color: var(--peer-msg-text); }
     .msg.selected { outline: 2px solid #93c5fd; }
-    .help-buttons-row {
-      display: flex;
-      gap: 8px;
-      flex-wrap: wrap;
-      margin-top: 4px;
-      align-self: flex-start;
-    }
+    .help-buttons-row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 4px; align-self: flex-start; }
     .help-btn {
       padding: 9px 14px;
       border-radius: 14px;
@@ -643,10 +643,7 @@
       font-weight: 600;
       cursor: pointer;
     }
-    .help-btn.cancel {
-      border-color: #dc2626;
-      color: #fca5a5;
-    }
+    .help-btn.cancel { border-color: #dc2626; color: #fca5a5; }
     .block-banner {
       padding: 14px;
       background: var(--panel);
@@ -671,26 +668,11 @@
       overflow: hidden;
       text-overflow: ellipsis;
     }
-    .msg-footer {
-      display: flex;
-      justify-content: flex-end;
-      font-size: 11px;
-      color: var(--footer-text);
-      margin-top: 4px;
-      min-height: 14px;
-    }
-    .reactions-bar {
-      display: flex;
-      gap: 5px;
-      flex-wrap: wrap;
-      justify-content: flex-end;
-      margin-top: 2px;
-    }
+    .msg-footer { display: flex; justify-content: flex-end; font-size: 11px; color: var(--footer-text); margin-top: 4px; min-height: 14px; }
+    .reactions-bar { display: flex; gap: 5px; flex-wrap: wrap; justify-content: flex-end; margin-top: 2px; }
     .msg-wrap.peer .reactions-bar,
     .msg-wrap.peer .reaction-picker,
-    .msg-wrap.peer .msg-actions {
-      justify-content: flex-start;
-    }
+    .msg-wrap.peer .msg-actions { justify-content: flex-start; }
     .reaction-chip {
       font-size: 12px;
       padding: 2px 8px;
@@ -700,16 +682,8 @@
       color: var(--text);
       cursor: pointer;
     }
-    .reaction-chip.active {
-      border-color: var(--accent-hover);
-      background: var(--accent);
-      color: #fff;
-    }
-    .reaction-picker {
-      display: flex;
-      gap: 6px;
-      justify-content: flex-end;
-    }
+    .reaction-chip.active { border-color: var(--accent-hover); background: var(--accent); color: #fff; }
+    .reaction-picker { display: flex; gap: 6px; justify-content: flex-end; }
     .reaction-btn {
       font-size: 16px;
       padding: 4px 9px;
@@ -718,16 +692,8 @@
       background: var(--panel);
       cursor: pointer;
     }
-    .reaction-btn.active {
-      border-color: var(--accent-hover);
-      background: var(--accent);
-    }
-    .msg-actions {
-      display: flex;
-      gap: 6px;
-      flex-wrap: wrap;
-      justify-content: flex-end;
-    }
+    .reaction-btn.active { border-color: var(--accent-hover); background: var(--accent); }
+    .msg-actions { display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
     .msg-act-btn {
       padding: 5px 10px;
       border-radius: 10px;
@@ -738,11 +704,7 @@
       font-weight: 600;
       cursor: pointer;
     }
-    .msg-act-btn.danger {
-      background: #7f1d1d;
-      border-color: #dc2626;
-      color: #fecaca;
-    }
+    .msg-act-btn.danger { background: #7f1d1d; border-color: #dc2626; color: #fecaca; }
     .composer-banner {
       display: flex;
       align-items: center;
@@ -754,19 +716,8 @@
       font-size: 13px;
       color: var(--banner-text);
     }
-    .composer-banner-text {
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
-    }
-    .composer-cancel {
-      background: none;
-      border: none;
-      color: var(--accent-hover);
-      font-size: 16px;
-      cursor: pointer;
-      padding: 0 4px;
-    }
+    .composer-banner-text { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .composer-cancel { background: none; border: none; color: var(--accent-hover); font-size: 16px; cursor: pointer; padding: 0 4px; }
     .input-bar {
       display: flex;
       gap: 8px;
@@ -807,7 +758,6 @@
       cursor: pointer;
       z-index: 40;
     }
-    .secret-dot:hover { opacity: 0.35; }
     .modal-backdrop {
       position: fixed;
       inset: 0;
@@ -859,12 +809,13 @@
       <button class="icon-btn hidden" id="peerProfileBtn" title="Profile">👤</button>
       <button class="icon-btn hidden" id="renameChatBtn" title="Rename">✎</button>
       <span class="badge" id="headerBadge">BETA</span>
-      <span class="version-tag" id="versionTag">1.2.10</span>
+      <span class="version-tag" id="versionTag">1.3.0</span>
     </div>
   </header>
 
   <div class="pill-bar" id="pillBar">
     <button class="pill-cloud active" id="pillChats">Чаты</button>
+    <button class="pill-cloud" id="pillBalance">Баланс</button>
     <button class="pill-cloud" id="pillSettings">Настройки</button>
     <button class="pill-cloud" id="pillProfile">Профиль</button>
   </div>
@@ -881,6 +832,7 @@
         <div class="chat-title" id="favTitle">Избранное</div>
         <div class="chat-preview" id="favPreview">Пока нет сообщений</div>
       </div>
+      <button type="button" class="chat-more-btn" data-menu-chat="fav" title="Меню">⋮</button>
     </div>
     <div class="chat-item" id="openHelp">
       <div class="avatar">🛟</div>
@@ -888,8 +840,24 @@
         <div class="chat-title">помощь KEEPER</div>
         <div class="chat-preview">привет, выбери проблему снизу</div>
       </div>
+      <button type="button" class="chat-more-btn" data-menu-chat="help" title="Меню">⋮</button>
     </div>
     <div id="dmChatsList"></div>
+  </main>
+
+  <main id="tabBalance" class="hidden">
+    <div class="balance-box">
+      <div class="balance-card">
+        <div class="balance-amount" id="balanceDiamonds">0 💎</div>
+        <div class="balance-sub">вот сколько у вас алмазов</div>
+      </div>
+      <div class="balance-grid">
+        <button type="button" class="balance-action-btn" data-balance-stub="1">Задания</button>
+        <button type="button" class="balance-action-btn" data-balance-stub="1">Статистика</button>
+        <button type="button" class="balance-action-btn" data-balance-stub="1">Пополнить</button>
+        <button type="button" class="balance-action-btn" data-balance-stub="1">Вывести</button>
+      </div>
+    </div>
   </main>
 
   <main id="tabSettings" class="hidden">
@@ -1098,22 +1066,11 @@
       ? window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY)
       : null;
 
-    const STORAGE_KEY = 'keeper_fav_messages_v1';
     const LANG_KEY = 'keeper_lang_v1';
-    const NICK_KEY = 'keeper_nickname_v1';
-    const AV_SELECTED_KEY = 'keeper_avatar_selected_v1';
-    const AV_CUSTOM_KEY = 'keeper_avatar_custom_v1';
-    const AV_EMOJI_KEY = 'keeper_avatar_emoji_v1';
     const THEME_KEY = 'keeper_theme_v1';
-    const BIO_KEY = 'keeper_bio_v1';
-    const PHONE_KEY = 'keeper_phone_v1';
-    const USERNAME_KEY = 'keeper_username_v1';
-    const OWNER_ID_KEY = 'keeper_owner_id_v1';
-    const MANAGER_ACCESS_KEY = 'keeper_manager_access_v1';
-    const DM_CHATS_KEY = 'keeper_dm_chats_v1';
-    const HELP_MSGS_KEY = 'keeper_help_messages_v1';
     const ACCOUNTS_KEY = 'keeper_accounts_v1';
     const ACTIVE_ACC_KEY = 'keeper_active_account_id_v1';
+    const USED_EMAILS_KEY = 'keeper_used_emails_v1';
     const MANAGER_CODE = '211921';
     const MAX_ACCOUNTS = 3;
     const MAX_CUSTOM_AVATARS = 5;
@@ -1127,7 +1084,7 @@
       'boss', 'keeper', 'pelmen', 'pelmen149', 'yeloo', 'play', 'game', 'tort',
       'kasino', 'godbay', 'yess', 'telegram', 'rubup', 'konys', 'sigma', 'catt',
       'dogg', 'hameleon', 'krot', 'papa', 'baba', 'robot', 'tiktok', 'instagram',
-      'gram', 'admin'
+      'gram', 'admin', 'fish', 'auto', 'chat', 'google'
     ]);
     const EMOJI_AVATARS = [
       '😎', '🤠', '🥳', '🤖', '👻', '👽',
@@ -1139,7 +1096,7 @@
 
     const dict = {
       ru: {
-        chats: 'Чаты', settings: 'Настройки', profile: 'Профиль',
+        chats: 'Чаты', balance: 'Баланс', settings: 'Настройки', profile: 'Профиль',
         langLabel: 'Язык', themeLabel: 'Тема', themeDark: 'Чёрная', themeLight: 'Белая', themeGray: 'Серая', themeBlue: 'Синяя',
         fav: 'Избранное', noMsgs: 'Пока нет сообщений',
         emptyHint: 'Пока нет сообщений — напиши первое снизу.',
@@ -1175,7 +1132,7 @@
         dmEmpty: 'Напиши первое сообщение этому пользователю.'
       },
       en: {
-        chats: 'Chats', settings: 'Settings', profile: 'Profile',
+        chats: 'Chats', balance: 'Balance', settings: 'Settings', profile: 'Profile',
         langLabel: 'Language', themeLabel: 'Theme', themeDark: 'Dark', themeLight: 'Light', themeGray: 'Gray', themeBlue: 'Blue',
         fav: 'Favorites', noMsgs: 'No messages yet',
         emptyHint: 'No messages yet — send the first one below.',
@@ -1211,7 +1168,7 @@
         dmEmpty: 'Send the first message to this user.'
       },
       uk: {
-        chats: 'Чати', settings: 'Налаштування', profile: 'Профіль',
+        chats: 'Чати', balance: 'Баланс', settings: 'Налаштування', profile: 'Профіль',
         langLabel: 'Мова', themeLabel: 'Тема', themeDark: 'Чорна', themeLight: 'Біла', themeGray: 'Сіра', themeBlue: 'Синя',
         fav: 'Обране', noMsgs: 'Поки немає повідомлень',
         emptyHint: 'Поки немає повідомлень — напиши перше знизу.',
@@ -1247,7 +1204,7 @@
         dmEmpty: 'Напиши перше повідомлення цьому користувачу.'
       },
       zh: {
-        chats: '聊天', settings: '设置', profile: '个人资料',
+        chats: '聊天', balance: '余额', settings: '设置', profile: '个人资料',
         langLabel: '语言', themeLabel: '主题', themeDark: '黑色', themeLight: '白色', themeGray: '灰色', themeBlue: '蓝色',
         fav: '收藏', noMsgs: '暂无消息',
         emptyHint: '暂无消息 — 在下方发送第一条。',
@@ -1297,6 +1254,7 @@
     let activeDmPeer = null;
     let activeViewedUser = null;
     let activeMsgMenuIndex = null;
+    let openChatMenuId = null;
     let replyToIndex = null;
     let editingMsgIndex = null;
     let visibleAvatarDeleteIndex = null;
@@ -1311,11 +1269,15 @@
 
     const pillBar = document.getElementById('pillBar');
     const pillChats = document.getElementById('pillChats');
+    const pillBalance = document.getElementById('pillBalance');
     const pillSettings = document.getElementById('pillSettings');
     const pillProfile = document.getElementById('pillProfile');
     const tabChats = document.getElementById('tabChats');
+    const tabBalance = document.getElementById('tabBalance');
     const tabSettings = document.getElementById('tabSettings');
     const tabProfile = document.getElementById('tabProfile');
+    const openFavEl = document.getElementById('openFav');
+    const openHelpEl = document.getElementById('openHelp');
     const dmChatsList = document.getElementById('dmChatsList');
     const accountsListEl = document.getElementById('accountsList');
     const addAccountBtn = document.getElementById('addAccountBtn');
@@ -1337,7 +1299,6 @@
     const headerBadge = document.getElementById('headerBadge');
     const favTitle = document.getElementById('favTitle');
     const favPreview = document.getElementById('favPreview');
-    const openHelp = document.getElementById('openHelp');
     const langLabel = document.getElementById('langLabel');
     const themeLabel = document.getElementById('themeLabel');
     const themeDarkBtn = document.getElementById('themeDarkBtn');
@@ -1432,15 +1393,6 @@
     const renameSaveBtn = document.getElementById('renameSaveBtn');
     const renameCancelBtn = document.getElementById('renameCancelBtn');
 
-    function getOwnerId() {
-      let id = localStorage.getItem(OWNER_ID_KEY);
-      if (!id) {
-        id = 'u_' + Math.random().toString(36).slice(2) + '_' + Date.now().toString(36);
-        localStorage.setItem(OWNER_ID_KEY, id);
-      }
-      return id;
-    }
-
     function sanitizeNick(val) {
       return String(val || '').replace(/[✔✓☑️✅]/g, '').trim();
     }
@@ -1462,6 +1414,31 @@
         showToast(dict[lang].verifiedToast, 2200);
       });
       return badge;
+    }
+
+    function getActiveAccId() {
+      const list = loadAccounts();
+      let activeId = localStorage.getItem(ACTIVE_ACC_KEY);
+      if (!activeId || !list.some(a => a.id === activeId)) {
+        activeId = list[0].id;
+        localStorage.setItem(ACTIVE_ACC_KEY, activeId);
+      }
+      return activeId;
+    }
+
+    function getActiveAcc() {
+      const list = loadAccounts();
+      const id = getActiveAccId();
+      return list.find(a => a.id === id) || list[0];
+    }
+
+    function getOwnerId() {
+      const acc = getActiveAcc();
+      return acc ? acc.ownerId : 'u_default';
+    }
+
+    function accKey(prefix) {
+      return `${prefix}_${getActiveAccId()}`;
     }
 
     function normalizePhone(raw) {
@@ -1521,15 +1498,31 @@
     }
 
     function getCleanOwnUsername() {
-      return (localStorage.getItem(USERNAME_KEY) || '').trim().replace(/^@+/, '').toLowerCase();
+      const acc = getActiveAcc();
+      return String((acc && acc.username) || '').trim().replace(/^@+/, '').toLowerCase();
     }
     function getDmKey(userA, userB) {
       return [String(userA).toLowerCase(), String(userB).toLowerCase()].sort().join('__');
     }
-    function loadDmChats() {
-      try { const raw = JSON.parse(localStorage.getItem(DM_CHATS_KEY) || '[]'); return Array.isArray(raw) ? raw : []; } catch { return []; }
+
+    function loadHiddenChats() {
+      try { const raw = JSON.parse(localStorage.getItem(accKey('keeper_hidden_chats')) || '[]'); return new Set(Array.isArray(raw) ? raw : []); } catch { return new Set(); }
     }
-    function saveDmChats(list) { localStorage.setItem(DM_CHATS_KEY, JSON.stringify(list)); }
+    function hideChatForAccount(chatId) {
+      const s = loadHiddenChats();
+      s.add(chatId);
+      localStorage.setItem(accKey('keeper_hidden_chats'), JSON.stringify(Array.from(s)));
+    }
+    function unhideChatForAccount(chatId) {
+      const s = loadHiddenChats();
+      s.delete(chatId);
+      localStorage.setItem(accKey('keeper_hidden_chats'), JSON.stringify(Array.from(s)));
+    }
+
+    function loadDmChats() {
+      try { const raw = JSON.parse(localStorage.getItem(accKey('keeper_dm_chats')) || '[]'); return Array.isArray(raw) ? raw : []; } catch { return []; }
+    }
+    function saveDmChats(list) { localStorage.setItem(accKey('keeper_dm_chats'), JSON.stringify(list)); }
 
     function upsertDmChatMeta(peer, lastText = '') {
       const peerUser = String(peer.username || '').replace(/^@+/, '').toLowerCase();
@@ -1554,14 +1547,80 @@
       const clean = String(peerUser || '').replace(/^@+/, '').toLowerCase();
       saveDmChats(loadDmChats().filter(c => c.username !== clean));
       const ownUser = getCleanOwnUsername();
-      if (ownUser && clean) localStorage.removeItem('keeper_dm_msgs_' + getDmKey(ownUser, clean));
+      if (ownUser && clean) localStorage.removeItem(accKey('keeper_dm_msgs_' + getDmKey(ownUser, clean)));
       renderDmChatsList();
     }
 
+    function closeAllChatMenus() {
+      openChatMenuId = null;
+      document.querySelectorAll('.chat-menu').forEach(el => el.remove());
+    }
+
+    function openChatMenu(anchorBtn, chatId, peerUsername = '') {
+      const alreadyOpen = openChatMenuId === chatId;
+      closeAllChatMenus();
+      if (alreadyOpen) return;
+      openChatMenuId = chatId;
+
+      const parentItem = anchorBtn.closest('.chat-item');
+      if (!parentItem) return;
+
+      const menu = document.createElement('div');
+      menu.className = 'chat-menu';
+      menu.addEventListener('click', e => e.stopPropagation());
+
+      const delBtn = document.createElement('button');
+      delBtn.type = 'button';
+      delBtn.className = 'chat-menu-btn danger';
+      delBtn.textContent = 'Удалить чат';
+      delBtn.addEventListener('click', async () => {
+        closeAllChatMenus();
+        if (chatId === 'fav' || chatId === 'help') {
+          hideChatForAccount(chatId);
+          renderSystemChatsVisibility();
+          showToast('Чат удалён', 1800);
+          return;
+        }
+        const ownUser = getCleanOwnUsername();
+        if (sb && ownUser && peerUsername) {
+          await sb.from('direct_messages').delete().eq('chat_key', getDmKey(ownUser, peerUsername));
+        }
+        removeDmChatMeta(peerUsername);
+        showToast('Чат удалён', 1800);
+      });
+
+      const blockBtn = document.createElement('button');
+      blockBtn.type = 'button';
+      blockBtn.className = 'chat-menu-btn';
+      blockBtn.textContent = 'Заблокировать';
+      blockBtn.addEventListener('click', async () => {
+        closeAllChatMenus();
+        if (!peerUsername) {
+          hideChatForAccount(chatId);
+          renderSystemChatsVisibility();
+          showToast('Чат заблокирован', 1800);
+          return;
+        }
+        await setUserBlocked(peerUsername, true);
+        showToast('вы заблокировали пользователя', 2000);
+      });
+
+      menu.append(delBtn, blockBtn);
+      parentItem.appendChild(menu);
+    }
+
+    function renderSystemChatsVisibility() {
+      const hidden = loadHiddenChats();
+      openFavEl.classList.toggle('hidden', hidden.has('fav'));
+      openHelpEl.classList.toggle('hidden', hidden.has('help'));
+    }
+
     function renderDmChatsList() {
+      renderSystemChatsVisibility();
       const ownUser = getCleanOwnUsername();
+      const localBlocks = loadLocalBlockedPeers();
       const list = loadDmChats().filter(c => {
-        if (!ownUser) return false;
+        if (!ownUser || localBlocks.has(c.username)) return false;
         const msgs = loadMsgs('dm_' + getDmKey(ownUser, c.username));
         return msgs.length > 0 || Boolean(c.lastText);
       });
@@ -1577,44 +1636,69 @@
         const preview = document.createElement('div'); preview.className = 'chat-preview';
         preview.textContent = peer.lastText || ('@' + peer.username);
         meta.append(title, preview);
-        item.append(av, meta);
+
+        const moreBtn = document.createElement('button');
+        moreBtn.type = 'button';
+        moreBtn.className = 'chat-more-btn';
+        moreBtn.textContent = '⋮';
+        moreBtn.title = 'Меню';
+        moreBtn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          openChatMenu(moreBtn, 'dm_' + peer.username, peer.username);
+        });
+
+        item.append(av, meta, moreBtn);
         item.addEventListener('click', () => openDirectChat(peer));
         dmChatsList.appendChild(item);
       });
     }
 
+    openFavEl.querySelector('.chat-more-btn').addEventListener('click', (e) => {
+      e.stopPropagation();
+      openChatMenu(e.currentTarget, 'fav', '');
+    });
+    openHelpEl.querySelector('.chat-more-btn').addEventListener('click', (e) => {
+      e.stopPropagation();
+      openChatMenu(e.currentTarget, 'help', '');
+    });
+
     function getStorageKeyForChat(chatId) {
-      if (chatId === 'fav') return STORAGE_KEY;
-      if (chatId === 'help') return HELP_MSGS_KEY;
-      return 'keeper_dm_msgs_' + chatId;
+      if (chatId === 'fav') return accKey('keeper_fav_messages');
+      if (chatId === 'help') return accKey('keeper_help_messages');
+      return accKey('keeper_dm_msgs_' + chatId);
     }
     function loadMsgs(chatId = activeChatId) {
       try { const raw = JSON.parse(localStorage.getItem(getStorageKeyForChat(chatId)) || '[]'); return Array.isArray(raw) ? raw.map(normalizeMsg) : []; } catch { return []; }
     }
     function saveMsgs(list, chatId = activeChatId) { localStorage.setItem(getStorageKeyForChat(chatId), JSON.stringify(list)); }
 
-    function hasManagerAccess() { return localStorage.getItem(MANAGER_ACCESS_KEY) === '1'; }
-    function getNick() { return sanitizeNick(localStorage.getItem(NICK_KEY) || ''); }
-    function setNick(val) { localStorage.setItem(NICK_KEY, sanitizeNick(val)); }
-    function getUsername() { return (localStorage.getItem(USERNAME_KEY) || '').trim(); }
-    function setUsername(val) { localStorage.setItem(USERNAME_KEY, val.trim()); }
-    function getBio() { return (localStorage.getItem(BIO_KEY) || '').trim(); }
-    function setBio(val) { localStorage.setItem(BIO_KEY, val.trim()); }
-    function getPhone() { return (localStorage.getItem(PHONE_KEY) || '').trim(); }
-    function setPhone(val) { localStorage.setItem(PHONE_KEY, val.trim()); }
-    function getEmojiAvatar() { return (localStorage.getItem(AV_EMOJI_KEY) || '').trim(); }
-    function setEmojiAvatar(emoji) { localStorage.setItem(AV_EMOJI_KEY, emoji); }
-
+    function hasManagerAccess() { return Boolean(getActiveAcc() && getActiveAcc().verified); }
+    function getNick() { return sanitizeNick((getActiveAcc() && getActiveAcc().nickname) || ''); }
+    function getUsername() { return String((getActiveAcc() && getActiveAcc().username) || '').trim(); }
+    function getBio() { return String((getActiveAcc() && getActiveAcc().bio) || '').trim(); }
+    function getPhone() { return String((getActiveAcc() && getActiveAcc().phone) || '').trim(); }
+    function getEmojiAvatar() { return String((getActiveAcc() && getActiveAcc().avatarEmoji) || '').trim(); }
     function loadCustomAvatars() {
-      try { const raw = JSON.parse(localStorage.getItem(AV_CUSTOM_KEY) || '[]'); return Array.isArray(raw) ? raw.slice(0, MAX_CUSTOM_AVATARS) : []; } catch { return []; }
+      const acc = getActiveAcc();
+      return Array.isArray(acc && acc.avatarCustom) ? acc.avatarCustom.slice(0, MAX_CUSTOM_AVATARS) : [];
     }
-    function saveCustomAvatars(list) { localStorage.setItem(AV_CUSTOM_KEY, JSON.stringify(list.slice(0, MAX_CUSTOM_AVATARS))); }
     function getSelectedAvatar() {
-      const saved = localStorage.getItem(AV_SELECTED_KEY);
+      const acc = getActiveAcc();
+      const saved = acc && acc.avatarSelected;
       if (!saved || saved === 'white') return 'cat';
       if (saved === 'emoji' && !getEmojiAvatar()) return 'cat';
       return saved;
     }
+
+    function updateActiveAcc(patch) {
+      const list = loadAccounts();
+      const id = getActiveAccId();
+      const idx = list.findIndex(a => a.id === id);
+      if (idx < 0) return;
+      list[idx] = { ...list[idx], ...patch };
+      saveAccounts(list);
+    }
+
     function getAvatarValueForCloud() {
       const sel = getSelectedAvatar();
       if (sel === 'dog' || sel === 'cat') return sel;
@@ -1627,29 +1711,24 @@
       return 'cat';
     }
 
-    function snapshotCurrentAccount() {
-      const accId = localStorage.getItem(ACTIVE_ACC_KEY) || 'acc_0';
-      return {
-        id: accId,
-        email: '',
-        ownerId: getOwnerId(),
-        nickname: getNick(),
-        username: getUsername(),
-        bio: getBio(),
-        phone: getPhone(),
-        avatarSelected: getSelectedAvatar(),
-        avatarCustom: loadCustomAvatars(),
-        avatarEmoji: getEmojiAvatar(),
-        verified: hasManagerAccess()
-      };
-    }
-
     function loadAccounts() {
       try {
         const raw = JSON.parse(localStorage.getItem(ACCOUNTS_KEY) || '[]');
         if (Array.isArray(raw) && raw.length) return raw.slice(0, MAX_ACCOUNTS);
       } catch {}
-      const initial = snapshotCurrentAccount();
+      const initial = {
+        id: 'acc_0',
+        email: '',
+        ownerId: 'u_' + Math.random().toString(36).slice(2) + '_' + Date.now().toString(36),
+        nickname: '',
+        username: '',
+        bio: '',
+        phone: '',
+        avatarSelected: 'cat',
+        avatarCustom: [],
+        avatarEmoji: '',
+        verified: false
+      };
       saveAccounts([initial]);
       localStorage.setItem(ACTIVE_ACC_KEY, initial.id);
       return [initial];
@@ -1659,48 +1738,21 @@
       localStorage.setItem(ACCOUNTS_KEY, JSON.stringify(list.slice(0, MAX_ACCOUNTS)));
     }
 
-    function syncCurrentAccountToList(emailOverride = '') {
-      const list = loadAccounts();
-      const activeId = localStorage.getItem(ACTIVE_ACC_KEY) || (list[0] && list[0].id) || 'acc_0';
-      const snap = snapshotCurrentAccount();
-      const idx = list.findIndex(a => a.id === activeId);
-      if (idx >= 0) {
-        snap.email = emailOverride || list[idx].email || '';
-        list[idx] = snap;
-      } else {
-        snap.email = emailOverride || '';
-        list.unshift(snap);
-      }
-      saveAccounts(list);
-      renderAccountsList();
-    }
-
     function switchToAccount(accId) {
-      syncCurrentAccountToList();
       const list = loadAccounts();
-      const target = list.find(a => a.id === accId);
-      if (!target) return;
-
-      localStorage.setItem(ACTIVE_ACC_KEY, target.id);
-      localStorage.setItem(OWNER_ID_KEY, target.ownerId || getOwnerId());
-      setNick(target.nickname || '');
-      setUsername(target.username || '');
-      setBio(target.bio || '');
-      setPhone(target.phone || '');
-      localStorage.setItem(AV_SELECTED_KEY, target.avatarSelected || 'cat');
-      saveCustomAvatars(target.avatarCustom || []);
-      setEmojiAvatar(target.avatarEmoji || '');
-      localStorage.setItem(MANAGER_ACCESS_KEY, target.verified ? '1' : '0');
-
+      if (!list.some(a => a.id === accId)) return;
+      localStorage.setItem(ACTIVE_ACC_KEY, accId);
       renderProfile();
       renderDmChatsList();
+      applyLang();
       upsertProfileToCloud().then(() => syncIncomingChatsFromCloud());
-      showToast('Переключено на аккаунт: ' + (target.nickname || target.username || 'KEEPER'), 1800);
+      const acc = getActiveAcc();
+      showToast('Переключено на аккаунт: ' + (acc.nickname || acc.username || 'KEEPER'), 1800);
     }
 
     function renderAccountsList() {
       const list = loadAccounts();
-      const activeId = localStorage.getItem(ACTIVE_ACC_KEY) || (list[0] && list[0].id);
+      const activeId = getActiveAccId();
       accountsListEl.innerHTML = '';
 
       list.forEach(acc => {
@@ -1747,6 +1799,27 @@
       addAccountBtn.classList.toggle('hidden', list.length >= MAX_ACCOUNTS);
     }
 
+    function loadLocalUsedEmails() {
+      try { const raw = JSON.parse(localStorage.getItem(USED_EMAILS_KEY) || '[]'); return new Set(Array.isArray(raw) ? raw.map(e => String(e).toLowerCase()) : []); } catch { return new Set(); }
+    }
+    function saveLocalUsedEmail(email) {
+      const set = loadLocalUsedEmails();
+      set.add(String(email || '').trim().toLowerCase());
+      localStorage.setItem(USED_EMAILS_KEY, JSON.stringify(Array.from(set)));
+    }
+    async function isEmailAlreadyUsed(email) {
+      const clean = String(email || '').trim().toLowerCase();
+      if (loadLocalUsedEmails().has(clean)) return true;
+      if (loadAccounts().some(a => String(a.email || '').trim().toLowerCase() === clean)) return true;
+      if (sb) {
+        try {
+          const { data } = await sb.from('account_emails').select('email').eq('email', clean).maybeSingle();
+          if (data && data.email) return true;
+        } catch {}
+      }
+      return false;
+    }
+
     function isValidEmailFormat(email) {
       const clean = String(email || '').trim().toLowerCase();
       if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(clean)) return false;
@@ -1784,6 +1857,11 @@
       const email = (pendingAccountEmail || accEmailInput.value).trim().toLowerCase();
       if (!isValidEmailFormat(email)) {
         accEmailError.textContent = 'Введите корректный реальный адрес электронной почты.';
+        accEmailError.classList.remove('hidden');
+        return;
+      }
+      if (!isResend && await isEmailAlreadyUsed(email)) {
+        accEmailError.textContent = 'аккаунт с такой електроной почтой уже занят';
         accEmailError.classList.remove('hidden');
         return;
       }
@@ -1870,14 +1948,18 @@
       }
     }
 
-    function createNewAccountWithNick() {
+    async function createNewAccountWithNick() {
       const nick = sanitizeNick(accNickInput.value);
       if (!nick) {
         accNickError.textContent = 'Введите ник для нового аккаунта.';
         accNickError.classList.remove('hidden');
         return;
       }
-      syncCurrentAccountToList();
+      if (await isEmailAlreadyUsed(pendingAccountEmail)) {
+        accNickError.textContent = 'аккаунт с такой електроной почтой уже занят';
+        accNickError.classList.remove('hidden');
+        return;
+      }
       const list = loadAccounts();
       if (list.length >= MAX_ACCOUNTS) return;
 
@@ -1898,22 +1980,16 @@
       };
       list.push(newAcc);
       saveAccounts(list);
+      saveLocalUsedEmail(pendingAccountEmail);
+      if (sb && pendingAccountEmail) {
+        try { await sb.from('account_emails').upsert({ email: pendingAccountEmail, owner_id: newOwnerId }); } catch {}
+      }
 
       localStorage.setItem(ACTIVE_ACC_KEY, newId);
-      localStorage.setItem(OWNER_ID_KEY, newOwnerId);
-      setNick(nick);
-      setUsername('');
-      setBio('');
-      setPhone('');
-      localStorage.setItem(AV_SELECTED_KEY, 'cat');
-      saveCustomAvatars([]);
-      setEmojiAvatar('');
-      localStorage.setItem(MANAGER_ACCESS_KEY, '0');
-
       closeAddAccountModal();
       renderProfile();
-      renderAccountsList();
       renderDmChatsList();
+      applyLang();
       showToast('вы создали новый аккаунт', 2600);
     }
 
@@ -1946,10 +2022,10 @@
     }
 
     function setSelectedAvatar(id) {
-      localStorage.setItem(AV_SELECTED_KEY, id);
+      updateActiveAcc({ avatarSelected: id });
       visibleAvatarDeleteIndex = null;
       renderAvatars();
-      syncCurrentAccountToList();
+      renderAccountsList();
       upsertProfileToCloud();
     }
 
@@ -1991,18 +2067,48 @@
       try { await sb.from('profiles').update({ last_seen: new Date().toISOString() }).eq('username', username).eq('owner_id', getOwnerId()); } catch {}
     }
 
+    function loadLocalBlockedPeers() {
+      try { const raw = JSON.parse(localStorage.getItem(accKey('keeper_blocked_peers')) || '[]'); return new Set(Array.isArray(raw) ? raw.map(u => String(u).toLowerCase()) : []); } catch { return new Set(); }
+    }
+    function saveLocalBlockedPeers(set) {
+      localStorage.setItem(accKey('keeper_blocked_peers'), JSON.stringify(Array.from(set)));
+    }
+
     async function checkBlockState(peerUsername) {
-      const ownUser = getCleanOwnUsername(), peerUser = String(peerUsername || '').replace(/^@+/, '').toLowerCase();
-      if (!sb || !ownUser || !peerUser) return { iBlocked: false, blockedMe: false };
-      try {
-        const { data } = await sb.from('user_blocks').select('blocker_username,blocked_username')
-          .in('blocker_username', [ownUser, peerUser]).in('blocked_username', [ownUser, peerUser]);
-        const rows = Array.isArray(data) ? data : [];
-        return {
-          iBlocked: rows.some(r => r.blocker_username === ownUser && r.blocked_username === peerUser),
-          blockedMe: rows.some(r => r.blocker_username === peerUser && r.blocked_username === ownUser)
-        };
-      } catch { return { iBlocked: false, blockedMe: false }; }
+      const peerUser = String(peerUsername || '').replace(/^@+/, '').toLowerCase();
+      const localSet = loadLocalBlockedPeers();
+      let iBlocked = localSet.has(peerUser);
+      let blockedMe = false;
+
+      const ownUser = getCleanOwnUsername();
+      if (sb && ownUser && peerUser) {
+        try {
+          const { data } = await sb.from('user_blocks').select('blocker_username,blocked_username')
+            .in('blocker_username', [ownUser, peerUser]).in('blocked_username', [ownUser, peerUser]);
+          const rows = Array.isArray(data) ? data : [];
+          if (rows.some(r => r.blocker_username === ownUser && r.blocked_username === peerUser)) iBlocked = true;
+          blockedMe = rows.some(r => r.blocker_username === peerUser && r.blocked_username === ownUser);
+        } catch {}
+      }
+      return { iBlocked, blockedMe };
+    }
+
+    async function setUserBlocked(peerUsername, block) {
+      const peerUser = String(peerUsername || '').replace(/^@+/, '').toLowerCase();
+      if (!peerUser) return;
+      const set = loadLocalBlockedPeers();
+      if (block) set.add(peerUser);
+      else set.delete(peerUser);
+      saveLocalBlockedPeers(set);
+
+      const ownUser = getCleanOwnUsername();
+      if (sb && ownUser) {
+        try {
+          if (block) await sb.from('user_blocks').upsert({ blocker_username: ownUser, blocked_username: peerUser });
+          else await sb.from('user_blocks').delete().eq('blocker_username', ownUser).eq('blocked_username', peerUser);
+        } catch {}
+      }
+      renderDmChatsList();
     }
 
     function applyTheme() {
@@ -2018,16 +2124,17 @@
 
     function deleteCustomAvatarAt(index) {
       const list = loadCustomAvatars(); if (index < 0 || index >= list.length) return;
-      const removedId = 'custom_' + index; list.splice(index, 1); saveCustomAvatars(list);
+      const removedId = 'custom_' + index; list.splice(index, 1);
       if (visibleAvatarDeleteIndex === index) visibleAvatarDeleteIndex = null;
       else if (visibleAvatarDeleteIndex !== null && visibleAvatarDeleteIndex > index) visibleAvatarDeleteIndex -= 1;
-      const selected = getSelectedAvatar();
-      if (selected === removedId) localStorage.setItem(AV_SELECTED_KEY, 'cat');
+      let selected = getSelectedAvatar();
+      if (selected === removedId) selected = 'cat';
       else if (selected.startsWith('custom_')) {
         const curIdx = Number(selected.replace('custom_', ''));
-        if (curIdx > index) localStorage.setItem(AV_SELECTED_KEY, 'custom_' + (curIdx - 1));
+        if (curIdx > index) selected = 'custom_' + (curIdx - 1);
       }
-      renderAvatars(); syncCurrentAccountToList(); upsertProfileToCloud();
+      updateActiveAcc({ avatarCustom: list, avatarSelected: selected });
+      renderAvatars(); renderAccountsList(); upsertProfileToCloud();
     }
 
     function renderAvatars() {
@@ -2060,7 +2167,7 @@
       emojiPickerGrid.innerHTML = '';
       EMOJI_AVATARS.forEach(emoji => {
         const btn = document.createElement('button'); btn.type = 'button'; btn.className = 'emoji-pick-btn'; btn.textContent = emoji;
-        btn.addEventListener('click', (e) => { e.stopPropagation(); setEmojiAvatar(emoji); localStorage.setItem(AV_SELECTED_KEY, 'emoji'); visibleAvatarDeleteIndex = null; emojiModal.classList.add('hidden'); renderAvatars(); syncCurrentAccountToList(); upsertProfileToCloud(); });
+        btn.addEventListener('click', (e) => { e.stopPropagation(); updateActiveAcc({ avatarEmoji: emoji, avatarSelected: 'emoji' }); visibleAvatarDeleteIndex = null; emojiModal.classList.add('hidden'); renderAvatars(); renderAccountsList(); upsertProfileToCloud(); });
         emojiPickerGrid.appendChild(btn);
       });
     }
@@ -2097,8 +2204,9 @@
       if (loadCustomAvatars().length >= MAX_CUSTOM_AVATARS) { showToast(dict[lang].photoLimit, 2800); return; }
       compressImageToDataUrl(file, 160, (dataUrl) => {
         const cur = loadCustomAvatars(); if (cur.length >= MAX_CUSTOM_AVATARS) { showToast(dict[lang].photoLimit, 2800); return; }
-        cur.push(dataUrl); saveCustomAvatars(cur); localStorage.setItem(AV_SELECTED_KEY, 'custom_' + (cur.length - 1));
-        visibleAvatarDeleteIndex = null; renderAvatars(); syncCurrentAccountToList(); upsertProfileToCloud();
+        cur.push(dataUrl);
+        updateActiveAcc({ avatarCustom: cur, avatarSelected: 'custom_' + (cur.length - 1) });
+        visibleAvatarDeleteIndex = null; renderAvatars(); renderAccountsList(); upsertProfileToCloud();
       });
     });
 
@@ -2149,7 +2257,7 @@
     function applyLang() {
       const t = dict[lang];
       document.documentElement.lang = lang;
-      pillChats.textContent = t.chats; pillSettings.textContent = t.settings; pillProfile.textContent = t.profile;
+      pillChats.textContent = t.chats; pillBalance.textContent = t.balance; pillSettings.textContent = t.settings; pillProfile.textContent = t.profile;
       langLabel.textContent = t.langLabel; themeLabel.textContent = t.themeLabel;
       themeDarkBtn.textContent = t.themeDark; themeLightBtn.textContent = t.themeLight;
       themeGrayBtn.textContent = t.themeGray; themeBlueBtn.textContent = t.themeBlue;
@@ -2191,15 +2299,18 @@
     }
 
     function setView(view, chatId = 'fav') {
+      closeAllChatMenus();
       if (view !== 'chat' || !chatId.startsWith('dm_')) stopDmSync();
       currentView = view;
       if (view === 'chat') activeChatId = chatId;
 
       pillChats.classList.toggle('active', view === 'chats');
+      pillBalance.classList.toggle('active', view === 'balance');
       pillSettings.classList.toggle('active', view === 'settings');
       pillProfile.classList.toggle('active', view === 'profile');
 
       tabChats.classList.toggle('hidden', view !== 'chats');
+      tabBalance.classList.toggle('hidden', view !== 'balance');
       tabSettings.classList.toggle('hidden', view !== 'settings');
       tabProfile.classList.toggle('hidden', view !== 'profile');
       userViewScreen.classList.toggle('hidden', view !== 'user');
@@ -2432,25 +2543,21 @@
     userMessageBtn.addEventListener('click', () => { if (activeViewedUser) openDirectChat(activeViewedUser); });
 
     userBlockBtn.addEventListener('click', async () => {
-      if (!activeViewedUser || !sb) return;
-      const ownUser = getCleanOwnUsername(), peerUser = String(activeViewedUser.username || '').replace(/^@+/, '').toLowerCase();
-      if (!ownUser) { showToast(dict[lang].needOwnUsername, 2600); return; }
-      if (currentBlockState.iBlocked) {
-        await sb.from('user_blocks').delete().eq('blocker_username', ownUser).eq('blocked_username', peerUser);
-        currentBlockState.iBlocked = false;
-      } else {
-        await sb.from('user_blocks').upsert({ blocker_username: ownUser, blocked_username: peerUser });
-        currentBlockState.iBlocked = true;
-      }
+      if (!activeViewedUser) return;
+      const peerUser = String(activeViewedUser.username || '').replace(/^@+/, '').toLowerCase();
+      if (!peerUser) return;
+      const nextBlock = !currentBlockState.iBlocked;
+      await setUserBlocked(peerUser, nextBlock);
+      currentBlockState.iBlocked = nextBlock;
       userBlockBtn.textContent = currentBlockState.iBlocked ? dict[lang].unblockBtn : dict[lang].blockBtn;
       showToast(currentBlockState.iBlocked ? dict[lang].youBlocked : dict[lang].unblockBtn, 2000);
     });
 
     unblockBtn.addEventListener('click', async () => {
-      if (!activeDmPeer || !sb) return;
-      const ownUser = getCleanOwnUsername(); if (!ownUser) return;
-      await sb.from('user_blocks').delete().eq('blocker_username', ownUser).eq('blocked_username', activeDmPeer.username);
-      currentBlockState.iBlocked = false; renderBlockBanner();
+      if (!activeDmPeer) return;
+      await setUserBlocked(activeDmPeer.username, false);
+      currentBlockState.iBlocked = false;
+      renderBlockBanner();
     });
 
     deleteChatBtn.addEventListener('click', async () => {
@@ -2597,6 +2704,7 @@
     }
 
     document.addEventListener('click', () => {
+      closeAllChatMenus();
       let needRender = false;
       if (visibleAvatarDeleteIndex !== null) { visibleAvatarDeleteIndex = null; needRender = true; }
       if (activeMsgMenuIndex !== null) { activeMsgMenuIndex = null; needRender = true; }
@@ -2608,8 +2716,8 @@
     function submitCodeModal() {
       const code = codeInput.value.trim(); closeCodeModal();
       if (code === MANAGER_CODE) {
-        localStorage.setItem(MANAGER_ACCESS_KEY, '1');
-        syncCurrentAccountToList();
+        updateActiveAcc({ verified: true });
+        renderAccountsList();
         showToast(dict[lang].managerGranted, 2500);
         applyLang(); upsertProfileToCloud(); syncSupportTickets();
         if (userSearchInput.value.trim()) searchProfileByUsername(userSearchInput.value);
@@ -2625,10 +2733,14 @@
 
     composerCancelBtn.addEventListener('click', () => { if (editingMsgIndex !== null) msgInput.value = ''; editingMsgIndex = null; replyToIndex = null; renderComposerBanner(); });
     pillChats.addEventListener('click', () => setView('chats'));
+    pillBalance.addEventListener('click', () => setView('balance'));
     pillSettings.addEventListener('click', () => setView('settings'));
     pillProfile.addEventListener('click', () => setView('profile'));
-    document.getElementById('openFav').addEventListener('click', () => setView('chat', 'fav'));
-    openHelp.addEventListener('click', () => setView('chat', 'help'));
+    document.querySelectorAll('[data-balance-stub="1"]').forEach(btn => {
+      btn.addEventListener('click', () => showToast('скоро эта кнопка будет доступна', 2000));
+    });
+    openFavEl.addEventListener('click', () => setView('chat', 'fav'));
+    openHelpEl.addEventListener('click', () => setView('chat', 'help'));
     backBtn.addEventListener('click', () => setView('chats'));
 
     document.querySelectorAll('.lang-btn').forEach(btn => btn.addEventListener('click', () => { lang = btn.dataset.lang; localStorage.setItem(LANG_KEY, lang); applyLang(); }));
@@ -2640,38 +2752,38 @@
     function hideAllProfileForms() { nickForm.classList.add('hidden'); usernameForm.classList.add('hidden'); bioForm.classList.add('hidden'); phoneForm.classList.add('hidden'); usernameError.classList.add('hidden'); phoneError.classList.add('hidden'); }
     nickToggleBtn.addEventListener('click', () => { hideAllProfileForms(); nickInput.value = getNick(); nickForm.classList.remove('hidden'); nickInput.focus(); });
     cancelNickBtn.addEventListener('click', () => nickForm.classList.add('hidden'));
-    function saveNickname() { setNick(nickInput.value); nickForm.classList.add('hidden'); renderProfile(); syncCurrentAccountToList(); upsertProfileToCloud(); }
+    function saveNickname() { updateActiveAcc({ nickname: sanitizeNick(nickInput.value) }); nickForm.classList.add('hidden'); renderProfile(); upsertProfileToCloud(); }
     saveNickBtn.addEventListener('click', saveNickname); nickInput.addEventListener('keydown', e => { if (e.key === 'Enter') saveNickname(); });
 
     usernameToggleBtn.addEventListener('click', () => { hideAllProfileForms(); const cur = getUsername(); usernameInput.value = cur ? (cur.startsWith('@') ? cur : '@' + cur) : '@'; usernameForm.classList.remove('hidden'); usernameInput.focus(); });
     cancelUsernameBtn.addEventListener('click', () => { usernameForm.classList.add('hidden'); usernameError.classList.add('hidden'); });
     async function saveUsername() {
       const raw = usernameInput.value.trim();
-      if (!raw || raw === '@') { const oldUser = getUsername(); setUsername(''); await releaseUsernameInCloud(oldUser); usernameForm.classList.add('hidden'); usernameError.classList.add('hidden'); renderProfile(); syncCurrentAccountToList(); return; }
+      if (!raw || raw === '@') { const oldUser = getUsername(); updateActiveAcc({ username: '' }); await releaseUsernameInCloud(oldUser); usernameForm.classList.add('hidden'); usernameError.classList.add('hidden'); renderProfile(); return; }
       if (!raw.startsWith('@')) { usernameError.textContent = dict[lang].usernameMustStartAt; usernameError.classList.remove('hidden'); return; }
       if (isForbiddenUsername(raw)) { usernameError.textContent = dict[lang].usernameForbidden; usernameError.classList.remove('hidden'); return; }
       if (isRepeatedUsernameBody(raw)) { usernameError.textContent = dict[lang].usernameRepeated; usernameError.classList.remove('hidden'); return; }
       if (!isValidUsernameWithAt(raw)) { usernameError.textContent = dict[lang].usernameErr; usernameError.classList.remove('hidden'); return; }
-      const prevUser = getUsername(); setUsername(raw);
+      const prevUser = getUsername(); updateActiveAcc({ username: raw });
       const ok = await upsertProfileToCloud(prevUser);
-      if (!ok) { setUsername(prevUser); usernameError.textContent = dict[lang].usernameTaken; usernameError.classList.remove('hidden'); return; }
-      usernameForm.classList.add('hidden'); usernameError.classList.add('hidden'); renderProfile(); syncCurrentAccountToList(); syncIncomingChatsFromCloud();
+      if (!ok) { updateActiveAcc({ username: prevUser }); usernameError.textContent = dict[lang].usernameTaken; usernameError.classList.remove('hidden'); return; }
+      usernameForm.classList.add('hidden'); usernameError.classList.add('hidden'); renderProfile(); syncIncomingChatsFromCloud();
     }
     saveUsernameBtn.addEventListener('click', saveUsername); usernameInput.addEventListener('keydown', e => { if (e.key === 'Enter') saveUsername(); });
 
     bioToggleBtn.addEventListener('click', () => { hideAllProfileForms(); bioInput.value = getBio(); bioForm.classList.remove('hidden'); bioInput.focus(); });
     cancelBioBtn.addEventListener('click', () => bioForm.classList.add('hidden'));
-    function saveBio() { setBio(bioInput.value.trim()); bioForm.classList.add('hidden'); renderProfile(); syncCurrentAccountToList(); upsertProfileToCloud(); }
+    function saveBio() { updateActiveAcc({ bio: bioInput.value.trim() }); bioForm.classList.add('hidden'); renderProfile(); upsertProfileToCloud(); }
     saveBioBtn.addEventListener('click', saveBio); bioInput.addEventListener('keydown', e => { if (e.key === 'Enter') saveBio(); });
 
     phoneToggleBtn.addEventListener('click', () => { hideAllProfileForms(); phoneInput.value = getPhone(); phoneForm.classList.remove('hidden'); phoneInput.focus(); });
     cancelPhoneBtn.addEventListener('click', () => { phoneForm.classList.add('hidden'); phoneError.classList.add('hidden'); });
     function savePhone() {
       const raw = phoneInput.value.trim();
-      if (!raw) { setPhone(''); phoneForm.classList.add('hidden'); phoneError.classList.add('hidden'); renderProfile(); syncCurrentAccountToList(); upsertProfileToCloud(); return; }
+      if (!raw) { updateActiveAcc({ phone: '' }); phoneForm.classList.add('hidden'); phoneError.classList.add('hidden'); renderProfile(); upsertProfileToCloud(); return; }
       const norm = normalizePhone(raw);
       if (!isValidAllowedPhone(norm)) { phoneError.textContent = dict[lang].phoneErr; phoneError.classList.remove('hidden'); return; }
-      setPhone(norm); phoneForm.classList.add('hidden'); phoneError.classList.add('hidden'); renderProfile(); syncCurrentAccountToList(); upsertProfileToCloud();
+      updateActiveAcc({ phone: norm }); phoneForm.classList.add('hidden'); phoneError.classList.add('hidden'); renderProfile(); upsertProfileToCloud();
     }
     savePhoneBtn.addEventListener('click', savePhone); phoneInput.addEventListener('keydown', e => { if (e.key === 'Enter') savePhone(); });
 
@@ -2731,7 +2843,6 @@
     msgInput.addEventListener('keydown', e => { if (e.key === 'Enter') sendMsg(); });
 
     loadAccounts();
-    syncCurrentAccountToList();
     applyTheme();
     applyLang();
     renderDmChatsList();
