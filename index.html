@@ -570,6 +570,7 @@
     .nick-actions {
       display: flex;
       gap: 8px;
+      flex-wrap: wrap;
     }
     .save-btn {
       flex: 1;
@@ -858,7 +859,7 @@
       <button class="icon-btn hidden" id="peerProfileBtn" title="Profile">👤</button>
       <button class="icon-btn hidden" id="renameChatBtn" title="Rename">✎</button>
       <span class="badge" id="headerBadge">BETA</span>
-      <span class="version-tag" id="versionTag">1.2.9</span>
+      <span class="version-tag" id="versionTag">1.2.10</span>
     </div>
   </header>
 
@@ -1036,7 +1037,8 @@
         <div class="form-error hidden" id="accCodeError"></div>
         <div class="form-info hidden" id="accCodeInfo"></div>
         <div class="nick-actions" style="margin-top:10px;">
-          <button type="button" class="nick-btn" id="accResendBtn" style="flex:1;">Отправить повторно</button>
+          <button type="button" class="save-btn" id="accVerifyCodeBtn">Подтвердить</button>
+          <button type="button" class="nick-btn" id="accResendBtn">Отправить повторно</button>
           <button type="button" class="cancel-btn" id="accCloseBtn2">Выйти</button>
         </div>
       </div>
@@ -1057,7 +1059,7 @@
       <div class="modal-title">Выберите смайлик</div>
       <div class="emoji-picker-grid" id="emojiPickerGrid"></div>
       <div class="nick-actions">
-        <button class="cancel-btn" id="emojiCloseBtn" style="flex:1;">Закрыть</button>
+        <button type="button" class="cancel-btn" id="emojiCloseBtn" style="flex:1;">Закрыть</button>
       </div>
     </div>
   </div>
@@ -1067,8 +1069,8 @@
       <div class="modal-title" id="codeModalTitle">Введите 6-значный код</div>
       <input id="codeInput" type="password" inputmode="numeric" maxlength="6" placeholder="••••••" />
       <div class="nick-actions">
-        <button class="save-btn" id="codeSubmitBtn">OK</button>
-        <button class="cancel-btn" id="codeCancelBtn">Отмена</button>
+        <button type="button" class="save-btn" id="codeSubmitBtn">OK</button>
+        <button type="button" class="cancel-btn" id="codeCancelBtn">Отмена</button>
       </div>
     </div>
   </div>
@@ -1078,8 +1080,8 @@
       <div class="modal-title" id="renameModalTitle">Название чата</div>
       <input id="renameInput" type="text" maxlength="40" placeholder="KEEPER" />
       <div class="nick-actions">
-        <button class="save-btn" id="renameSaveBtn">Сохранить</button>
-        <button class="cancel-btn" id="renameCancelBtn">Отмена</button>
+        <button type="button" class="save-btn" id="renameSaveBtn">Сохранить</button>
+        <button type="button" class="cancel-btn" id="renameCancelBtn">Отмена</button>
       </div>
     </div>
   </div>
@@ -1306,7 +1308,6 @@
 
     let pendingAccountEmail = '';
     let wrongCodeAttempts = 0;
-    let fallbackOtpCode = '';
 
     const pillBar = document.getElementById('pillBar');
     const pillChats = document.getElementById('pillChats');
@@ -1367,6 +1368,7 @@
     const accCodeInput = document.getElementById('accCodeInput');
     const accCodeError = document.getElementById('accCodeError');
     const accCodeInfo = document.getElementById('accCodeInfo');
+    const accVerifyCodeBtn = document.getElementById('accVerifyCodeBtn');
     const accResendBtn = document.getElementById('accResendBtn');
     const accStepNick = document.getElementById('accStepNick');
     const accNickInput = document.getElementById('accNickInput');
@@ -1759,7 +1761,6 @@
       }
       pendingAccountEmail = '';
       wrongCodeAttempts = 0;
-      fallbackOtpCode = '';
       accModalTitle.textContent = 'Добавить аккаунт';
       accStepEmail.classList.remove('hidden');
       accStepCode.classList.add('hidden');
@@ -1787,29 +1788,41 @@
         return;
       }
       accEmailError.classList.add('hidden');
+      accCodeError.classList.add('hidden');
       pendingAccountEmail = email;
       wrongCodeAttempts = 0;
 
-      if (sb && sb.auth && typeof sb.auth.signInWithOtp === 'function') {
-        const { error } = await sb.auth.signInWithOtp({ email, options: { shouldCreateUser: true } });
-        if (error) {
-          fallbackOtpCode = String(Math.floor(100000 + Math.random() * 900000));
-          accCodeInfo.textContent = 'Supabase OTP не настроен, резервный код: ' + fallbackOtpCode;
-          accCodeInfo.classList.remove('hidden');
-        } else {
-          fallbackOtpCode = '';
-          accCodeInfo.textContent = isResend ? 'Код отправлен повторно на ' + email : '6-значный код отправлен на ' + email;
-          accCodeInfo.classList.remove('hidden');
-        }
-      } else {
-        fallbackOtpCode = String(Math.floor(100000 + Math.random() * 900000));
-        accCodeInfo.textContent = 'Резервный код: ' + fallbackOtpCode;
-        accCodeInfo.classList.remove('hidden');
+      if (!sb || !sb.auth || typeof sb.auth.signInWithOtp !== 'function') {
+        accEmailError.textContent = 'Supabase Auth SDK не загрузился.';
+        accEmailError.classList.remove('hidden');
+        return;
       }
 
+      accSendCodeBtn.disabled = true;
+      accResendBtn.disabled = true;
+      const { error } = await sb.auth.signInWithOtp({
+        email,
+        options: { shouldCreateUser: true }
+      });
+      accSendCodeBtn.disabled = false;
+      accResendBtn.disabled = false;
+
+      if (error) {
+        accEmailError.textContent = 'Ошибка отправки письма: ' + error.message;
+        accEmailError.classList.remove('hidden');
+        if (!accStepCode.classList.contains('hidden')) {
+          accCodeError.textContent = 'Ошибка отправки письма: ' + error.message;
+          accCodeError.classList.remove('hidden');
+        }
+        return;
+      }
+
+      accCodeInfo.textContent = isResend
+        ? 'Код отправлен повторно на ' + email + ' (проверьте папку «Спам»)'
+        : '6-значный код отправлен на ' + email + ' (проверьте папку «Спам»)';
+      accCodeInfo.classList.remove('hidden');
       accCodeHint.textContent = 'Введите 6-значный код с почты ' + email;
       accCodeInput.value = '';
-      accCodeError.classList.add('hidden');
       accStepEmail.classList.add('hidden');
       accStepCode.classList.remove('hidden');
       accStepNick.classList.add('hidden');
@@ -1817,18 +1830,28 @@
     }
 
     async function verifyOtpCode(code) {
-      if (code.length !== 6) return;
-      accCodeError.classList.add('hidden');
-
-      let ok = false;
-      if (fallbackOtpCode) {
-        ok = (code === fallbackOtpCode);
-      } else if (sb && sb.auth && typeof sb.auth.verifyOtp === 'function') {
-        const { error } = await sb.auth.verifyOtp({ email: pendingAccountEmail, token: code, type: 'email' });
-        ok = !error;
+      const cleanCode = String(code || '').replace(/\D/g, '').slice(0, 6);
+      if (cleanCode.length !== 6) {
+        accCodeError.textContent = 'Введите все 6 цифр кода.';
+        accCodeError.classList.remove('hidden');
+        return;
+      }
+      if (!sb || !sb.auth || typeof sb.auth.verifyOtp !== 'function') {
+        accCodeError.textContent = 'Supabase Auth SDK не загрузился.';
+        accCodeError.classList.remove('hidden');
+        return;
       }
 
-      if (ok) {
+      accCodeError.classList.add('hidden');
+      accVerifyCodeBtn.disabled = true;
+      const { error } = await sb.auth.verifyOtp({
+        email: pendingAccountEmail,
+        token: cleanCode,
+        type: 'email'
+      });
+      accVerifyCodeBtn.disabled = false;
+
+      if (!error) {
         accStepCode.classList.add('hidden');
         accStepNick.classList.remove('hidden');
         accNickInput.focus();
@@ -1841,7 +1864,7 @@
         accCodeError.classList.remove('hidden');
         await sendOtpToEmail(true);
       } else {
-        accCodeError.textContent = `Неверный код (попытка ${wrongCodeAttempts} из 5).`;
+        accCodeError.textContent = `Неверный или просроченный код (попытка ${wrongCodeAttempts} из 5): ${error.message}`;
         accCodeError.classList.remove('hidden');
         accCodeInput.value = '';
       }
@@ -1901,6 +1924,7 @@
     document.getElementById('accCloseBtn2').addEventListener('click', closeAddAccountModal);
     document.getElementById('accCloseBtn3').addEventListener('click', closeAddAccountModal);
     accSendCodeBtn.addEventListener('click', () => sendOtpToEmail(false));
+    accVerifyCodeBtn.addEventListener('click', () => verifyOtpCode(accCodeInput.value));
     accResendBtn.addEventListener('click', () => sendOtpToEmail(true));
     accCodeInput.addEventListener('input', () => {
       accCodeInput.value = accCodeInput.value.replace(/\D/g, '').slice(0, 6);
