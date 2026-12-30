@@ -358,6 +358,101 @@
       cursor: pointer;
     }
     .balance-action-btn:active { background: var(--accent); color: #fff; }
+    .balance-shop-stack {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .quests-screen {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      padding: 18px 16px 84px;
+      gap: 14px;
+      max-width: 460px;
+      width: 100%;
+      margin: 0 auto;
+      position: relative;
+    }
+    .quests-top-title {
+      font-size: 22px;
+      font-weight: 800;
+      text-align: center;
+    }
+    .quests-sub-heading {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--muted);
+      text-align: center;
+      margin-top: -4px;
+    }
+    .quests-center-list {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 14px;
+    }
+    .quest-card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .quest-title {
+      font-size: 15px;
+      font-weight: 700;
+      line-height: 1.35;
+    }
+    .quest-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 13px;
+      color: var(--muted);
+      font-weight: 600;
+    }
+    .quest-reward {
+      color: #38bdf8;
+      font-weight: 700;
+    }
+    .quest-claim-btn {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 14px;
+      border: none;
+      background: var(--accent-hover);
+      color: #fff;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .quest-claim-btn.claimed {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      cursor: default;
+    }
+    .quests-back-btn {
+      position: fixed;
+      left: 16px;
+      bottom: 16px;
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      border: 1px solid var(--accent-hover);
+      background: var(--panel);
+      color: var(--text);
+      font-size: 22px;
+      font-weight: 700;
+      cursor: pointer;
+      z-index: 45;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
+    }
     .user-view-screen {
       flex: 1;
       overflow-y: auto;
@@ -809,7 +904,7 @@
       <button class="icon-btn hidden" id="peerProfileBtn" title="Profile">👤</button>
       <button class="icon-btn hidden" id="renameChatBtn" title="Rename">✎</button>
       <span class="badge" id="headerBadge">BETA</span>
-      <span class="version-tag" id="versionTag">1.3.0</span>
+      <span class="version-tag" id="versionTag">1.3.1</span>
     </div>
   </header>
 
@@ -852,13 +947,24 @@
         <div class="balance-sub">вот сколько у вас алмазов</div>
       </div>
       <div class="balance-grid">
-        <button type="button" class="balance-action-btn" data-balance-stub="1">Задания</button>
+        <button type="button" class="balance-action-btn" id="openQuestsBtn">Задания</button>
         <button type="button" class="balance-action-btn" data-balance-stub="1">Статистика</button>
         <button type="button" class="balance-action-btn" data-balance-stub="1">Пополнить</button>
         <button type="button" class="balance-action-btn" data-balance-stub="1">Вывести</button>
       </div>
+      <div class="balance-shop-stack">
+        <button type="button" class="balance-action-btn" data-balance-stub="1">магазин подарков</button>
+        <button type="button" class="balance-action-btn" data-balance-stub="1">магазин юзернеймов</button>
+      </div>
     </div>
   </main>
+
+  <section id="questsScreen" class="quests-screen hidden">
+    <div class="quests-top-title">задания</div>
+    <div class="quests-sub-heading">ежедневные задания</div>
+    <div class="quests-center-list" id="questsList"></div>
+    <button type="button" class="quests-back-btn" id="questsBackBtn" title="Назад">←</button>
+  </section>
 
   <main id="tabSettings" class="hidden">
     <div class="settings-box">
@@ -1274,6 +1380,11 @@
     const pillProfile = document.getElementById('pillProfile');
     const tabChats = document.getElementById('tabChats');
     const tabBalance = document.getElementById('tabBalance');
+    const balanceDiamondsEl = document.getElementById('balanceDiamonds');
+    const openQuestsBtn = document.getElementById('openQuestsBtn');
+    const questsScreen = document.getElementById('questsScreen');
+    const questsListEl = document.getElementById('questsList');
+    const questsBackBtn = document.getElementById('questsBackBtn');
     const tabSettings = document.getElementById('tabSettings');
     const tabProfile = document.getElementById('tabProfile');
     const openFavEl = document.getElementById('openFav');
@@ -1441,6 +1552,166 @@
       return `${prefix}_${getActiveAccId()}`;
     }
 
+    function getTodayKey() {
+      const now = new Date();
+      const y = now.getFullYear();
+      const m = String(now.getMonth() + 1).padStart(2, '0');
+      const d = String(now.getDate()).padStart(2, '0');
+      return `${y}-${m}-${d}`;
+    }
+
+    function getBalance() {
+      const val = Number(localStorage.getItem(accKey('keeper_balance')) || '0');
+      return Number.isFinite(val) ? Math.round(val * 100) / 100 : 0;
+    }
+
+    function setBalance(val) {
+      const rounded = Math.round(Number(val) * 100) / 100;
+      localStorage.setItem(accKey('keeper_balance'), String(rounded));
+      renderBalance();
+    }
+
+    function formatDiamonds(val) {
+      return String(val).replace('.', ',');
+    }
+
+    function renderBalance() {
+      balanceDiamondsEl.textContent = `${formatDiamonds(getBalance())} 💎`;
+    }
+
+    function loadDailyQuests() {
+      const today = getTodayKey();
+      const fallback = {
+        date: today,
+        dmSentCount: 0,
+        sentPeers: [],
+        repliedPeers: [],
+        claimedMsg: false,
+        claimedChat: false
+      };
+      try {
+        const raw = JSON.parse(localStorage.getItem(accKey('keeper_daily_quests')) || 'null');
+        if (!raw || raw.date !== today) return fallback;
+        return {
+          date: today,
+          dmSentCount: Number(raw.dmSentCount || 0),
+          sentPeers: Array.isArray(raw.sentPeers) ? raw.sentPeers : [],
+          repliedPeers: Array.isArray(raw.repliedPeers) ? raw.repliedPeers : [],
+          claimedMsg: Boolean(raw.claimedMsg),
+          claimedChat: Boolean(raw.claimedChat)
+        };
+      } catch {
+        return fallback;
+      }
+    }
+
+    function saveDailyQuests(q) {
+      localStorage.setItem(accKey('keeper_daily_quests'), JSON.stringify(q));
+    }
+
+    function recordSentDmForQuests(peerUsername) {
+      const peer = String(peerUsername || '').replace(/^@+/, '').toLowerCase();
+      if (!peer) return;
+      const q = loadDailyQuests();
+      q.dmSentCount += 1;
+      if (!q.sentPeers.includes(peer)) q.sentPeers.push(peer);
+      saveDailyQuests(q);
+      if (currentView === 'quests') renderQuests();
+    }
+
+    function recordReceivedDmForQuests(peerUsername) {
+      const peer = String(peerUsername || '').replace(/^@+/, '').toLowerCase();
+      if (!peer) return;
+      const q = loadDailyQuests();
+      if (!q.repliedPeers.includes(peer)) q.repliedPeers.push(peer);
+      saveDailyQuests(q);
+      if (currentView === 'quests') renderQuests();
+    }
+
+    function renderQuests() {
+      const q = loadDailyQuests();
+      const mutualPeers = q.sentPeers.filter(p => q.repliedPeers.includes(p));
+      const msgDone = q.dmSentCount >= 20;
+      const chatDone = mutualPeers.length >= 3;
+
+      questsListEl.innerHTML = '';
+
+      const cards = [
+        {
+          id: 'msg',
+          title: 'написать 20 сообщений в личных чатах за день',
+          progress: `${Math.min(q.dmSentCount, 20)} / 20`,
+          reward: '+0,5 💎',
+          done: msgDone,
+          claimed: q.claimedMsg
+        },
+        {
+          id: 'chat',
+          title: 'пообщаться с 3 пользователями, вы должны написать с собеседником минимум по 1 сообщению',
+          progress: `${Math.min(mutualPeers.length, 3)} / 3`,
+          reward: '+0,5 💎',
+          done: chatDone,
+          claimed: q.claimedChat
+        }
+      ];
+
+      cards.forEach(item => {
+        const card = document.createElement('div');
+        card.className = 'quest-card';
+
+        const title = document.createElement('div');
+        title.className = 'quest-title';
+        title.textContent = item.title;
+
+        const meta = document.createElement('div');
+        meta.className = 'quest-meta';
+        const prog = document.createElement('span');
+        prog.textContent = `Прогресс: ${item.progress}`;
+        const rew = document.createElement('span');
+        rew.className = 'quest-reward';
+        rew.textContent = `Награда: ${item.reward}`;
+        meta.append(prog, rew);
+
+        card.append(title, meta);
+
+        if (item.claimed) {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'quest-claim-btn claimed';
+          btn.textContent = 'Награда получена';
+          btn.disabled = true;
+          card.appendChild(btn);
+        } else if (item.done) {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'quest-claim-btn';
+          btn.textContent = 'Забрать награду';
+          btn.addEventListener('click', () => {
+            const cur = loadDailyQuests();
+            if (item.id === 'msg' && !cur.claimedMsg && cur.dmSentCount >= 20) {
+              cur.claimedMsg = true;
+              saveDailyQuests(cur);
+              setBalance(getBalance() + 0.5);
+              showToast('+0,5 💎 получено!', 2200);
+              renderQuests();
+            } else if (item.id === 'chat' && !cur.claimedChat) {
+              const mutual = cur.sentPeers.filter(p => cur.repliedPeers.includes(p));
+              if (mutual.length >= 3) {
+                cur.claimedChat = true;
+                saveDailyQuests(cur);
+                setBalance(getBalance() + 0.5);
+                showToast('+0,5 💎 получено!', 2200);
+                renderQuests();
+              }
+            }
+          });
+          card.appendChild(btn);
+        }
+
+        questsListEl.appendChild(card);
+      });
+    }
+
     function normalizePhone(raw) {
       const cleaned = String(raw || '').replace(/[^\d+]/g, '');
       if (!cleaned) return '';
@@ -1511,11 +1782,6 @@
     function hideChatForAccount(chatId) {
       const s = loadHiddenChats();
       s.add(chatId);
-      localStorage.setItem(accKey('keeper_hidden_chats'), JSON.stringify(Array.from(s)));
-    }
-    function unhideChatForAccount(chatId) {
-      const s = loadHiddenChats();
-      s.delete(chatId);
       localStorage.setItem(accKey('keeper_hidden_chats'), JSON.stringify(Array.from(s)));
     }
 
@@ -1743,6 +2009,7 @@
       if (!list.some(a => a.id === accId)) return;
       localStorage.setItem(ACTIVE_ACC_KEY, accId);
       renderProfile();
+      renderBalance();
       renderDmChatsList();
       applyLang();
       upsertProfileToCloud().then(() => syncIncomingChatsFromCloud());
@@ -1988,6 +2255,7 @@
       localStorage.setItem(ACTIVE_ACC_KEY, newId);
       closeAddAccountModal();
       renderProfile();
+      renderBalance();
       renderDmChatsList();
       applyLang();
       showToast('вы создали новый аккаунт', 2600);
@@ -2289,8 +2557,9 @@
         headerTitle.textContent = 'KEEPER'; peerProfileBtn.classList.add('hidden'); renameChatBtn.classList.add('hidden');
       }
 
-      renderProfile(); renderComposerBanner(); renderDmChatsList();
+      renderProfile(); renderBalance(); renderComposerBanner(); renderDmChatsList();
       if (currentView === 'chat') renderMessages();
+      if (currentView === 'quests') renderQuests();
     }
 
     function stopDmSync() {
@@ -2305,26 +2574,28 @@
       if (view === 'chat') activeChatId = chatId;
 
       pillChats.classList.toggle('active', view === 'chats');
-      pillBalance.classList.toggle('active', view === 'balance');
+      pillBalance.classList.toggle('active', view === 'balance' || view === 'quests');
       pillSettings.classList.toggle('active', view === 'settings');
       pillProfile.classList.toggle('active', view === 'profile');
 
       tabChats.classList.toggle('hidden', view !== 'chats');
       tabBalance.classList.toggle('hidden', view !== 'balance');
+      questsScreen.classList.toggle('hidden', view !== 'quests');
       tabSettings.classList.toggle('hidden', view !== 'settings');
       tabProfile.classList.toggle('hidden', view !== 'profile');
       userViewScreen.classList.toggle('hidden', view !== 'user');
       chatScreen.classList.toggle('hidden', view !== 'chat');
-      pillBar.classList.toggle('hidden', view === 'chat' || view === 'user');
+      pillBar.classList.toggle('hidden', view === 'chat' || view === 'user' || view === 'quests');
 
       backBtn.classList.toggle('hidden', view !== 'chat' && view !== 'user');
-      headerBadge.classList.toggle('hidden', view === 'chat' || view === 'user');
-      document.getElementById('versionTag').classList.toggle('hidden', view === 'chat' || view === 'user');
+      headerBadge.classList.toggle('hidden', view === 'chat' || view === 'user' || view === 'quests');
+      document.getElementById('versionTag').classList.toggle('hidden', view === 'chat' || view === 'user' || view === 'quests');
 
       visibleAvatarDeleteIndex = null; activeMsgMenuIndex = null;
       replyToIndex = null; editingMsgIndex = null; msgInput.value = '';
       if (chatId === 'help') { helpStep = 'menu'; syncSupportTickets(); }
       if (view === 'chat') renderMessages();
+      if (view === 'quests') renderQuests();
       applyLang();
     }
 
@@ -2382,13 +2653,17 @@
 
         const ownUser = getCleanOwnUsername();
         const normalized = data.map(row => {
+          const sender = String(row.sender_username || '').toLowerCase();
+          if (ownUser && sender && sender !== ownUser) {
+            recordReceivedDmForQuests(sender);
+          }
           const rx = normalizeReactions(row.reactions);
           let myReaction = '';
           if (row.reaction_by && row.reaction_by.startsWith(ownUser + ':')) {
             const em = row.reaction_by.slice(ownUser.length + 1);
             if (REACTIONS.includes(em)) myReaction = em;
           }
-          return { id: row.id, sender: String(row.sender_username || '').toLowerCase(), text: String(row.text || ''), edited: false, replyTo: '', reactions: rx, myReaction };
+          return { id: row.id, sender, text: String(row.text || ''), edited: false, replyTo: '', reactions: rx, myReaction };
         });
 
         const storageId = 'dm_' + chatKey;
@@ -2411,6 +2686,7 @@
         const seenPeers = new Map();
         data.forEach(row => {
           const s = String(row.sender_username || '').toLowerCase(), r = String(row.recipient_username || '').toLowerCase();
+          if (s && s !== ownUser) recordReceivedDmForQuests(s);
           const peer = s === ownUser ? r : s;
           if (peer && !seenPeers.has(peer)) seenPeers.set(peer, row.text || '');
         });
@@ -2734,6 +3010,8 @@
     composerCancelBtn.addEventListener('click', () => { if (editingMsgIndex !== null) msgInput.value = ''; editingMsgIndex = null; replyToIndex = null; renderComposerBanner(); });
     pillChats.addEventListener('click', () => setView('chats'));
     pillBalance.addEventListener('click', () => setView('balance'));
+    openQuestsBtn.addEventListener('click', () => setView('quests'));
+    questsBackBtn.addEventListener('click', () => setView('balance'));
     pillSettings.addEventListener('click', () => setView('settings'));
     pillProfile.addEventListener('click', () => setView('profile'));
     document.querySelectorAll('[data-balance-stub="1"]').forEach(btn => {
@@ -2823,6 +3101,7 @@
         const chatKey = getDmKey(ownUser, activeDmPeer.username);
         const { error } = await sb.from('direct_messages').insert({ chat_key: chatKey, sender_username: ownUser, recipient_username: activeDmPeer.username, text: payloadText });
         if (error) { showToast('DM err: ' + error.message, 3500); return; }
+        recordSentDmForQuests(activeDmPeer.username);
         replyToIndex = null; msgInput.value = ''; renderComposerBanner();
         upsertDmChatMeta(activeDmPeer, text);
         await syncDmMessagesFromCloud(chatKey, activeDmPeer.username);
@@ -2845,6 +3124,7 @@
     loadAccounts();
     applyTheme();
     applyLang();
+    renderBalance();
     renderDmChatsList();
     upsertProfileToCloud().then(() => { syncIncomingChatsFromCloud(); syncSupportTickets(); });
     setInterval(() => { touchLastSeen(); syncIncomingChatsFromCloud(); syncSupportTickets(); }, 15000);
