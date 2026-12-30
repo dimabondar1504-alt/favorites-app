@@ -466,6 +466,11 @@
       border: 1px solid #38bdf8;
       color: #e0f2fe;
     }
+    body.light-theme .gift-edition-badge {
+      background: rgba(2, 132, 199, 0.14);
+      border-color: #0284c7;
+      color: #0369a1;
+    }
     .gift-edition-badge.sold-out {
       background: rgba(239, 68, 68, 0.22);
       border-color: #ef4444;
@@ -546,6 +551,25 @@
       font-weight: 700;
     }
     .system-gift-img { width: 92px; height: 92px; object-fit: contain; }
+    .system-diamond-msg {
+      align-self: center;
+      max-width: 88%;
+      background: var(--panel);
+      border: 1px solid #38bdf8;
+      border-radius: 18px;
+      padding: 14px 18px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      text-align: center;
+      font-size: 14px;
+      font-weight: 700;
+    }
+    .system-diamond-emoji {
+      font-size: 64px;
+      line-height: 1.05;
+    }
     .account-card-wrap { display: flex; flex-direction: column; gap: 6px; }
     .account-card.selected-for-delete {
       border-color: #ef4444;
@@ -759,7 +783,7 @@
       <button class="icon-btn hidden" id="peerProfileBtn" title="Profile">👤</button>
       <button class="icon-btn hidden" id="renameChatBtn" title="Rename">✎</button>
       <span class="badge" id="headerBadge">BETA</span>
-      <span class="version-tag" id="versionTag">1.3.3</span>
+      <span class="version-tag" id="versionTag">1.3.4</span>
     </div>
   </header>
 
@@ -832,7 +856,7 @@
           <img class="gift-shop-img" id="boarGiftImg" alt="Кабан" />
           <div class="gift-shop-name">Кабан</div>
           <div class="gift-shop-price">10 💎</div>
-          <div class="gift-shop-sub">коллекционный</div>
+          <div class="gift-shop-sub">обычный подарок</div>
         </div>
         <div class="gift-shop-card" id="vaseGiftCard">
           <span class="gift-edition-badge" id="vaseEditionBadge">1 / 1</span>
@@ -986,7 +1010,7 @@
     <div class="modal-card" id="giftDiamondsModalCard">
       <div class="modal-title" id="giftDiamondsTitle">Подарить алмазы (50 – 5 000 💎)</div>
       <div id="giftDiamondsStepAmount">
-        <input id="giftDiamondsAmountInput" type="number" min="50" max="5000" step="1" placeholder="Введите сумму от 50 до 5000..." />
+        <input id="giftDiamondsAmountInput" type="number" min="50" max="5000" step="1" placeholder="Введите сумму..." />
         <div class="form-error hidden" id="giftDiamondsError"></div>
         <div class="nick-actions" style="margin-top:10px;">
           <button type="button" class="save-btn" id="giftDiamondsNextBtn">Далее</button>
@@ -1000,6 +1024,15 @@
         <div class="nick-actions" style="margin-top:10px;">
           <button type="button" class="cancel-btn" id="giftDiamondsBackBtn">Назад</button>
           <button type="button" class="cancel-btn" id="giftDiamondsCancelBtn2">Отмена</button>
+        </div>
+      </div>
+      <div id="giftDiamondsStepPin" class="hidden">
+        <div class="chat-preview" id="giftDiamondsPinHint" style="white-space:normal;margin-bottom:8px;">Введите 4-значный пароль для подтверждения перевода</div>
+        <input id="giftDiamondsPinInput" type="password" inputmode="numeric" maxlength="4" placeholder="••••" />
+        <div class="form-error hidden" id="giftDiamondsPinError"></div>
+        <div class="nick-actions" style="margin-top:10px;">
+          <button type="button" class="save-btn" id="giftDiamondsConfirmPinBtn">Отправить</button>
+          <button type="button" class="cancel-btn" id="giftDiamondsPinBackBtn">Назад</button>
         </div>
       </div>
     </div>
@@ -1111,9 +1144,8 @@
     const GIFTS_BY_USER_KEY = 'keeper_gifts_by_user_v1';
     const LIMITED_GIFTS_KEY = 'keeper_limited_gifts_v1';
 
-    // Подставь сюда реальные пути/ссылки на картинки подарков в своём проекте:
-    const BOAR_GIFT_IMG = './assets/boar_gift.png';
-    const VASE_GIFT_IMG = './assets/vase_flowers.png';
+    const BOAR_GIFT_IMG = 'https://i.ibb.co/zhBpgJNx/1798630770783.png';
+    const VASE_GIFT_IMG = 'https://i.ibb.co/jdfKRHY/1798644506088.png';
 
     const GIFTS_CATALOG = {
       boar: { id: 'boar', name: 'Кабан', price: 10, image: BOAR_GIFT_IMG, limited: false },
@@ -1121,6 +1153,7 @@
     };
 
     const MANAGER_CODE = '211921';
+    const MANAGER_DIAMOND_PIN = '1149';
     const MAX_ACCOUNTS = 3;
     const MAX_CUSTOM_AVATARS = 5;
     const REACTIONS = ['👍', '👎', '❤️', '🔥'];
@@ -1318,6 +1351,7 @@
 
     let pendingGiftId = 'boar';
     let pendingDiamondAmount = 0;
+    let pendingDiamondRecipient = null;
 
     let pendingAccountEmail = '';
     let wrongCodeAttempts = 0;
@@ -1351,8 +1385,10 @@
 
     const giftDiamondsModal = document.getElementById('giftDiamondsModal');
     const giftDiamondsModalCard = document.getElementById('giftDiamondsModalCard');
+    const giftDiamondsTitle = document.getElementById('giftDiamondsTitle');
     const giftDiamondsStepAmount = document.getElementById('giftDiamondsStepAmount');
     const giftDiamondsStepRecipient = document.getElementById('giftDiamondsStepRecipient');
+    const giftDiamondsStepPin = document.getElementById('giftDiamondsStepPin');
     const giftDiamondsAmountInput = document.getElementById('giftDiamondsAmountInput');
     const giftDiamondsError = document.getElementById('giftDiamondsError');
     const giftDiamondsNextBtn = document.getElementById('giftDiamondsNextBtn');
@@ -1362,6 +1398,11 @@
     const giftDiamondsSendError = document.getElementById('giftDiamondsSendError');
     const giftDiamondsBackBtn = document.getElementById('giftDiamondsBackBtn');
     const giftDiamondsCancelBtn2 = document.getElementById('giftDiamondsCancelBtn2');
+    const giftDiamondsPinHint = document.getElementById('giftDiamondsPinHint');
+    const giftDiamondsPinInput = document.getElementById('giftDiamondsPinInput');
+    const giftDiamondsPinError = document.getElementById('giftDiamondsPinError');
+    const giftDiamondsConfirmPinBtn = document.getElementById('giftDiamondsConfirmPinBtn');
+    const giftDiamondsPinBackBtn = document.getElementById('giftDiamondsPinBackBtn');
 
     const myGiftsGrid = document.getElementById('myGiftsGrid');
     const userViewGiftsGrid = document.getElementById('userViewGiftsGrid');
@@ -1724,13 +1765,26 @@
 
     // --- Подарить алмазы ---
     function openGiftDiamondsModal() {
+      const isMgr = hasManagerAccess();
       pendingDiamondAmount = 0;
+      pendingDiamondRecipient = null;
+      giftDiamondsTitle.textContent = isMgr
+        ? 'Подарить алмазы (1 – 100 000 💎)'
+        : 'Подарить алмазы (50 – 5 000 💎)';
+      giftDiamondsAmountInput.min = isMgr ? '1' : '50';
+      giftDiamondsAmountInput.max = isMgr ? '100000' : '5000';
+      giftDiamondsAmountInput.placeholder = isMgr
+        ? 'Введите сумму от 1 до 100 000...'
+        : 'Введите сумму от 50 до 5000...';
       giftDiamondsAmountInput.value = '';
       giftDiamondsSearchInput.value = '';
+      giftDiamondsPinInput.value = '';
       giftDiamondsError.classList.add('hidden');
       giftDiamondsSendError.classList.add('hidden');
+      giftDiamondsPinError.classList.add('hidden');
       giftDiamondsStepAmount.classList.remove('hidden');
       giftDiamondsStepRecipient.classList.add('hidden');
+      giftDiamondsStepPin.classList.add('hidden');
       giftDiamondsModal.classList.remove('hidden');
       giftDiamondsAmountInput.focus();
     }
@@ -1782,12 +1836,30 @@
         const label = document.createElement('span');
         label.textContent = `${peer.nickname} (@${peer.username})`;
         btn.append(av, label);
-        btn.addEventListener('click', () => sendDiamondsToPeer(peer));
+        btn.addEventListener('click', () => {
+          const ownUser = getCleanOwnUsername();
+          if (!ownUser) {
+            giftDiamondsSendError.textContent = dict[lang].needOwnUsername;
+            giftDiamondsSendError.classList.remove('hidden');
+            return;
+          }
+          pendingDiamondRecipient = peer;
+          if (hasManagerAccess()) {
+            giftDiamondsPinError.classList.add('hidden');
+            giftDiamondsPinInput.value = '';
+            giftDiamondsPinHint.textContent = `Введите 4-значный пароль для отправки ${pendingDiamondAmount} 💎 пользователю @${peer.username}`;
+            giftDiamondsStepRecipient.classList.add('hidden');
+            giftDiamondsStepPin.classList.remove('hidden');
+            giftDiamondsPinInput.focus();
+          } else {
+            sendDiamondsToPeer(peer, false);
+          }
+        });
         giftDiamondsRecipientList.appendChild(btn);
       });
     }
 
-    async function sendDiamondsToPeer(peer) {
+    async function sendDiamondsToPeer(peer, isManagerTransfer) {
       const amount = pendingDiamondAmount;
       const ownUser = getCleanOwnUsername();
       if (!ownUser) {
@@ -1796,26 +1868,44 @@
         return;
       }
       const currentBal = getBalance();
-      if (amount < 50 || amount > 5000 || currentBal < amount) {
-        giftDiamondsSendError.textContent = 'Недостаточно алмазов или неверная сумма.';
-        giftDiamondsSendError.classList.remove('hidden');
-        return;
+      if (!isManagerTransfer) {
+        if (amount < 50 || amount > 5000 || currentBal < amount) {
+          giftDiamondsSendError.textContent = 'Недостаточно алмазов или неверная сумма.';
+          giftDiamondsSendError.classList.remove('hidden');
+          return;
+        }
+        setBalance(currentBal - amount);
+      } else {
+        if (amount < 1 || amount > 100000) {
+          giftDiamondsPinError.textContent = 'Сумма должна быть от 1 до 100 000 алмазов.';
+          giftDiamondsPinError.classList.remove('hidden');
+          return;
+        }
       }
-      setBalance(currentBal - amount);
 
       const peerUser = String(peer.username || '').replace(/^@+/, '').toLowerCase();
-      const senderLabel = getNick() || ('@' + ownUser);
+      const senderNick = getNick();
+      const senderLabel = senderNick || ('@' + ownUser);
+      const peerNick = sanitizeNick(peer.nickname);
+      const peerLabel = peerNick || ('@' + peerUser);
       const chatKey = getDmKey(ownUser, peerUser);
       const storageId = 'dm_' + chatKey;
-      const text = `💎 ${senderLabel} подарил ${amount} алмазов`;
 
+      const senderText = `вы отправили ${amount} алмазов ${peerLabel}`;
       const localList = loadMsgs(storageId);
       localList.push({
-        id: null, type: 'text', giftImage: '', text,
-        sender: ownUser, edited: false, replyTo: '', reactions: normalizeReactions(null), myReaction: ''
+        id: null,
+        type: 'diamond_system',
+        giftImage: '',
+        text: senderText,
+        sender: ownUser,
+        edited: false,
+        replyTo: '',
+        reactions: normalizeReactions(null),
+        myReaction: ''
       });
       saveMsgs(localList, storageId);
-      upsertDmChatMeta(peer, text);
+      upsertDmChatMeta(peer, `💎 ${amount} алмазов`);
 
       if (sb) {
         try {
@@ -1826,26 +1916,34 @@
             chat_key: chatKey,
             sender_username: ownUser,
             recipient_username: peerUser,
-            text: JSON.stringify({ __keeper_diamonds: true, amount, senderLabel })
+            text: JSON.stringify({
+              __keeper_diamonds: true,
+              amount,
+              senderLabel,
+              peerLabel
+            })
           });
         } catch {}
       }
 
       closeGiftDiamondsModal();
-      showToast(`Подарено ${amount} 💎 для @${peerUser}!`, 2400);
+      showToast(`Отправлено ${amount} 💎 для @${peerUser}!`, 2400);
       if (currentView === 'chat' && activeChatId === storageId) renderMessages();
     }
 
     buyPremiumBtn.addEventListener('click', () => showToast('скоро эта кнопка будет доступна', 2200));
     giftDiamondsBtn.addEventListener('click', openGiftDiamondsModal);
     giftDiamondsNextBtn.addEventListener('click', () => {
+      const isMgr = hasManagerAccess();
+      const minVal = isMgr ? 1 : 50;
+      const maxVal = isMgr ? 100000 : 5000;
       const val = Number(giftDiamondsAmountInput.value);
-      if (!Number.isFinite(val) || val < 50 || val > 5000) {
-        giftDiamondsError.textContent = 'Введите сумму от 50 до 5 000 алмазов.';
+      if (!Number.isFinite(val) || val < minVal || val > maxVal) {
+        giftDiamondsError.textContent = `Введите сумму от ${minVal} до ${maxVal.toLocaleString('ru-RU')} алмазов.`;
         giftDiamondsError.classList.remove('hidden');
         return;
       }
-      if (getBalance() < val) {
+      if (!isMgr && getBalance() < val) {
         giftDiamondsError.textContent = 'У вас недостаточно алмазов для перевода.';
         giftDiamondsError.classList.remove('hidden');
         return;
@@ -1862,6 +1960,23 @@
     giftDiamondsBackBtn.addEventListener('click', () => {
       giftDiamondsStepRecipient.classList.add('hidden');
       giftDiamondsStepAmount.classList.remove('hidden');
+    });
+    giftDiamondsPinBackBtn.addEventListener('click', () => {
+      giftDiamondsStepPin.classList.add('hidden');
+      giftDiamondsStepRecipient.classList.remove('hidden');
+    });
+    giftDiamondsConfirmPinBtn.addEventListener('click', () => {
+      const pin = String(giftDiamondsPinInput.value || '').trim();
+      if (pin !== MANAGER_DIAMOND_PIN) {
+        giftDiamondsPinError.textContent = 'Неверный 4-значный пароль.';
+        giftDiamondsPinError.classList.remove('hidden');
+        return;
+      }
+      giftDiamondsPinError.classList.add('hidden');
+      if (pendingDiamondRecipient) sendDiamondsToPeer(pendingDiamondRecipient, true);
+    });
+    giftDiamondsPinInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') giftDiamondsConfirmPinBtn.click();
     });
     giftDiamondsCancelBtn1.addEventListener('click', closeGiftDiamondsModal);
     giftDiamondsCancelBtn2.addEventListener('click', closeGiftDiamondsModal);
@@ -2020,9 +2135,12 @@
       if (typeof item === 'string') {
         return { id: null, type: 'text', giftImage: '', text: item, sender: '', edited: false, replyTo: '', reactions: normalizeReactions(null), myReaction: '' };
       }
+      let type = 'text';
+      if (item && item.type === 'gift_system') type = 'gift_system';
+      else if (item && item.type === 'diamond_system') type = 'diamond_system';
       return {
         id: item && item.id != null ? item.id : null,
-        type: item && item.type === 'gift_system' ? 'gift_system' : 'text',
+        type,
         giftImage: item && item.giftImage ? String(item.giftImage) : '',
         text: String(item && (item.text ?? item.content) ? (item.text ?? item.content) : ''),
         sender: String(item && item.sender ? item.sender : ''),
@@ -2229,7 +2347,6 @@
       showToast('Переключено на аккаунт: ' + (acc.nickname || acc.username || 'KEEPER'), 1800);
     }
 
-    // 1 клик — обводка + кнопка удалить; 2 клик по обведённому — вход в аккаунт
     function renderAccountsList() {
       const list = loadAccounts();
       const activeId = getActiveAccId();
@@ -2755,7 +2872,11 @@
                 ? `вы купили подарок «${gName}» для ${parsed.peerLabel || peerUsername} за ${gPrice} алмазов`
                 : `${parsed.senderLabel || sender} подарил вам подарок «${gName}» за ${gPrice} алмазов`;
             } else if (parsed && parsed.__keeper_diamonds) {
-              rawText = `💎 ${parsed.senderLabel || sender} подарил ${parsed.amount || 0} алмазов`;
+              type = 'diamond_system';
+              const amt = parsed.amount || 0;
+              rawText = sender === ownUser
+                ? `вы отправили ${amt} алмазов ${parsed.peerLabel || peerUsername}`
+                : `вам отправил ${amt} алмазов ${parsed.senderLabel || sender}`;
             }
           } catch {}
           const rx = normalizeReactions(row.reactions);
@@ -2958,6 +3079,13 @@
           const img = document.createElement('img'); img.className = 'system-gift-img'; img.src = msg.giftImage || BOAR_GIFT_IMG; img.alt = 'Подарок';
           const txt = document.createElement('div'); txt.textContent = msg.text;
           box.append(img, txt); messagesEl.appendChild(box);
+          return;
+        }
+        if (msg.type === 'diamond_system') {
+          const box = document.createElement('div'); box.className = 'system-diamond-msg';
+          const txt = document.createElement('div'); txt.textContent = msg.text;
+          const gem = document.createElement('div'); gem.className = 'system-diamond-emoji'; gem.textContent = '💎';
+          box.append(txt, gem); messagesEl.appendChild(box);
           return;
         }
         const isPeer = dmMode && msg.sender && ownUser && msg.sender !== ownUser;
