@@ -453,6 +453,114 @@
       z-index: 45;
       box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
     }
+    .gift-shop-card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+      cursor: pointer;
+      transition: transform 0.12s ease, border-color 0.12s ease;
+    }
+    .gift-shop-card:hover { border-color: var(--accent-hover); }
+    .gift-shop-card:active { transform: scale(0.98); }
+    .gift-shop-img {
+      width: 140px;
+      height: 140px;
+      object-fit: contain;
+      border-radius: 20px;
+      background: var(--bg);
+      padding: 8px;
+    }
+    .gift-shop-name { font-size: 18px; font-weight: 800; }
+    .gift-shop-price { font-size: 15px; font-weight: 700; color: #38bdf8; }
+    .gifts-section {
+      width: 100%;
+      max-width: 420px;
+      margin-top: 8px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .gifts-heading { font-size: 15px; font-weight: 700; text-align: center; }
+    .gifts-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+    .gift-item-card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 10px 8px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      text-align: center;
+    }
+    .gift-item-img { width: 68px; height: 68px; object-fit: contain; }
+    .gift-item-title { font-size: 12px; font-weight: 700; }
+    .gift-item-sub { font-size: 11px; color: var(--muted); }
+    .recipient-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-height: 280px;
+      overflow-y: auto;
+    }
+    .recipient-btn {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      text-align: left;
+    }
+    .recipient-btn:hover { border-color: var(--accent-hover); }
+    .system-gift-msg {
+      align-self: center;
+      max-width: 86%;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 12px 16px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      text-align: center;
+      font-size: 14px;
+      font-weight: 700;
+    }
+    .system-gift-img { width: 92px; height: 92px; object-fit: contain; }
+    .account-card-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .account-delete-btn {
+      width: 100%;
+      padding: 9px 12px;
+      border-radius: 12px;
+      border: 1px solid #dc2626;
+      background: #7f1d1d;
+      color: #fecaca;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
     .user-view-screen {
       flex: 1;
       overflow-y: auto;
@@ -563,6 +671,8 @@
       background: var(--panel);
       border: 1px solid var(--border);
       cursor: pointer;
+      user-select: none;
+      -webkit-user-select: none;
     }
     .account-card.active { border-color: var(--accent-hover); box-shadow: 0 0 0 1px var(--accent-hover); }
     .account-badge {
@@ -904,7 +1014,7 @@
       <button class="icon-btn hidden" id="peerProfileBtn" title="Profile">👤</button>
       <button class="icon-btn hidden" id="renameChatBtn" title="Rename">✎</button>
       <span class="badge" id="headerBadge">BETA</span>
-      <span class="version-tag" id="versionTag">1.3.1</span>
+      <span class="version-tag" id="versionTag">1.3.2</span>
     </div>
   </header>
 
@@ -953,8 +1063,9 @@
         <button type="button" class="balance-action-btn" data-balance-stub="1">Вывести</button>
       </div>
       <div class="balance-shop-stack">
-        <button type="button" class="balance-action-btn" data-balance-stub="1">магазин подарков</button>
+        <button type="button" class="balance-action-btn" id="openGiftShopBtn">магазин подарков</button>
         <button type="button" class="balance-action-btn" data-balance-stub="1">магазин юзернеймов</button>
+        <button type="button" class="balance-action-btn" data-balance-stub="1">история покупок</button>
       </div>
     </div>
   </main>
@@ -964,6 +1075,18 @@
     <div class="quests-sub-heading">ежедневные задания</div>
     <div class="quests-center-list" id="questsList"></div>
     <button type="button" class="quests-back-btn" id="questsBackBtn" title="Назад">←</button>
+  </section>
+
+  <section id="giftShopScreen" class="quests-screen hidden">
+    <div class="quests-top-title">магазин подарков</div>
+    <div class="quests-center-list">
+      <div class="gift-shop-card" id="boarGiftCard">
+        <img class="gift-shop-img" alt="Кабан" />
+        <div class="gift-shop-name">Кабан</div>
+        <div class="gift-shop-price">10 💎</div>
+      </div>
+    </div>
+    <button type="button" class="quests-back-btn" id="giftShopBackBtn" title="Назад">←</button>
   </section>
 
   <main id="tabSettings" class="hidden">
@@ -1050,6 +1173,11 @@
         </div>
       </div>
 
+      <div class="gifts-section">
+        <div class="gifts-heading">подарки</div>
+        <div class="gifts-grid" id="myGiftsGrid"></div>
+      </div>
+
       <div class="accounts-section">
         <div class="accounts-heading">ваши аккаунты</div>
         <div class="accounts-list" id="accountsList"></div>
@@ -1066,6 +1194,10 @@
       <div class="status-line" id="userViewStatus"></div>
       <div class="phone-line hidden" id="userViewPhone"></div>
       <div class="bio-display" id="userViewBio"></div>
+      <div class="gifts-section">
+        <div class="gifts-heading">подарки</div>
+        <div class="gifts-grid" id="userViewGiftsGrid"></div>
+      </div>
     </div>
     <div class="user-view-actions">
       <button type="button" class="user-action-btn" id="userMessageBtn">Написать</button>
@@ -1091,6 +1223,26 @@
   </section>
 
   <button type="button" class="secret-dot" id="secretDotBtn" aria-label="Code"></button>
+
+  <div class="modal-backdrop hidden" id="giftRecipientModal">
+    <div class="modal-card" id="giftRecipientModalCard">
+      <div class="modal-title">Кому отправить подарок «Кабан» (10 💎)?</div>
+      <div class="recipient-list" id="giftRecipientList"></div>
+      <div class="nick-actions">
+        <button type="button" class="cancel-btn" id="giftRecipientCancelBtn" style="flex:1;">Отмена</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop hidden" id="deleteAccountModal">
+    <div class="modal-card" id="deleteAccountModalCard">
+      <div class="modal-title">вы уверены? если вы удалите аккаунт то потеряете доступ ко всему что было на аккаунте</div>
+      <div class="nick-actions">
+        <button type="button" class="save-btn" id="confirmDeleteAccYesBtn" style="background:#dc2626;">Да</button>
+        <button type="button" class="cancel-btn" id="confirmDeleteAccNoBtn">Нет</button>
+      </div>
+    </div>
+  </div>
 
   <div class="modal-backdrop hidden" id="addAccountModal">
     <div class="modal-card" id="addAccountModalCard">
@@ -1177,6 +1329,9 @@
     const ACCOUNTS_KEY = 'keeper_accounts_v1';
     const ACTIVE_ACC_KEY = 'keeper_active_account_id_v1';
     const USED_EMAILS_KEY = 'keeper_used_emails_v1';
+    const DELETED_ACCOUNTS_KEY = 'keeper_deleted_accounts_v1';
+    const GIFTS_BY_USER_KEY = 'keeper_gifts_by_user_v1';
+    const BOAR_GIFT_IMG = 'image_generation_content/13573578556288322146';
     const MANAGER_CODE = '211921';
     const MAX_ACCOUNTS = 3;
     const MAX_CUSTOM_AVATARS = 5;
@@ -1364,6 +1519,8 @@
     let replyToIndex = null;
     let editingMsgIndex = null;
     let visibleAvatarDeleteIndex = null;
+    let expandedDeleteAccId = null;
+    let pendingDeleteAccId = null;
     let toastTimer = null;
     let dmPollTimer = null;
     let dmChannel = null;
@@ -1385,6 +1542,20 @@
     const questsScreen = document.getElementById('questsScreen');
     const questsListEl = document.getElementById('questsList');
     const questsBackBtn = document.getElementById('questsBackBtn');
+    const openGiftShopBtn = document.getElementById('openGiftShopBtn');
+    const giftShopScreen = document.getElementById('giftShopScreen');
+    const giftShopBackBtn = document.getElementById('giftShopBackBtn');
+    const boarGiftCard = document.getElementById('boarGiftCard');
+    const giftRecipientModal = document.getElementById('giftRecipientModal');
+    const giftRecipientModalCard = document.getElementById('giftRecipientModalCard');
+    const giftRecipientList = document.getElementById('giftRecipientList');
+    const giftRecipientCancelBtn = document.getElementById('giftRecipientCancelBtn');
+    const myGiftsGrid = document.getElementById('myGiftsGrid');
+    const userViewGiftsGrid = document.getElementById('userViewGiftsGrid');
+    const deleteAccountModal = document.getElementById('deleteAccountModal');
+    const deleteAccountModalCard = document.getElementById('deleteAccountModalCard');
+    const confirmDeleteAccYesBtn = document.getElementById('confirmDeleteAccYesBtn');
+    const confirmDeleteAccNoBtn = document.getElementById('confirmDeleteAccNoBtn');
     const tabSettings = document.getElementById('tabSettings');
     const tabProfile = document.getElementById('tabProfile');
     const openFavEl = document.getElementById('openFav');
@@ -1428,81 +1599,7 @@
     const sendBtn = document.getElementById('sendBtn');
     const toastEl = document.getElementById('toast');
 
-    const addAccountModal = document.getElementById('addAccountModal');
-    const addAccountModalCard = document.getElementById('addAccountModalCard');
-    const accModalTitle = document.getElementById('accModalTitle');
-    const accStepEmail = document.getElementById('accStepEmail');
-    const accEmailInput = document.getElementById('accEmailInput');
-    const accEmailError = document.getElementById('accEmailError');
-    const accSendCodeBtn = document.getElementById('accSendCodeBtn');
-    const accStepCode = document.getElementById('accStepCode');
-    const accCodeHint = document.getElementById('accCodeHint');
-    const accCodeInput = document.getElementById('accCodeInput');
-    const accCodeError = document.getElementById('accCodeError');
-    const accCodeInfo = document.getElementById('accCodeInfo');
-    const accVerifyCodeBtn = document.getElementById('accVerifyCodeBtn');
-    const accResendBtn = document.getElementById('accResendBtn');
-    const accStepNick = document.getElementById('accStepNick');
-    const accNickInput = document.getElementById('accNickInput');
-    const accNickError = document.getElementById('accNickError');
-    const accCreateBtn = document.getElementById('accCreateBtn');
-
-    const userSearchInput = document.getElementById('userSearchInput');
-    const userSearchResult = document.getElementById('userSearchResult');
-    let searchTimer = null;
-
-    const avatarRow = document.getElementById('avatarRow');
-    const moreAvatarsBtn = document.getElementById('moreAvatarsBtn');
-    const plusWrap = document.getElementById('plusWrap');
-    const plusAvatarBtn = document.getElementById('plusAvatarBtn');
-    const avatarFileInput = document.getElementById('avatarFileInput');
-
-    const emojiModal = document.getElementById('emojiModal');
-    const emojiModalCard = document.getElementById('emojiModalCard');
-    const emojiPickerGrid = document.getElementById('emojiPickerGrid');
-    const emojiCloseBtn = document.getElementById('emojiCloseBtn');
-
-    const nickDisplay = document.getElementById('nickDisplay');
-    const usernameDisplay = document.getElementById('usernameDisplay');
-    const bioDisplay = document.getElementById('bioDisplay');
-    const phoneDisplay = document.getElementById('phoneDisplay');
-    const nickToggleBtn = document.getElementById('nickToggleBtn');
-    const usernameToggleBtn = document.getElementById('usernameToggleBtn');
-    const bioToggleBtn = document.getElementById('bioToggleBtn');
-    const phoneToggleBtn = document.getElementById('phoneToggleBtn');
-    const nickForm = document.getElementById('nickForm');
-    const nickInput = document.getElementById('nickInput');
-    const saveNickBtn = document.getElementById('saveNickBtn');
-    const cancelNickBtn = document.getElementById('cancelNickBtn');
-    const usernameForm = document.getElementById('usernameForm');
-    const usernameInput = document.getElementById('usernameInput');
-    const usernameError = document.getElementById('usernameError');
-    const saveUsernameBtn = document.getElementById('saveUsernameBtn');
-    const cancelUsernameBtn = document.getElementById('cancelUsernameBtn');
-    const bioForm = document.getElementById('bioForm');
-    const bioInput = document.getElementById('bioInput');
-    const saveBioBtn = document.getElementById('saveBioBtn');
-    const cancelBioBtn = document.getElementById('cancelBioBtn');
-    const phoneForm = document.getElementById('phoneForm');
-    const phoneInput = document.getElementById('phoneInput');
-    const phoneError = document.getElementById('phoneError');
-    const savePhoneBtn = document.getElementById('savePhoneBtn');
-    const cancelPhoneBtn = document.getElementById('cancelPhoneBtn');
-
-    const secretDotBtn = document.getElementById('secretDotBtn');
-    const codeModal = document.getElementById('codeModal');
-    const codeModalCard = document.getElementById('codeModalCard');
-    const codeModalTitle = document.getElementById('codeModalTitle');
-    const codeInput = document.getElementById('codeInput');
-    const codeSubmitBtn = document.getElementById('codeSubmitBtn');
-    const codeCancelBtn = document.getElementById('codeCancelBtn');
-
-    const renameModal = document.getElementById('renameModal');
-    const renameModalCard = document.getElementById('renameModalCard');
-    const renameModalTitle = document.getElementById('renameModalTitle');
-    const renameInput = document.getElementById('renameInput');
-    const renameSaveBtn = document.getElementById('renameSaveBtn');
-    const renameCancelBtn = document.getElementById('renameCancelBtn');
+    document.querySelectorAll('.gift-shop-img').forEach(img => { img.src = BOAR_GIFT_IMG; });
 
     function sanitizeNick(val) {
       return String(val || '').replace(/[✔✓☑️✅]/g, '').trim();
@@ -1530,6 +1627,7 @@
     function getActiveAccId() {
       const list = loadAccounts();
       let activeId = localStorage.getItem(ACTIVE_ACC_KEY);
+      if (!list.length) return '';
       if (!activeId || !list.some(a => a.id === activeId)) {
         activeId = list[0].id;
         localStorage.setItem(ACTIVE_ACC_KEY, activeId);
@@ -1540,7 +1638,7 @@
     function getActiveAcc() {
       const list = loadAccounts();
       const id = getActiveAccId();
-      return list.find(a => a.id === id) || list[0];
+      return list.find(a => a.id === id) || list[0] || null;
     }
 
     function getOwnerId() {
@@ -1548,8 +1646,8 @@
       return acc ? acc.ownerId : 'u_default';
     }
 
-    function accKey(prefix) {
-      return `${prefix}_${getActiveAccId()}`;
+    function accKey(prefix, accId = getActiveAccId()) {
+      return `${prefix}_${accId}`;
     }
 
     function getTodayKey() {
@@ -1579,15 +1677,111 @@
       balanceDiamondsEl.textContent = `${formatDiamonds(getBalance())} 💎`;
     }
 
+    function loadGiftsMap() {
+      try {
+        const raw = JSON.parse(localStorage.getItem(GIFTS_BY_USER_KEY) || '{}');
+        return raw && typeof raw === 'object' ? raw : {};
+      } catch { return {}; }
+    }
+
+    function saveGiftsMap(map) {
+      localStorage.setItem(GIFTS_BY_USER_KEY, JSON.stringify(map));
+    }
+
+    function addGiftToUser(userKey, gift) {
+      const cleanKey = String(userKey || '').replace(/^@+/, '').toLowerCase();
+      if (!cleanKey) return;
+      const map = loadGiftsMap();
+      if (!Array.isArray(map[cleanKey])) map[cleanKey] = [];
+      map[cleanKey].unshift(gift);
+      saveGiftsMap(map);
+    }
+
+    function getGiftsForUser(userKey) {
+      const cleanKey = String(userKey || '').replace(/^@+/, '').toLowerCase();
+      if (!cleanKey) return [];
+      const map = loadGiftsMap();
+      return Array.isArray(map[cleanKey]) ? map[cleanKey] : [];
+    }
+
+    function renderGiftsGrid(container, gifts) {
+      container.innerHTML = '';
+      if (!gifts.length) {
+        const empty = document.createElement('div');
+        empty.className = 'chat-preview';
+        empty.style.gridColumn = '1 / -1';
+        empty.style.textAlign = 'center';
+        empty.textContent = 'Пока нет подарков';
+        container.appendChild(empty);
+        return;
+      }
+      gifts.forEach(g => {
+        const card = document.createElement('div');
+        card.className = 'gift-item-card';
+        const img = document.createElement('img');
+        img.className = 'gift-item-img';
+        img.src = g.image || BOAR_GIFT_IMG;
+        img.alt = g.name || 'Кабан';
+        const title = document.createElement('div');
+        title.className = 'gift-item-title';
+        title.textContent = g.name || 'Кабан';
+        const sub = document.createElement('div');
+        sub.className = 'gift-item-sub';
+        sub.textContent = g.from ? `от ${g.from}` : '10 💎';
+        card.append(img, title, sub);
+        container.appendChild(card);
+      });
+    }
+
+    function loadDeletedAccounts() {
+      try {
+        const raw = JSON.parse(localStorage.getItem(DELETED_ACCOUNTS_KEY) || '[]');
+        return Array.isArray(raw) ? raw : [];
+      } catch { return []; }
+    }
+
+    function saveDeletedAccount(acc) {
+      const list = loadDeletedAccounts();
+      const cleanUser = String(acc.username || '').replace(/^@+/, '').toLowerCase();
+      const gifts = getGiftsForUser(cleanUser || acc.id);
+      list.unshift({
+        id: acc.id,
+        ownerId: acc.ownerId,
+        nickname: sanitizeNick(acc.nickname) || 'удаленый аккаунт',
+        username: cleanUser,
+        bio: acc.bio || '',
+        phone: acc.phone || '',
+        avatar: getAvatarValueForCloudOfAcc(acc),
+        verified: Boolean(acc.verified),
+        deleted: true,
+        deleted_at: new Date().toISOString(),
+        gifts
+      });
+      localStorage.setItem(DELETED_ACCOUNTS_KEY, JSON.stringify(list));
+    }
+
+    function getDeletedAccountByUsername(username) {
+      const clean = String(username || '').replace(/^@+/, '').toLowerCase();
+      return loadDeletedAccounts().find(a => a.username === clean) || null;
+    }
+
+    function getAvatarValueForCloudOfAcc(acc) {
+      if (!acc) return 'cat';
+      const sel = acc.avatarSelected || 'cat';
+      if (sel === 'dog' || sel === 'cat') return sel;
+      if (sel === 'emoji' && acc.avatarEmoji) return 'emoji:' + acc.avatarEmoji;
+      if (sel.startsWith('custom_')) {
+        const idx = Number(sel.replace('custom_', ''));
+        const src = Array.isArray(acc.avatarCustom) ? acc.avatarCustom[idx] : '';
+        if (typeof src === 'string' && src.startsWith('data:image/') && src.length < 180000) return src;
+      }
+      return 'cat';
+    }
+
     function loadDailyQuests() {
       const today = getTodayKey();
       const fallback = {
-        date: today,
-        dmSentCount: 0,
-        sentPeers: [],
-        repliedPeers: [],
-        claimedMsg: false,
-        claimedChat: false
+        date: today, dmSentCount: 0, sentPeers: [], repliedPeers: [], claimedMsg: false, claimedChat: false
       };
       try {
         const raw = JSON.parse(localStorage.getItem(accKey('keeper_daily_quests')) || 'null');
@@ -1600,14 +1794,10 @@
           claimedMsg: Boolean(raw.claimedMsg),
           claimedChat: Boolean(raw.claimedChat)
         };
-      } catch {
-        return fallback;
-      }
+      } catch { return fallback; }
     }
 
-    function saveDailyQuests(q) {
-      localStorage.setItem(accKey('keeper_daily_quests'), JSON.stringify(q));
-    }
+    function saveDailyQuests(q) { localStorage.setItem(accKey('keeper_daily_quests'), JSON.stringify(q)); }
 
     function recordSentDmForQuests(peerUsername) {
       const peer = String(peerUsername || '').replace(/^@+/, '').toLowerCase();
@@ -1633,84 +1823,125 @@
       const mutualPeers = q.sentPeers.filter(p => q.repliedPeers.includes(p));
       const msgDone = q.dmSentCount >= 20;
       const chatDone = mutualPeers.length >= 3;
-
       questsListEl.innerHTML = '';
 
       const cards = [
-        {
-          id: 'msg',
-          title: 'написать 20 сообщений в личных чатах за день',
-          progress: `${Math.min(q.dmSentCount, 20)} / 20`,
-          reward: '+0,5 💎',
-          done: msgDone,
-          claimed: q.claimedMsg
-        },
-        {
-          id: 'chat',
-          title: 'пообщаться с 3 пользователями, вы должны написать с собеседником минимум по 1 сообщению',
-          progress: `${Math.min(mutualPeers.length, 3)} / 3`,
-          reward: '+0,5 💎',
-          done: chatDone,
-          claimed: q.claimedChat
-        }
+        { id: 'msg', title: 'написать 20 сообщений в личных чатах за день', progress: `${Math.min(q.dmSentCount, 20)} / 20`, reward: '+0,5 💎', done: msgDone, claimed: q.claimedMsg },
+        { id: 'chat', title: 'пообщаться с 3 пользователями, вы должны написать с собеседником минимум по 1 сообщению', progress: `${Math.min(mutualPeers.length, 3)} / 3`, reward: '+0,5 💎', done: chatDone, claimed: q.claimedChat }
       ];
 
       cards.forEach(item => {
-        const card = document.createElement('div');
-        card.className = 'quest-card';
-
-        const title = document.createElement('div');
-        title.className = 'quest-title';
-        title.textContent = item.title;
-
-        const meta = document.createElement('div');
-        meta.className = 'quest-meta';
-        const prog = document.createElement('span');
-        prog.textContent = `Прогресс: ${item.progress}`;
-        const rew = document.createElement('span');
-        rew.className = 'quest-reward';
-        rew.textContent = `Награда: ${item.reward}`;
-        meta.append(prog, rew);
-
-        card.append(title, meta);
+        const card = document.createElement('div'); card.className = 'quest-card';
+        const title = document.createElement('div'); title.className = 'quest-title'; title.textContent = item.title;
+        const meta = document.createElement('div'); meta.className = 'quest-meta';
+        const prog = document.createElement('span'); prog.textContent = `Прогресс: ${item.progress}`;
+        const rew = document.createElement('span'); rew.className = 'quest-reward'; rew.textContent = `Награда: ${item.reward}`;
+        meta.append(prog, rew); card.append(title, meta);
 
         if (item.claimed) {
-          const btn = document.createElement('button');
-          btn.type = 'button';
-          btn.className = 'quest-claim-btn claimed';
-          btn.textContent = 'Награда получена';
-          btn.disabled = true;
+          const btn = document.createElement('button'); btn.type = 'button'; btn.className = 'quest-claim-btn claimed'; btn.textContent = 'Награда получена'; btn.disabled = true;
           card.appendChild(btn);
         } else if (item.done) {
-          const btn = document.createElement('button');
-          btn.type = 'button';
-          btn.className = 'quest-claim-btn';
-          btn.textContent = 'Забрать награду';
+          const btn = document.createElement('button'); btn.type = 'button'; btn.className = 'quest-claim-btn'; btn.textContent = 'Забрать награду';
           btn.addEventListener('click', () => {
             const cur = loadDailyQuests();
             if (item.id === 'msg' && !cur.claimedMsg && cur.dmSentCount >= 20) {
-              cur.claimedMsg = true;
-              saveDailyQuests(cur);
-              setBalance(getBalance() + 0.5);
-              showToast('+0,5 💎 получено!', 2200);
-              renderQuests();
-            } else if (item.id === 'chat' && !cur.claimedChat) {
-              const mutual = cur.sentPeers.filter(p => cur.repliedPeers.includes(p));
-              if (mutual.length >= 3) {
-                cur.claimedChat = true;
-                saveDailyQuests(cur);
-                setBalance(getBalance() + 0.5);
-                showToast('+0,5 💎 получено!', 2200);
-                renderQuests();
-              }
+              cur.claimedMsg = true; saveDailyQuests(cur); setBalance(getBalance() + 0.5); showToast('+0,5 💎 получено!', 2200); renderQuests();
+            } else if (item.id === 'chat' && !cur.claimedChat && cur.sentPeers.filter(p => cur.repliedPeers.includes(p)).length >= 3) {
+              cur.claimedChat = true; saveDailyQuests(cur); setBalance(getBalance() + 0.5); showToast('+0,5 💎 получено!', 2200); renderQuests();
             }
           });
           card.appendChild(btn);
         }
-
         questsListEl.appendChild(card);
       });
     }
+
+    function openGiftRecipientModal() {
+      giftRecipientList.innerHTML = '';
+      const selfBtn = document.createElement('button');
+      selfBtn.type = 'button';
+      selfBtn.className = 'recipient-btn';
+      selfBtn.textContent = 'Себе';
+      selfBtn.addEventListener('click', () => { giftRecipientModal.classList.add('hidden'); buyBoarGiftForSelf(); });
+      giftRecipientList.appendChild(selfBtn);
+
+      const peers = loadDmChats();
+      peers.forEach(peer => {
+        const cleanUser = String(peer.username || '').replace(/^@+/, '').toLowerCase();
+        if (!cleanUser || getDeletedAccountByUsername(cleanUser)) return;
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'recipient-btn';
+        btn.textContent = sanitizeNick(peer.nickname) || ('@' + cleanUser);
+        btn.addEventListener('click', () => { giftRecipientModal.classList.add('hidden'); buyBoarGiftForPeer(peer); });
+        giftRecipientList.appendChild(btn);
+      });
+      giftRecipientModal.classList.remove('hidden');
+    }
+
+    async function buyBoarGiftForSelf() {
+      if (getBalance() < 10) { showToast('недостаточно алмазов', 2200); return; }
+      setBalance(getBalance() - 10);
+      const ownUser = getCleanOwnUsername() || getActiveAccId();
+      const senderLabel = getNick() || (ownUser ? '@' + ownUser : 'Вы');
+      addGiftToUser(ownUser, { name: 'Кабан', price: 10, image: BOAR_GIFT_IMG, from: senderLabel, date: new Date().toISOString() });
+      const favList = loadMsgs('fav');
+      favList.push({
+        id: null, type: 'gift_system',
+        text: 'вы купили себе подарок за 10 алмазов',
+        giftImage: BOAR_GIFT_IMG, sender: '', edited: false, replyTo: '',
+        reactions: normalizeReactions(null), myReaction: ''
+      });
+      saveMsgs(favList, 'fav');
+      favPreview.textContent = 'вы купили себе подарок за 10 алмазов';
+      renderGiftsGrid(myGiftsGrid, getGiftsForUser(ownUser));
+      showToast('Подарок «Кабан» куплен!', 2200);
+    }
+
+    async function buyBoarGiftForPeer(peer) {
+      if (getBalance() < 10) { showToast('недостаточно алмазов', 2200); return; }
+      const ownUser = getCleanOwnUsername();
+      if (!ownUser) { showToast(dict[lang].needOwnUsername, 2600); return; }
+      const peerUser = String(peer.username || '').replace(/^@+/, '').toLowerCase();
+      setBalance(getBalance() - 10);
+
+      const senderLabel = getNick() || ('@' + ownUser);
+      const peerLabel = sanitizeNick(peer.nickname) || ('@' + peerUser);
+      addGiftToUser(peerUser, { name: 'Кабан', price: 10, image: BOAR_GIFT_IMG, from: senderLabel, date: new Date().toISOString() });
+
+      const chatKey = getDmKey(ownUser, peerUser);
+      const storageId = 'dm_' + chatKey;
+      const buyerText = `вы купили подарок ${peerLabel} за 10 алмазов`;
+      const receiverText = `${senderLabel} подарил вам подарок за 10 алмазов`;
+
+      const localList = loadMsgs(storageId);
+      localList.push({
+        id: null, type: 'gift_system', text: buyerText, giftImage: BOAR_GIFT_IMG,
+        sender: ownUser, edited: false, replyTo: '', reactions: normalizeReactions(null), myReaction: ''
+      });
+      saveMsgs(localList, storageId);
+      upsertDmChatMeta(peer, buyerText);
+
+      if (sb) {
+        try {
+          await sb.from('direct_messages').insert({
+            chat_key: chatKey,
+            sender_username: ownUser,
+            recipient_username: peerUser,
+            text: JSON.stringify({ __keeper_gift: true, name: 'Кабан', price: 10, image: BOAR_GIFT_IMG, senderLabel, peerLabel })
+          });
+        } catch {}
+      }
+
+      showToast(`Подарок отправлен ${peerLabel}!`, 2200);
+      if (currentView === 'chat' && activeChatId === storageId) renderMessages();
+    }
+
+    boarGiftCard.addEventListener('click', openGiftRecipientModal);
+    giftRecipientCancelBtn.addEventListener('click', () => giftRecipientModal.classList.add('hidden'));
+    giftRecipientModalCard.addEventListener('click', e => e.stopPropagation());
+    giftRecipientModal.addEventListener('click', () => giftRecipientModal.classList.add('hidden'));
 
     function normalizePhone(raw) {
       const cleaned = String(raw || '').replace(/[^\d+]/g, '');
@@ -1755,10 +1986,12 @@
 
     function normalizeMsg(item) {
       if (typeof item === 'string') {
-        return { id: null, text: item, sender: '', edited: false, replyTo: '', reactions: normalizeReactions(null), myReaction: '' };
+        return { id: null, type: 'text', giftImage: '', text: item, sender: '', edited: false, replyTo: '', reactions: normalizeReactions(null), myReaction: '' };
       }
       return {
         id: item && item.id != null ? item.id : null,
+        type: item && item.type === 'gift_system' ? 'gift_system' : 'text',
+        giftImage: item && item.giftImage ? String(item.giftImage) : '',
         text: String(item && (item.text ?? item.content) ? (item.text ?? item.content) : ''),
         sender: String(item && item.sender ? item.sender : ''),
         edited: Boolean(item && item.edited),
@@ -1780,8 +2013,7 @@
       try { const raw = JSON.parse(localStorage.getItem(accKey('keeper_hidden_chats')) || '[]'); return new Set(Array.isArray(raw) ? raw : []); } catch { return new Set(); }
     }
     function hideChatForAccount(chatId) {
-      const s = loadHiddenChats();
-      s.add(chatId);
+      const s = loadHiddenChats(); s.add(chatId);
       localStorage.setItem(accKey('keeper_hidden_chats'), JSON.stringify(Array.from(s)));
     }
 
@@ -1796,15 +2028,16 @@
       const list = loadDmChats();
       const idx = list.findIndex(c => c.username === peerUser);
       const prev = idx >= 0 ? list[idx] : null;
+      const deleted = getDeletedAccountByUsername(peerUser);
       const item = {
         username: peerUser,
-        nickname: sanitizeNick(peer.nickname) || (prev ? prev.nickname : '') || '',
-        avatar: peer.avatar || (prev ? prev.avatar : 'cat') || 'cat',
-        verified: peer.verified !== undefined ? Boolean(peer.verified) : Boolean(prev && prev.verified),
+        nickname: deleted ? 'удаленый аккаунт' : (sanitizeNick(peer.nickname) || (prev ? prev.nickname : '') || ''),
+        avatar: deleted ? 'emoji:👻' : (peer.avatar || (prev ? prev.avatar : 'cat') || 'cat'),
+        verified: deleted ? false : (peer.verified !== undefined ? Boolean(peer.verified) : Boolean(prev && prev.verified)),
+        deleted: Boolean(deleted),
         lastText: lastText || (prev ? prev.lastText : '') || ''
       };
-      if (idx >= 0) list[idx] = item;
-      else list.unshift(item);
+      if (idx >= 0) list[idx] = item; else list.unshift(item);
       saveDmChats(list);
       renderDmChatsList();
     }
@@ -1827,52 +2060,28 @@
       closeAllChatMenus();
       if (alreadyOpen) return;
       openChatMenuId = chatId;
-
       const parentItem = anchorBtn.closest('.chat-item');
       if (!parentItem) return;
-
-      const menu = document.createElement('div');
-      menu.className = 'chat-menu';
+      const menu = document.createElement('div'); menu.className = 'chat-menu';
       menu.addEventListener('click', e => e.stopPropagation());
 
-      const delBtn = document.createElement('button');
-      delBtn.type = 'button';
-      delBtn.className = 'chat-menu-btn danger';
-      delBtn.textContent = 'Удалить чат';
+      const delBtn = document.createElement('button'); delBtn.type = 'button'; delBtn.className = 'chat-menu-btn danger'; delBtn.textContent = 'Удалить чат';
       delBtn.addEventListener('click', async () => {
         closeAllChatMenus();
-        if (chatId === 'fav' || chatId === 'help') {
-          hideChatForAccount(chatId);
-          renderSystemChatsVisibility();
-          showToast('Чат удалён', 1800);
-          return;
-        }
+        if (chatId === 'fav' || chatId === 'help') { hideChatForAccount(chatId); renderSystemChatsVisibility(); showToast('Чат удалён', 1800); return; }
         const ownUser = getCleanOwnUsername();
-        if (sb && ownUser && peerUsername) {
-          await sb.from('direct_messages').delete().eq('chat_key', getDmKey(ownUser, peerUsername));
-        }
-        removeDmChatMeta(peerUsername);
-        showToast('Чат удалён', 1800);
+        if (sb && ownUser && peerUsername) await sb.from('direct_messages').delete().eq('chat_key', getDmKey(ownUser, peerUsername));
+        removeDmChatMeta(peerUsername); showToast('Чат удалён', 1800);
       });
 
-      const blockBtn = document.createElement('button');
-      blockBtn.type = 'button';
-      blockBtn.className = 'chat-menu-btn';
-      blockBtn.textContent = 'Заблокировать';
+      const blockBtn = document.createElement('button'); blockBtn.type = 'button'; blockBtn.className = 'chat-menu-btn'; blockBtn.textContent = 'Заблокировать';
       blockBtn.addEventListener('click', async () => {
         closeAllChatMenus();
-        if (!peerUsername) {
-          hideChatForAccount(chatId);
-          renderSystemChatsVisibility();
-          showToast('Чат заблокирован', 1800);
-          return;
-        }
-        await setUserBlocked(peerUsername, true);
-        showToast('вы заблокировали пользователя', 2000);
+        if (!peerUsername) { hideChatForAccount(chatId); renderSystemChatsVisibility(); showToast('Чат заблокирован', 1800); return; }
+        await setUserBlocked(peerUsername, true); showToast('вы заблокировали пользователя', 2000);
       });
 
-      menu.append(delBtn, blockBtn);
-      parentItem.appendChild(menu);
+      menu.append(delBtn, blockBtn); parentItem.appendChild(menu);
     }
 
     function renderSystemChatsVisibility() {
@@ -1892,41 +2101,28 @@
       });
       dmChatsList.innerHTML = '';
       list.forEach(peer => {
+        const deleted = getDeletedAccountByUsername(peer.username);
         const item = document.createElement('div'); item.className = 'chat-item';
         const av = document.createElement('div'); av.className = 'avatar';
-        fillAvatarElement(av, peer.avatar, 'Avatar');
+        fillAvatarElement(av, deleted ? 'emoji:👻' : peer.avatar, 'Avatar');
         const meta = document.createElement('div'); meta.className = 'chat-meta';
         const title = document.createElement('div'); title.className = 'chat-title';
-        title.appendChild(document.createTextNode(peer.nickname || ('@' + peer.username)));
-        if (peer.verified) title.appendChild(createVerifiedBadge());
+        title.appendChild(document.createTextNode(deleted ? 'удаленый аккаунт' : (peer.nickname || ('@' + peer.username))));
+        if (!deleted && peer.verified) title.appendChild(createVerifiedBadge());
         const preview = document.createElement('div'); preview.className = 'chat-preview';
         preview.textContent = peer.lastText || ('@' + peer.username);
         meta.append(title, preview);
 
-        const moreBtn = document.createElement('button');
-        moreBtn.type = 'button';
-        moreBtn.className = 'chat-more-btn';
-        moreBtn.textContent = '⋮';
-        moreBtn.title = 'Меню';
-        moreBtn.addEventListener('click', (e) => {
-          e.stopPropagation();
-          openChatMenu(moreBtn, 'dm_' + peer.username, peer.username);
-        });
-
+        const moreBtn = document.createElement('button'); moreBtn.type = 'button'; moreBtn.className = 'chat-more-btn'; moreBtn.textContent = '⋮'; moreBtn.title = 'Меню';
+        moreBtn.addEventListener('click', (e) => { e.stopPropagation(); openChatMenu(moreBtn, 'dm_' + peer.username, peer.username); });
         item.append(av, meta, moreBtn);
-        item.addEventListener('click', () => openDirectChat(peer));
+        item.addEventListener('click', () => openDirectChat({ ...peer, deleted: Boolean(deleted) }));
         dmChatsList.appendChild(item);
       });
     }
 
-    openFavEl.querySelector('.chat-more-btn').addEventListener('click', (e) => {
-      e.stopPropagation();
-      openChatMenu(e.currentTarget, 'fav', '');
-    });
-    openHelpEl.querySelector('.chat-more-btn').addEventListener('click', (e) => {
-      e.stopPropagation();
-      openChatMenu(e.currentTarget, 'help', '');
-    });
+    openFavEl.querySelector('.chat-more-btn').addEventListener('click', (e) => { e.stopPropagation(); openChatMenu(e.currentTarget, 'fav', ''); });
+    openHelpEl.querySelector('.chat-more-btn').addEventListener('click', (e) => { e.stopPropagation(); openChatMenu(e.currentTarget, 'help', ''); });
 
     function getStorageKeyForChat(chatId) {
       if (chatId === 'fav') return accKey('keeper_fav_messages');
@@ -1965,17 +2161,7 @@
       saveAccounts(list);
     }
 
-    function getAvatarValueForCloud() {
-      const sel = getSelectedAvatar();
-      if (sel === 'dog' || sel === 'cat') return sel;
-      if (sel === 'emoji') { const em = getEmojiAvatar(); return em ? 'emoji:' + em : 'cat'; }
-      if (sel.startsWith('custom_')) {
-        const idx = Number(sel.replace('custom_', ''));
-        const src = loadCustomAvatars()[idx];
-        if (typeof src === 'string' && src.startsWith('data:image/') && src.length < 180000) return src;
-      }
-      return 'cat';
-    }
+    function getAvatarValueForCloud() { return getAvatarValueForCloudOfAcc(getActiveAcc()); }
 
     function loadAccounts() {
       try {
@@ -1983,35 +2169,22 @@
         if (Array.isArray(raw) && raw.length) return raw.slice(0, MAX_ACCOUNTS);
       } catch {}
       const initial = {
-        id: 'acc_0',
-        email: '',
-        ownerId: 'u_' + Math.random().toString(36).slice(2) + '_' + Date.now().toString(36),
-        nickname: '',
-        username: '',
-        bio: '',
-        phone: '',
-        avatarSelected: 'cat',
-        avatarCustom: [],
-        avatarEmoji: '',
-        verified: false
+        id: 'acc_0', email: '', ownerId: 'u_' + Math.random().toString(36).slice(2) + '_' + Date.now().toString(36),
+        nickname: '', username: '', bio: '', phone: '', avatarSelected: 'cat', avatarCustom: [], avatarEmoji: '', verified: false
       };
       saveAccounts([initial]);
       localStorage.setItem(ACTIVE_ACC_KEY, initial.id);
       return [initial];
     }
 
-    function saveAccounts(list) {
-      localStorage.setItem(ACCOUNTS_KEY, JSON.stringify(list.slice(0, MAX_ACCOUNTS)));
-    }
+    function saveAccounts(list) { localStorage.setItem(ACCOUNTS_KEY, JSON.stringify(list.slice(0, MAX_ACCOUNTS))); }
 
     function switchToAccount(accId) {
       const list = loadAccounts();
       if (!list.some(a => a.id === accId)) return;
       localStorage.setItem(ACTIVE_ACC_KEY, accId);
-      renderProfile();
-      renderBalance();
-      renderDmChatsList();
-      applyLang();
+      expandedDeleteAccId = null;
+      renderProfile(); renderBalance(); renderDmChatsList(); applyLang();
       upsertProfileToCloud().then(() => syncIncomingChatsFromCloud());
       const acc = getActiveAcc();
       showToast('Переключено на аккаунт: ' + (acc.nickname || acc.username || 'KEEPER'), 1800);
@@ -2023,55 +2196,118 @@
       accountsListEl.innerHTML = '';
 
       list.forEach(acc => {
-        const card = document.createElement('div');
-        card.className = 'account-card' + (acc.id === activeId ? ' active' : '');
+        const wrap = document.createElement('div'); wrap.className = 'account-card-wrap';
+        const card = document.createElement('div'); card.className = 'account-card' + (acc.id === activeId ? ' active' : '');
 
-        const av = document.createElement('div');
-        av.className = 'avatar';
-        let avVal = 'cat';
-        if (acc.avatarSelected === 'dog') avVal = 'dog';
-        else if (acc.avatarSelected === 'emoji' && acc.avatarEmoji) avVal = 'emoji:' + acc.avatarEmoji;
-        else if (acc.avatarSelected && acc.avatarSelected.startsWith('custom_')) {
-          const idx = Number(acc.avatarSelected.replace('custom_', ''));
-          if (acc.avatarCustom && acc.avatarCustom[idx]) avVal = acc.avatarCustom[idx];
-        }
-        fillAvatarElement(av, avVal, 'Avatar');
+        const av = document.createElement('div'); av.className = 'avatar';
+        fillAvatarElement(av, getAvatarValueForCloudOfAcc(acc), 'Avatar');
 
-        const meta = document.createElement('div');
-        meta.className = 'chat-meta';
-        const title = document.createElement('div');
-        title.className = 'chat-title';
+        const meta = document.createElement('div'); meta.className = 'chat-meta';
+        const title = document.createElement('div'); title.className = 'chat-title';
         title.appendChild(document.createTextNode(acc.nickname || dict[lang].noNick));
         if (acc.verified) title.appendChild(createVerifiedBadge());
-
-        const sub = document.createElement('div');
-        sub.className = 'chat-preview';
+        const sub = document.createElement('div'); sub.className = 'chat-preview';
         const uText = acc.username ? (acc.username.startsWith('@') ? acc.username : '@' + acc.username) : dict[lang].noUsername;
         sub.textContent = `${uText} • ${acc.bio || dict[lang].noBio}`;
-
-        meta.append(title, sub);
-        card.append(av, meta);
+        meta.append(title, sub); card.append(av, meta);
 
         if (acc.id === activeId) {
-          const badge = document.createElement('span');
-          badge.className = 'account-badge';
-          badge.textContent = 'Активен';
+          const badge = document.createElement('span'); badge.className = 'account-badge'; badge.textContent = 'Активен';
           card.appendChild(badge);
         }
 
-        card.addEventListener('click', () => switchToAccount(acc.id));
-        accountsListEl.appendChild(card);
-      });
+        let pressTimer = null;
+        let longPressed = false;
+        const startPress = () => {
+          longPressed = false;
+          pressTimer = setTimeout(() => {
+            longPressed = true;
+            expandedDeleteAccId = expandedDeleteAccId === acc.id ? null : acc.id;
+            renderAccountsList();
+          }, 550);
+        };
+        const cancelPress = () => clearTimeout(pressTimer);
+        card.addEventListener('pointerdown', startPress);
+        card.addEventListener('pointerup', cancelPress);
+        card.addEventListener('pointerleave', cancelPress);
+        card.addEventListener('contextmenu', (e) => {
+          e.preventDefault();
+          expandedDeleteAccId = expandedDeleteAccId === acc.id ? null : acc.id;
+          renderAccountsList();
+        });
+        card.addEventListener('click', () => {
+          if (longPressed) { longPressed = false; return; }
+          switchToAccount(acc.id);
+        });
 
+        wrap.appendChild(card);
+
+        if (expandedDeleteAccId === acc.id) {
+          const delBtn = document.createElement('button');
+          delBtn.type = 'button';
+          delBtn.className = 'account-delete-btn';
+          delBtn.textContent = 'удалить аккаунт';
+          delBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            pendingDeleteAccId = acc.id;
+            deleteAccountModal.classList.remove('hidden');
+          });
+          wrap.appendChild(delBtn);
+        }
+        accountsListEl.appendChild(wrap);
+      });
       addAccountBtn.classList.toggle('hidden', list.length >= MAX_ACCOUNTS);
     }
+
+    async function executeAccountDeletion(accId) {
+      const list = loadAccounts();
+      const target = list.find(a => a.id === accId);
+      if (!target) return;
+
+      saveDeletedAccount(target);
+      const cleanUser = String(target.username || '').replace(/^@+/, '').toLowerCase();
+
+      if (sb) {
+        try {
+          if (cleanUser) await sb.from('profiles').delete().eq('username', cleanUser);
+          if (target.email) await sb.from('account_emails').delete().eq('email', target.email.toLowerCase());
+        } catch {}
+      }
+
+      ['keeper_balance', 'keeper_daily_quests', 'keeper_fav_messages', 'keeper_help_messages', 'keeper_dm_chats', 'keeper_hidden_chats', 'keeper_blocked_peers'].forEach(prefix => {
+        localStorage.removeItem(`${prefix}_${accId}`);
+      });
+
+      const remaining = list.filter(a => a.id !== accId);
+      if (!remaining.length) {
+        const fresh = {
+          id: 'acc_' + Date.now(), email: '', ownerId: 'u_' + Math.random().toString(36).slice(2),
+          nickname: '', username: '', bio: '', phone: '', avatarSelected: 'cat', avatarCustom: [], avatarEmoji: '', verified: false
+        };
+        saveAccounts([fresh]);
+        localStorage.setItem(ACTIVE_ACC_KEY, fresh.id);
+      } else {
+        saveAccounts(remaining);
+        if (getActiveAccId() === accId) localStorage.setItem(ACTIVE_ACC_KEY, remaining[0].id);
+      }
+
+      expandedDeleteAccId = null;
+      pendingDeleteAccId = null;
+      deleteAccountModal.classList.add('hidden');
+      renderProfile(); renderBalance(); renderDmChatsList(); applyLang();
+      showToast('Аккаунт удалён', 2200);
+    }
+
+    confirmDeleteAccYesBtn.addEventListener('click', () => { if (pendingDeleteAccId) executeAccountDeletion(pendingDeleteAccId); });
+    confirmDeleteAccNoBtn.addEventListener('click', () => { pendingDeleteAccId = null; deleteAccountModal.classList.add('hidden'); });
+    deleteAccountModalCard.addEventListener('click', e => e.stopPropagation());
+    deleteAccountModal.addEventListener('click', () => { pendingDeleteAccId = null; deleteAccountModal.classList.add('hidden'); });
 
     function loadLocalUsedEmails() {
       try { const raw = JSON.parse(localStorage.getItem(USED_EMAILS_KEY) || '[]'); return new Set(Array.isArray(raw) ? raw.map(e => String(e).toLowerCase()) : []); } catch { return new Set(); }
     }
     function saveLocalUsedEmail(email) {
-      const set = loadLocalUsedEmails();
-      set.add(String(email || '').trim().toLowerCase());
+      const set = loadLocalUsedEmails(); set.add(String(email || '').trim().toLowerCase());
       localStorage.setItem(USED_EMAILS_KEY, JSON.stringify(Array.from(set)));
     }
     async function isEmailAlreadyUsed(email) {
@@ -2079,10 +2315,7 @@
       if (loadLocalUsedEmails().has(clean)) return true;
       if (loadAccounts().some(a => String(a.email || '').trim().toLowerCase() === clean)) return true;
       if (sb) {
-        try {
-          const { data } = await sb.from('account_emails').select('email').eq('email', clean).maybeSingle();
-          if (data && data.email) return true;
-        } catch {}
+        try { const { data } = await sb.from('account_emails').select('email').eq('email', clean).maybeSingle(); if (data && data.email) return true; } catch {}
       }
       return false;
     }
@@ -2090,174 +2323,55 @@
     function isValidEmailFormat(email) {
       const clean = String(email || '').trim().toLowerCase();
       if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(clean)) return false;
-      const domain = clean.split('@')[1];
-      return !DISPOSABLE_DOMAINS.has(domain);
+      return !DISPOSABLE_DOMAINS.has(clean.split('@')[1]);
     }
 
     function openAddAccountModal() {
-      if (loadAccounts().length >= MAX_ACCOUNTS) {
-        showToast('Максимум 3 аккаунта', 2200);
-        return;
-      }
-      pendingAccountEmail = '';
-      wrongCodeAttempts = 0;
+      if (loadAccounts().length >= MAX_ACCOUNTS) { showToast('Максимум 3 аккаунта', 2200); return; }
+      pendingAccountEmail = ''; wrongCodeAttempts = 0;
       accModalTitle.textContent = 'Добавить аккаунт';
-      accStepEmail.classList.remove('hidden');
-      accStepCode.classList.add('hidden');
-      accStepNick.classList.add('hidden');
-      accEmailInput.value = '';
-      accCodeInput.value = '';
-      accNickInput.value = '';
-      accEmailError.classList.add('hidden');
-      accCodeError.classList.add('hidden');
-      accCodeInfo.classList.add('hidden');
-      accNickError.classList.add('hidden');
-      addAccountModal.classList.remove('hidden');
-      accEmailInput.focus();
+      accStepEmail.classList.remove('hidden'); accStepCode.classList.add('hidden'); accStepNick.classList.add('hidden');
+      accEmailInput.value = ''; accCodeInput.value = ''; accNickInput.value = '';
+      accEmailError.classList.add('hidden'); accCodeError.classList.add('hidden'); accCodeInfo.classList.add('hidden'); accNickError.classList.add('hidden');
+      addAccountModal.classList.remove('hidden'); accEmailInput.focus();
     }
-
-    function closeAddAccountModal() {
-      addAccountModal.classList.add('hidden');
-    }
+    function closeAddAccountModal() { addAccountModal.classList.add('hidden'); }
 
     async function sendOtpToEmail(isResend = false) {
       const email = (pendingAccountEmail || accEmailInput.value).trim().toLowerCase();
-      if (!isValidEmailFormat(email)) {
-        accEmailError.textContent = 'Введите корректный реальный адрес электронной почты.';
-        accEmailError.classList.remove('hidden');
-        return;
-      }
-      if (!isResend && await isEmailAlreadyUsed(email)) {
-        accEmailError.textContent = 'аккаунт с такой електроной почтой уже занят';
-        accEmailError.classList.remove('hidden');
-        return;
-      }
-      accEmailError.classList.add('hidden');
-      accCodeError.classList.add('hidden');
-      pendingAccountEmail = email;
-      wrongCodeAttempts = 0;
-
-      if (!sb || !sb.auth || typeof sb.auth.signInWithOtp !== 'function') {
-        accEmailError.textContent = 'Supabase Auth SDK не загрузился.';
-        accEmailError.classList.remove('hidden');
-        return;
-      }
-
-      accSendCodeBtn.disabled = true;
-      accResendBtn.disabled = true;
-      const { error } = await sb.auth.signInWithOtp({
-        email,
-        options: { shouldCreateUser: true }
-      });
-      accSendCodeBtn.disabled = false;
-      accResendBtn.disabled = false;
-
-      if (error) {
-        accEmailError.textContent = 'Ошибка отправки письма: ' + error.message;
-        accEmailError.classList.remove('hidden');
-        if (!accStepCode.classList.contains('hidden')) {
-          accCodeError.textContent = 'Ошибка отправки письма: ' + error.message;
-          accCodeError.classList.remove('hidden');
-        }
-        return;
-      }
-
-      accCodeInfo.textContent = isResend
-        ? 'Код отправлен повторно на ' + email + ' (проверьте папку «Спам»)'
-        : '6-значный код отправлен на ' + email + ' (проверьте папку «Спам»)';
-      accCodeInfo.classList.remove('hidden');
-      accCodeHint.textContent = 'Введите 6-значный код с почты ' + email;
-      accCodeInput.value = '';
-      accStepEmail.classList.add('hidden');
-      accStepCode.classList.remove('hidden');
-      accStepNick.classList.add('hidden');
-      accCodeInput.focus();
+      if (!isValidEmailFormat(email)) { accEmailError.textContent = 'Введите корректный реальный адрес электронной почты.'; accEmailError.classList.remove('hidden'); return; }
+      if (!isResend && await isEmailAlreadyUsed(email)) { accEmailError.textContent = 'аккаунт с такой електроной почтой уже занят'; accEmailError.classList.remove('hidden'); return; }
+      accEmailError.classList.add('hidden'); accCodeError.classList.add('hidden'); pendingAccountEmail = email; wrongCodeAttempts = 0;
+      if (!sb || !sb.auth || typeof sb.auth.signInWithOtp !== 'function') { accEmailError.textContent = 'Supabase Auth SDK не загрузился.'; accEmailError.classList.remove('hidden'); return; }
+      const { error } = await sb.auth.signInWithOtp({ email, options: { shouldCreateUser: true } });
+      if (error) { accEmailError.textContent = 'Ошибка отправки письма: ' + error.message; accEmailError.classList.remove('hidden'); return; }
+      accCodeInfo.textContent = isResend ? 'Код отправлен повторно на ' + email : '6-значный код отправлен на ' + email;
+      accCodeInfo.classList.remove('hidden'); accCodeHint.textContent = 'Введите 6-значный код с почты ' + email; accCodeInput.value = '';
+      accStepEmail.classList.add('hidden'); accStepCode.classList.remove('hidden'); accStepNick.classList.add('hidden'); accCodeInput.focus();
     }
 
     async function verifyOtpCode(code) {
       const cleanCode = String(code || '').replace(/\D/g, '').slice(0, 6);
-      if (cleanCode.length !== 6) {
-        accCodeError.textContent = 'Введите все 6 цифр кода.';
-        accCodeError.classList.remove('hidden');
-        return;
-      }
-      if (!sb || !sb.auth || typeof sb.auth.verifyOtp !== 'function') {
-        accCodeError.textContent = 'Supabase Auth SDK не загрузился.';
-        accCodeError.classList.remove('hidden');
-        return;
-      }
-
-      accCodeError.classList.add('hidden');
-      accVerifyCodeBtn.disabled = true;
-      const { error } = await sb.auth.verifyOtp({
-        email: pendingAccountEmail,
-        token: cleanCode,
-        type: 'email'
-      });
-      accVerifyCodeBtn.disabled = false;
-
-      if (!error) {
-        accStepCode.classList.add('hidden');
-        accStepNick.classList.remove('hidden');
-        accNickInput.focus();
-        return;
-      }
-
+      if (cleanCode.length !== 6) { accCodeError.textContent = 'Введите все 6 цифр кода.'; accCodeError.classList.remove('hidden'); return; }
+      const { error } = await sb.auth.verifyOtp({ email: pendingAccountEmail, token: cleanCode, type: 'email' });
+      if (!error) { accStepCode.classList.add('hidden'); accStepNick.classList.remove('hidden'); accNickInput.focus(); return; }
       wrongCodeAttempts += 1;
-      if (wrongCodeAttempts >= 5) {
-        accCodeError.textContent = '5 неверных попыток — отправляем новый код.';
-        accCodeError.classList.remove('hidden');
-        await sendOtpToEmail(true);
-      } else {
-        accCodeError.textContent = `Неверный или просроченный код (попытка ${wrongCodeAttempts} из 5): ${error.message}`;
-        accCodeError.classList.remove('hidden');
-        accCodeInput.value = '';
-      }
+      if (wrongCodeAttempts >= 5) { accCodeError.textContent = '5 неверных попыток — отправляем новый код.'; accCodeError.classList.remove('hidden'); await sendOtpToEmail(true); }
+      else { accCodeError.textContent = `Неверный код (попытка ${wrongCodeAttempts} из 5): ${error.message}`; accCodeError.classList.remove('hidden'); accCodeInput.value = ''; }
     }
 
     async function createNewAccountWithNick() {
       const nick = sanitizeNick(accNickInput.value);
-      if (!nick) {
-        accNickError.textContent = 'Введите ник для нового аккаунта.';
-        accNickError.classList.remove('hidden');
-        return;
-      }
-      if (await isEmailAlreadyUsed(pendingAccountEmail)) {
-        accNickError.textContent = 'аккаунт с такой електроной почтой уже занят';
-        accNickError.classList.remove('hidden');
-        return;
-      }
-      const list = loadAccounts();
-      if (list.length >= MAX_ACCOUNTS) return;
-
+      if (!nick) { accNickError.textContent = 'Введите ник для нового аккаунта.'; accNickError.classList.remove('hidden'); return; }
+      if (await isEmailAlreadyUsed(pendingAccountEmail)) { accNickError.textContent = 'аккаунт с такой електроной почтой уже занят'; accNickError.classList.remove('hidden'); return; }
+      const list = loadAccounts(); if (list.length >= MAX_ACCOUNTS) return;
       const newId = 'acc_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6);
       const newOwnerId = 'u_' + Math.random().toString(36).slice(2) + '_' + Date.now().toString(36);
-      const newAcc = {
-        id: newId,
-        email: pendingAccountEmail,
-        ownerId: newOwnerId,
-        nickname: nick,
-        username: '',
-        bio: '',
-        phone: '',
-        avatarSelected: 'cat',
-        avatarCustom: [],
-        avatarEmoji: '',
-        verified: false
-      };
-      list.push(newAcc);
-      saveAccounts(list);
-      saveLocalUsedEmail(pendingAccountEmail);
-      if (sb && pendingAccountEmail) {
-        try { await sb.from('account_emails').upsert({ email: pendingAccountEmail, owner_id: newOwnerId }); } catch {}
-      }
-
+      list.push({ id: newId, email: pendingAccountEmail, ownerId: newOwnerId, nickname: nick, username: '', bio: '', phone: '', avatarSelected: 'cat', avatarCustom: [], avatarEmoji: '', verified: false });
+      saveAccounts(list); saveLocalUsedEmail(pendingAccountEmail);
+      if (sb && pendingAccountEmail) { try { await sb.from('account_emails').upsert({ email: pendingAccountEmail, owner_id: newOwnerId }); } catch {} }
       localStorage.setItem(ACTIVE_ACC_KEY, newId);
-      closeAddAccountModal();
-      renderProfile();
-      renderBalance();
-      renderDmChatsList();
-      applyLang();
+      closeAddAccountModal(); renderProfile(); renderBalance(); renderDmChatsList(); applyLang();
       showToast('вы создали новый аккаунт', 2600);
     }
 
@@ -2270,32 +2384,14 @@
     accSendCodeBtn.addEventListener('click', () => sendOtpToEmail(false));
     accVerifyCodeBtn.addEventListener('click', () => verifyOtpCode(accCodeInput.value));
     accResendBtn.addEventListener('click', () => sendOtpToEmail(true));
-    accCodeInput.addEventListener('input', () => {
-      accCodeInput.value = accCodeInput.value.replace(/\D/g, '').slice(0, 6);
-      if (accCodeInput.value.length === 6) verifyOtpCode(accCodeInput.value);
-    });
+    accCodeInput.addEventListener('input', () => { accCodeInput.value = accCodeInput.value.replace(/\D/g, '').slice(0, 6); if (accCodeInput.value.length === 6) verifyOtpCode(accCodeInput.value); });
     accCreateBtn.addEventListener('click', createNewAccountWithNick);
 
-    function isValidUsernameWithAt(val) {
-      if (!val.startsWith('@')) return false;
-      const body = val.slice(1);
-      return /^[A-Za-z0-9_-]{4,}$/.test(body) && /[A-Za-z]/.test(body);
-    }
-    function isRepeatedUsernameBody(val) {
-      const body = val.trim().replace(/^@+/, '').toLowerCase();
-      return body ? new Set(body.split('')).size === 1 : false;
-    }
-    function isForbiddenUsername(val) {
-      return FORBIDDEN_USERNAMES.has(val.trim().replace(/^@+/, '').toLowerCase());
-    }
+    function isValidUsernameWithAt(val) { if (!val.startsWith('@')) return false; const body = val.slice(1); return /^[A-Za-z0-9_-]{4,}$/.test(body) && /[A-Za-z]/.test(body); }
+    function isRepeatedUsernameBody(val) { const body = val.trim().replace(/^@+/, '').toLowerCase(); return body ? new Set(body.split('')).size === 1 : false; }
+    function isForbiddenUsername(val) { return FORBIDDEN_USERNAMES.has(val.trim().replace(/^@+/, '').toLowerCase()); }
 
-    function setSelectedAvatar(id) {
-      updateActiveAcc({ avatarSelected: id });
-      visibleAvatarDeleteIndex = null;
-      renderAvatars();
-      renderAccountsList();
-      upsertProfileToCloud();
-    }
+    function setSelectedAvatar(id) { updateActiveAcc({ avatarSelected: id }); visibleAvatarDeleteIndex = null; renderAvatars(); renderAccountsList(); upsertProfileToCloud(); }
 
     async function releaseUsernameInCloud(oldUsername) {
       if (!sb || !oldUsername) return;
@@ -2309,15 +2405,11 @@
       const username = getCleanOwnUsername();
       if (!username || !isValidUsernameWithAt('@' + username)) return true;
       if (isForbiddenUsername(username) || isRepeatedUsernameBody(username)) return false;
-
       const ownerId = getOwnerId();
       try {
         const { data: existing } = await sb.from('profiles').select('username,owner_id').ilike('username', username).maybeSingle();
         if (existing && existing.owner_id && existing.owner_id !== ownerId) return false;
-        if (previousUsername) {
-          const prevClean = previousUsername.trim().replace(/^@+/, '').toLowerCase();
-          if (prevClean && prevClean !== username) await releaseUsernameInCloud(prevClean);
-        }
+        if (previousUsername) { const prevClean = previousUsername.trim().replace(/^@+/, '').toLowerCase(); if (prevClean && prevClean !== username) await releaseUsernameInCloud(prevClean); }
         const nowIso = new Date().toISOString();
         const { error } = await sb.from('profiles').upsert({
           username, owner_id: ownerId, nickname: getNick(), bio: getBio(), phone: getPhone(),
@@ -2338,21 +2430,16 @@
     function loadLocalBlockedPeers() {
       try { const raw = JSON.parse(localStorage.getItem(accKey('keeper_blocked_peers')) || '[]'); return new Set(Array.isArray(raw) ? raw.map(u => String(u).toLowerCase()) : []); } catch { return new Set(); }
     }
-    function saveLocalBlockedPeers(set) {
-      localStorage.setItem(accKey('keeper_blocked_peers'), JSON.stringify(Array.from(set)));
-    }
+    function saveLocalBlockedPeers(set) { localStorage.setItem(accKey('keeper_blocked_peers'), JSON.stringify(Array.from(set))); }
 
     async function checkBlockState(peerUsername) {
       const peerUser = String(peerUsername || '').replace(/^@+/, '').toLowerCase();
-      const localSet = loadLocalBlockedPeers();
-      let iBlocked = localSet.has(peerUser);
+      let iBlocked = loadLocalBlockedPeers().has(peerUser);
       let blockedMe = false;
-
       const ownUser = getCleanOwnUsername();
       if (sb && ownUser && peerUser) {
         try {
-          const { data } = await sb.from('user_blocks').select('blocker_username,blocked_username')
-            .in('blocker_username', [ownUser, peerUser]).in('blocked_username', [ownUser, peerUser]);
+          const { data } = await sb.from('user_blocks').select('blocker_username,blocked_username').in('blocker_username', [ownUser, peerUser]).in('blocked_username', [ownUser, peerUser]);
           const rows = Array.isArray(data) ? data : [];
           if (rows.some(r => r.blocker_username === ownUser && r.blocked_username === peerUser)) iBlocked = true;
           blockedMe = rows.some(r => r.blocker_username === peerUser && r.blocked_username === ownUser);
@@ -2364,11 +2451,8 @@
     async function setUserBlocked(peerUsername, block) {
       const peerUser = String(peerUsername || '').replace(/^@+/, '').toLowerCase();
       if (!peerUser) return;
-      const set = loadLocalBlockedPeers();
-      if (block) set.add(peerUser);
-      else set.delete(peerUser);
+      const set = loadLocalBlockedPeers(); if (block) set.add(peerUser); else set.delete(peerUser);
       saveLocalBlockedPeers(set);
-
       const ownUser = getCleanOwnUsername();
       if (sb && ownUser) {
         try {
@@ -2384,23 +2468,16 @@
       if (theme === 'light') document.body.classList.add('light-theme');
       else if (theme === 'gray') document.body.classList.add('gray-theme');
       else if (theme === 'blue') document.body.classList.add('blue-theme');
-      themeDarkBtn.classList.toggle('active', theme === 'dark');
-      themeLightBtn.classList.toggle('active', theme === 'light');
-      themeGrayBtn.classList.toggle('active', theme === 'gray');
-      themeBlueBtn.classList.toggle('active', theme === 'blue');
+      themeDarkBtn.classList.toggle('active', theme === 'dark'); themeLightBtn.classList.toggle('active', theme === 'light');
+      themeGrayBtn.classList.toggle('active', theme === 'gray'); themeBlueBtn.classList.toggle('active', theme === 'blue');
     }
 
     function deleteCustomAvatarAt(index) {
       const list = loadCustomAvatars(); if (index < 0 || index >= list.length) return;
       const removedId = 'custom_' + index; list.splice(index, 1);
-      if (visibleAvatarDeleteIndex === index) visibleAvatarDeleteIndex = null;
-      else if (visibleAvatarDeleteIndex !== null && visibleAvatarDeleteIndex > index) visibleAvatarDeleteIndex -= 1;
+      if (visibleAvatarDeleteIndex === index) visibleAvatarDeleteIndex = null; else if (visibleAvatarDeleteIndex !== null && visibleAvatarDeleteIndex > index) visibleAvatarDeleteIndex -= 1;
       let selected = getSelectedAvatar();
-      if (selected === removedId) selected = 'cat';
-      else if (selected.startsWith('custom_')) {
-        const curIdx = Number(selected.replace('custom_', ''));
-        if (curIdx > index) selected = 'custom_' + (curIdx - 1);
-      }
+      if (selected === removedId) selected = 'cat'; else if (selected.startsWith('custom_')) { const curIdx = Number(selected.replace('custom_', '')); if (curIdx > index) selected = 'custom_' + (curIdx - 1); }
       updateActiveAcc({ avatarCustom: list, avatarSelected: selected });
       renderAvatars(); renderAccountsList(); upsertProfileToCloud();
     }
@@ -2411,8 +2488,7 @@
       if (emojiAv) {
         const wrap = document.createElement('div'); wrap.className = 'avatar-wrap dynamic-av-wrap';
         const btn = document.createElement('button'); btn.type = 'button'; btn.className = 'avatar-circle emoji-av' + (selected === 'emoji' ? ' selected' : '');
-        btn.dataset.av = 'emoji'; btn.textContent = emojiAv;
-        btn.addEventListener('click', (e) => { e.stopPropagation(); setSelectedAvatar('emoji'); });
+        btn.dataset.av = 'emoji'; btn.textContent = emojiAv; btn.addEventListener('click', (e) => { e.stopPropagation(); setSelectedAvatar('emoji'); });
         wrap.appendChild(btn); avatarRow.insertBefore(wrap, plusWrap);
       }
       customList.forEach((src, idx) => {
@@ -2423,8 +2499,7 @@
         wrap.appendChild(btn);
         if (visibleAvatarDeleteIndex === idx) {
           const delBtn = document.createElement('button'); delBtn.type = 'button'; delBtn.className = 'del-av-btn'; delBtn.textContent = dict[lang].del;
-          delBtn.addEventListener('click', (e) => { e.stopPropagation(); deleteCustomAvatarAt(idx); });
-          wrap.appendChild(delBtn);
+          delBtn.addEventListener('click', (e) => { e.stopPropagation(); deleteCustomAvatarAt(idx); }); wrap.appendChild(delBtn);
         }
         avatarRow.insertBefore(wrap, plusWrap);
       });
@@ -2457,8 +2532,7 @@
         const img = new Image();
         img.onload = () => {
           const canvas = document.createElement('canvas'); let w = img.width, h = img.height;
-          if (w > h) { if (w > maxSize) { h = Math.round(h * maxSize / w); w = maxSize; } }
-          else { if (h > maxSize) { w = Math.round(w * maxSize / h); h = maxSize; } }
+          if (w > h) { if (w > maxSize) { h = Math.round(h * maxSize / w); w = maxSize; } } else { if (h > maxSize) { w = Math.round(w * maxSize / h); h = maxSize; } }
           canvas.width = w; canvas.height = h; canvas.getContext('2d').drawImage(img, 0, 0, w, h);
           callback(canvas.toDataURL('image/jpeg', 0.72));
         };
@@ -2472,8 +2546,7 @@
       if (loadCustomAvatars().length >= MAX_CUSTOM_AVATARS) { showToast(dict[lang].photoLimit, 2800); return; }
       compressImageToDataUrl(file, 160, (dataUrl) => {
         const cur = loadCustomAvatars(); if (cur.length >= MAX_CUSTOM_AVATARS) { showToast(dict[lang].photoLimit, 2800); return; }
-        cur.push(dataUrl);
-        updateActiveAcc({ avatarCustom: cur, avatarSelected: 'custom_' + (cur.length - 1) });
+        cur.push(dataUrl); updateActiveAcc({ avatarCustom: cur, avatarSelected: 'custom_' + (cur.length - 1) });
         visibleAvatarDeleteIndex = null; renderAvatars(); renderAccountsList(); upsertProfileToCloud();
       });
     });
@@ -2485,18 +2558,13 @@
       usernameDisplay.textContent = username ? (username.startsWith('@') ? username : '@' + username) : t.noUsername;
       bioDisplay.textContent = bio || t.noBio;
       if (phone) { phoneDisplay.textContent = phone; phoneDisplay.classList.remove('hidden'); } else phoneDisplay.classList.add('hidden');
-      nickToggleBtn.textContent = nick ? t.editNick : t.addNick;
-      usernameToggleBtn.textContent = username ? t.editUsername : t.addUsername;
-      bioToggleBtn.textContent = bio ? t.editBio : t.addBio;
-      phoneToggleBtn.textContent = phone ? t.editPhone : t.addPhone;
-      nickInput.placeholder = t.nickPlaceholder; usernameInput.placeholder = t.usernamePlaceholder;
-      bioInput.placeholder = t.bioPlaceholder; phoneInput.placeholder = t.phonePlaceholder;
-      saveNickBtn.textContent = t.save; cancelNickBtn.textContent = t.cancel;
-      saveUsernameBtn.textContent = t.save; cancelUsernameBtn.textContent = t.cancel;
-      saveBioBtn.textContent = t.save; cancelBioBtn.textContent = t.cancel;
-      savePhoneBtn.textContent = t.save; cancelPhoneBtn.textContent = t.cancel;
-      renderAvatars();
-      renderAccountsList();
+      nickToggleBtn.textContent = nick ? t.editNick : t.addNick; usernameToggleBtn.textContent = username ? t.editUsername : t.addUsername;
+      bioToggleBtn.textContent = bio ? t.editBio : t.addBio; phoneToggleBtn.textContent = phone ? t.editPhone : t.addPhone;
+      nickInput.placeholder = t.nickPlaceholder; usernameInput.placeholder = t.usernamePlaceholder; bioInput.placeholder = t.bioPlaceholder; phoneInput.placeholder = t.phonePlaceholder;
+      saveNickBtn.textContent = t.save; cancelNickBtn.textContent = t.cancel; saveUsernameBtn.textContent = t.save; cancelUsernameBtn.textContent = t.cancel;
+      saveBioBtn.textContent = t.save; cancelBioBtn.textContent = t.cancel; savePhoneBtn.textContent = t.save; cancelPhoneBtn.textContent = t.cancel;
+      renderGiftsGrid(myGiftsGrid, getGiftsForUser(getCleanOwnUsername() || getActiveAccId()));
+      renderAvatars(); renderAccountsList();
     }
 
     function isDmChat() { return activeChatId.startsWith('dm_'); }
@@ -2513,6 +2581,10 @@
 
     function renderBlockBanner() {
       if (!isDmChat()) { blockBanner.classList.add('hidden'); return; }
+      if (activeDmPeer && activeDmPeer.deleted) {
+        blockBanner.classList.remove('hidden'); blockBannerText.textContent = 'удаленый аккаунт';
+        unblockBtn.classList.add('hidden'); inputBar.classList.add('hidden'); return;
+      }
       if (currentBlockState.blockedMe) {
         blockBanner.classList.remove('hidden'); blockBannerText.textContent = dict[lang].youAreBlocked;
         unblockBtn.classList.add('hidden'); inputBar.classList.add('hidden');
@@ -2527,45 +2599,28 @@
       document.documentElement.lang = lang;
       pillChats.textContent = t.chats; pillBalance.textContent = t.balance; pillSettings.textContent = t.settings; pillProfile.textContent = t.profile;
       langLabel.textContent = t.langLabel; themeLabel.textContent = t.themeLabel;
-      themeDarkBtn.textContent = t.themeDark; themeLightBtn.textContent = t.themeLight;
-      themeGrayBtn.textContent = t.themeGray; themeBlueBtn.textContent = t.themeBlue;
+      themeDarkBtn.textContent = t.themeDark; themeLightBtn.textContent = t.themeLight; themeGrayBtn.textContent = t.themeGray; themeBlueBtn.textContent = t.themeBlue;
       userSearchInput.placeholder = t.searchPlaceholder; userMessageBtn.textContent = t.writeBtn;
-      userBlockBtn.textContent = currentBlockState.iBlocked ? t.unblockBtn : t.blockBtn;
-      deleteChatBtn.textContent = t.deleteChatBtn; favTitle.textContent = t.fav;
-      msgInput.placeholder = t.placeholder; codeModalTitle.textContent = t.codeTitle;
-      renameModalTitle.textContent = t.renameTitle; codeCancelBtn.textContent = t.cancel;
-      renameSaveBtn.textContent = t.save; renameCancelBtn.textContent = t.cancel;
+      userBlockBtn.textContent = currentBlockState.iBlocked ? t.unblockBtn : t.blockBtn; deleteChatBtn.textContent = t.deleteChatBtn; favTitle.textContent = t.fav;
+      msgInput.placeholder = t.placeholder; codeModalTitle.textContent = t.codeTitle; renameModalTitle.textContent = t.renameTitle;
+      codeCancelBtn.textContent = t.cancel; renameSaveBtn.textContent = t.save; renameCancelBtn.textContent = t.cancel;
       document.querySelectorAll('.lang-btn').forEach(btn => btn.classList.toggle('active', btn.dataset.lang === lang));
-
       const favList = loadMsgs('fav'); favPreview.textContent = favList.length ? favList[favList.length - 1].text : t.noMsgs;
 
       if (currentView === 'chat') {
-        if (isHelpChat()) {
-          headerTitle.textContent = 'помощь KEEPER'; peerProfileBtn.classList.add('hidden');
-          inputBar.classList.toggle('hidden', helpStep !== 'support'); blockBanner.classList.add('hidden');
-        } else if (isDmChat() && activeDmPeer) {
-          headerTitle.textContent = sanitizeNick(activeDmPeer.nickname) || ('@' + activeDmPeer.username);
-          peerProfileBtn.classList.remove('hidden'); renderBlockBanner();
-        } else {
-          headerTitle.textContent = t.fav; peerProfileBtn.classList.add('hidden');
-          inputBar.classList.remove('hidden'); blockBanner.classList.add('hidden');
-        }
+        if (isHelpChat()) { headerTitle.textContent = 'помощь KEEPER'; peerProfileBtn.classList.add('hidden'); inputBar.classList.toggle('hidden', helpStep !== 'support'); blockBanner.classList.add('hidden'); }
+        else if (isDmChat() && activeDmPeer) { headerTitle.textContent = activeDmPeer.deleted ? 'удаленый аккаунт' : (sanitizeNick(activeDmPeer.nickname) || ('@' + activeDmPeer.username)); peerProfileBtn.classList.remove('hidden'); renderBlockBanner(); }
+        else { headerTitle.textContent = t.fav; peerProfileBtn.classList.add('hidden'); inputBar.classList.remove('hidden'); blockBanner.classList.add('hidden'); }
         renameChatBtn.classList.add('hidden');
-      } else if (currentView === 'user') {
-        headerTitle.textContent = t.profile; peerProfileBtn.classList.add('hidden'); renameChatBtn.classList.add('hidden');
-      } else {
-        headerTitle.textContent = 'KEEPER'; peerProfileBtn.classList.add('hidden'); renameChatBtn.classList.add('hidden');
-      }
+      } else if (currentView === 'user') { headerTitle.textContent = t.profile; peerProfileBtn.classList.add('hidden'); renameChatBtn.classList.add('hidden'); }
+      else { headerTitle.textContent = 'KEEPER'; peerProfileBtn.classList.add('hidden'); renameChatBtn.classList.add('hidden'); }
 
       renderProfile(); renderBalance(); renderComposerBanner(); renderDmChatsList();
       if (currentView === 'chat') renderMessages();
       if (currentView === 'quests') renderQuests();
     }
 
-    function stopDmSync() {
-      clearInterval(dmPollTimer); dmPollTimer = null;
-      if (dmChannel && sb) { try { sb.removeChannel(dmChannel); } catch {} dmChannel = null; }
-    }
+    function stopDmSync() { clearInterval(dmPollTimer); dmPollTimer = null; if (dmChannel && sb) { try { sb.removeChannel(dmChannel); } catch {} dmChannel = null; } }
 
     function setView(view, chatId = 'fav') {
       closeAllChatMenus();
@@ -2574,25 +2629,25 @@
       if (view === 'chat') activeChatId = chatId;
 
       pillChats.classList.toggle('active', view === 'chats');
-      pillBalance.classList.toggle('active', view === 'balance' || view === 'quests');
+      pillBalance.classList.toggle('active', view === 'balance' || view === 'quests' || view === 'giftShop');
       pillSettings.classList.toggle('active', view === 'settings');
       pillProfile.classList.toggle('active', view === 'profile');
 
       tabChats.classList.toggle('hidden', view !== 'chats');
       tabBalance.classList.toggle('hidden', view !== 'balance');
       questsScreen.classList.toggle('hidden', view !== 'quests');
+      giftShopScreen.classList.toggle('hidden', view !== 'giftShop');
       tabSettings.classList.toggle('hidden', view !== 'settings');
       tabProfile.classList.toggle('hidden', view !== 'profile');
       userViewScreen.classList.toggle('hidden', view !== 'user');
       chatScreen.classList.toggle('hidden', view !== 'chat');
-      pillBar.classList.toggle('hidden', view === 'chat' || view === 'user' || view === 'quests');
-
+      const hideChrome = view === 'chat' || view === 'user' || view === 'quests' || view === 'giftShop';
+      pillBar.classList.toggle('hidden', hideChrome);
+      headerBadge.classList.toggle('hidden', hideChrome);
+      document.getElementById('versionTag').classList.toggle('hidden', hideChrome);
       backBtn.classList.toggle('hidden', view !== 'chat' && view !== 'user');
-      headerBadge.classList.toggle('hidden', view === 'chat' || view === 'user' || view === 'quests');
-      document.getElementById('versionTag').classList.toggle('hidden', view === 'chat' || view === 'user' || view === 'quests');
 
-      visibleAvatarDeleteIndex = null; activeMsgMenuIndex = null;
-      replyToIndex = null; editingMsgIndex = null; msgInput.value = '';
+      visibleAvatarDeleteIndex = null; activeMsgMenuIndex = null; replyToIndex = null; editingMsgIndex = null; msgInput.value = '';
       if (chatId === 'help') { helpStep = 'menu'; syncSupportTickets(); }
       if (view === 'chat') renderMessages();
       if (view === 'quests') renderQuests();
@@ -2612,11 +2667,12 @@
     async function openUserProfileView(profile) {
       activeViewedUser = profile;
       const t = dict[lang], peerUser = String(profile.username || '').replace(/^@+/, '').toLowerCase(), ownUser = getCleanOwnUsername();
-      currentBlockState = await checkBlockState(peerUser);
+      const deleted = profile.deleted || getDeletedAccountByUsername(peerUser);
+      currentBlockState = deleted ? { iBlocked: false, blockedMe: false } : await checkBlockState(peerUser);
 
-      fillAvatarElement(userViewAvatar, profile.avatar, 'User avatar');
-      userViewNick.innerHTML = ''; userViewNick.appendChild(document.createTextNode(sanitizeNick(profile.nickname) || t.noNick));
-      if (profile.verified) userViewNick.appendChild(createVerifiedBadge());
+      fillAvatarElement(userViewAvatar, deleted ? 'emoji:👻' : profile.avatar, 'User avatar');
+      userViewNick.innerHTML = ''; userViewNick.appendChild(document.createTextNode(deleted ? 'удаленый аккаунт' : (sanitizeNick(profile.nickname) || t.noNick)));
+      if (!deleted && profile.verified) userViewNick.appendChild(createVerifiedBadge());
 
       if (currentBlockState.blockedMe) {
         userViewUsername.classList.add('hidden'); userViewPhone.classList.add('hidden'); userViewBio.classList.add('hidden');
@@ -2626,46 +2682,50 @@
         userViewBio.classList.remove('hidden'); userViewBio.textContent = profile.bio || t.noBio;
       }
 
+      const gifts = deleted && Array.isArray(deleted.gifts) ? deleted.gifts : getGiftsForUser(peerUser);
+      renderGiftsGrid(userViewGiftsGrid, gifts);
+
       const statusInfo = formatLastSeen(profile.last_seen);
-      userViewStatus.className = 'status-line' + (statusInfo.online ? ' online' : ''); userViewStatus.textContent = statusInfo.text;
+      userViewStatus.className = 'status-line' + (!deleted && statusInfo.online ? ' online' : '');
+      userViewStatus.textContent = deleted ? 'удалён' : statusInfo.text;
       const hasChatMsgs = ownUser && peerUser && (loadMsgs('dm_' + getDmKey(ownUser, peerUser)).length > 0);
       deleteChatBtn.classList.toggle('hidden', !hasChatMsgs);
+      userMessageBtn.classList.toggle('hidden', Boolean(deleted));
+      userBlockBtn.classList.toggle('hidden', Boolean(deleted));
       userBlockBtn.textContent = currentBlockState.iBlocked ? t.unblockBtn : t.blockBtn;
       setView('user');
     }
 
     peerProfileBtn.addEventListener('click', async () => {
       if (!activeDmPeer) return;
-      if (sb) {
-        const { data } = await sb.from('profiles').select('username,nickname,bio,phone,avatar,verified,last_seen').eq('username', activeDmPeer.username).maybeSingle();
-        if (data) { openUserProfileView(data); return; }
-      }
+      const deleted = getDeletedAccountByUsername(activeDmPeer.username);
+      if (deleted) { openUserProfileView(deleted); return; }
+      if (sb) { const { data } = await sb.from('profiles').select('username,nickname,bio,phone,avatar,verified,last_seen').eq('username', activeDmPeer.username).maybeSingle(); if (data) { openUserProfileView(data); return; } }
       openUserProfileView(activeDmPeer);
     });
 
     async function syncDmMessagesFromCloud(chatKey, peerUsername) {
       if (!sb || !chatKey) return;
       try {
-        const { data, error } = await sb.from('direct_messages')
-          .select('id,sender_username,recipient_username,text,reactions,reaction_by,created_at')
-          .eq('chat_key', chatKey).order('created_at', { ascending: true }).limit(200);
+        const { data, error } = await sb.from('direct_messages').select('id,sender_username,recipient_username,text,reactions,reaction_by,created_at').eq('chat_key', chatKey).order('created_at', { ascending: true }).limit(200);
         if (error || !Array.isArray(data)) return;
-
         const ownUser = getCleanOwnUsername();
         const normalized = data.map(row => {
           const sender = String(row.sender_username || '').toLowerCase();
-          if (ownUser && sender && sender !== ownUser) {
-            recordReceivedDmForQuests(sender);
-          }
+          if (ownUser && sender && sender !== ownUser) recordReceivedDmForQuests(sender);
+          let rawText = String(row.text || ''), type = 'text', giftImage = '';
+          try {
+            const parsed = JSON.parse(rawText);
+            if (parsed && parsed.__keeper_gift) {
+              type = 'gift_system'; giftImage = parsed.image || BOAR_GIFT_IMG;
+              rawText = sender === ownUser ? `вы купили подарок ${parsed.peerLabel || peerUsername} за 10 алмазов` : `${parsed.senderLabel || sender} подарил вам подарок за 10 алмазов`;
+            }
+          } catch {}
           const rx = normalizeReactions(row.reactions);
           let myReaction = '';
-          if (row.reaction_by && row.reaction_by.startsWith(ownUser + ':')) {
-            const em = row.reaction_by.slice(ownUser.length + 1);
-            if (REACTIONS.includes(em)) myReaction = em;
-          }
-          return { id: row.id, sender, text: String(row.text || ''), edited: false, replyTo: '', reactions: rx, myReaction };
+          if (row.reaction_by && row.reaction_by.startsWith(ownUser + ':')) { const em = row.reaction_by.slice(ownUser.length + 1); if (REACTIONS.includes(em)) myReaction = em; }
+          return { id: row.id, type, giftImage, sender, text: rawText, edited: false, replyTo: '', reactions: rx, myReaction };
         });
-
         const storageId = 'dm_' + chatKey;
         saveMsgs(normalized, storageId);
         if (normalized.length) upsertDmChatMeta({ username: peerUsername }, normalized[normalized.length - 1].text);
@@ -2677,12 +2737,8 @@
       const ownUser = getCleanOwnUsername();
       if (!sb || !ownUser) return;
       try {
-        const { data, error } = await sb.from('direct_messages')
-          .select('chat_key,sender_username,recipient_username,text,created_at')
-          .or(`sender_username.eq.${ownUser},recipient_username.eq.${ownUser}`)
-          .order('created_at', { ascending: false }).limit(100);
+        const { data, error } = await sb.from('direct_messages').select('chat_key,sender_username,recipient_username,text,created_at').or(`sender_username.eq.${ownUser},recipient_username.eq.${ownUser}`).order('created_at', { ascending: false }).limit(100);
         if (error || !Array.isArray(data) || !data.length) return;
-
         const seenPeers = new Map();
         data.forEach(row => {
           const s = String(row.sender_username || '').toLowerCase(), r = String(row.recipient_username || '').toLowerCase();
@@ -2690,14 +2746,15 @@
           const peer = s === ownUser ? r : s;
           if (peer && !seenPeers.has(peer)) seenPeers.set(peer, row.text || '');
         });
-
         for (const [peerUser, lastText] of seenPeers.entries()) {
+          const deleted = getDeletedAccountByUsername(peerUser);
           const { data: prof } = await sb.from('profiles').select('username,nickname,avatar,verified').eq('username', peerUser).maybeSingle();
           upsertDmChatMeta({
             username: peerUser,
-            nickname: prof ? sanitizeNick(prof.nickname) : '',
-            avatar: prof && prof.avatar ? prof.avatar : 'cat',
-            verified: prof ? Boolean(prof.verified) : false
+            nickname: deleted ? 'удаленый аккаунт' : (prof ? sanitizeNick(prof.nickname) : ''),
+            avatar: deleted ? 'emoji:👻' : (prof && prof.avatar ? prof.avatar : 'cat'),
+            verified: deleted ? false : (prof ? Boolean(prof.verified) : false),
+            deleted: Boolean(deleted)
           }, lastText);
           await syncDmMessagesFromCloud(getDmKey(ownUser, peerUser), peerUser);
         }
@@ -2709,12 +2766,7 @@
       try {
         const { data } = await sb.from('support_tickets').select('id,sender_username,sender_nickname,text,created_at').order('created_at', { ascending: true }).limit(50);
         if (!Array.isArray(data)) return;
-        const formatted = data.map(t => ({
-          id: 'ticket_' + t.id,
-          sender: 'bot',
-          text: `Тикет от @${t.sender_username}${t.sender_nickname ? ' (' + t.sender_nickname + ')' : ''}: ${t.text}`,
-          edited: false, replyTo: '', reactions: normalizeReactions(null), myReaction: ''
-        }));
+        const formatted = data.map(t => ({ id: 'ticket_' + t.id, type: 'text', giftImage: '', sender: 'bot', text: `Тикет от @${t.sender_username}${t.sender_nickname ? ' (' + t.sender_nickname + ')' : ''}: ${t.text}`, edited: false, replyTo: '', reactions: normalizeReactions(null), myReaction: '' }));
         saveMsgs(formatted, 'help');
         if (currentView === 'chat' && isHelpChat()) renderMessages();
       } catch {}
@@ -2724,42 +2776,22 @@
       const ownUser = getCleanOwnUsername(), peerUser = String(peer.username || '').replace(/^@+/, '').toLowerCase();
       if (!ownUser) { showToast(dict[lang].needOwnUsername, 2600); return; }
       if (!peerUser) return;
-
-      let fullPeer = {
-        username: peerUser,
-        nickname: sanitizeNick(peer.nickname) || '',
-        avatar: peer.avatar || 'cat',
-        verified: Boolean(peer.verified)
-      };
-      if (sb) {
+      const deleted = getDeletedAccountByUsername(peerUser);
+      let fullPeer = { username: peerUser, nickname: deleted ? 'удаленый аккаунт' : (sanitizeNick(peer.nickname) || ''), avatar: deleted ? 'emoji:👻' : (peer.avatar || 'cat'), verified: deleted ? false : Boolean(peer.verified), deleted: Boolean(deleted) };
+      if (!deleted && sb) {
         const { data: prof } = await sb.from('profiles').select('username,nickname,avatar,verified').eq('username', peerUser).maybeSingle();
-        if (prof) {
-          fullPeer = {
-            username: peerUser,
-            nickname: sanitizeNick(prof.nickname) || fullPeer.nickname,
-            avatar: prof.avatar || fullPeer.avatar,
-            verified: Boolean(prof.verified)
-          };
-        }
+        if (prof) fullPeer = { username: peerUser, nickname: sanitizeNick(prof.nickname) || fullPeer.nickname, avatar: prof.avatar || fullPeer.avatar, verified: Boolean(prof.verified), deleted: false };
       }
       activeDmPeer = fullPeer;
-      currentBlockState = await checkBlockState(peerUser);
-
+      currentBlockState = deleted ? { iBlocked: false, blockedMe: false } : await checkBlockState(peerUser);
       const chatKey = getDmKey(ownUser, peerUser), storageId = 'dm_' + chatKey;
       setView('chat', storageId);
       await syncDmMessagesFromCloud(chatKey, peerUser);
-
       stopDmSync();
-      if (sb) {
-        dmChannel = sb.channel('dm_' + chatKey)
-          .on('postgres_changes', { event: '*', schema: 'public', table: 'direct_messages', filter: 'chat_key=eq.' + chatKey }, () => syncDmMessagesFromCloud(chatKey, peerUser))
-          .subscribe();
+      if (sb && !deleted) {
+        dmChannel = sb.channel('dm_' + chatKey).on('postgres_changes', { event: '*', schema: 'public', table: 'direct_messages', filter: 'chat_key=eq.' + chatKey }, () => syncDmMessagesFromCloud(chatKey, peerUser)).subscribe();
+        dmPollTimer = setInterval(async () => { currentBlockState = await checkBlockState(peerUser); renderBlockBanner(); await syncDmMessagesFromCloud(chatKey, peerUser); }, 3000);
       }
-      dmPollTimer = setInterval(async () => {
-        currentBlockState = await checkBlockState(peerUser);
-        renderBlockBanner();
-        await syncDmMessagesFromCloud(chatKey, peerUser);
-      }, 3000);
     }
 
     function renderSearchError(text) {
@@ -2769,23 +2801,19 @@
 
     function renderUserCards(profiles) {
       userSearchResult.innerHTML = '';
-      if (!profiles || !profiles.length) {
-        const empty = document.createElement('div'); empty.className = 'chat-preview'; empty.textContent = dict[lang].userNotFound;
-        userSearchResult.appendChild(empty); userSearchResult.classList.remove('hidden'); return;
-      }
+      if (!profiles || !profiles.length) { const empty = document.createElement('div'); empty.className = 'chat-preview'; empty.textContent = dict[lang].userNotFound; userSearchResult.appendChild(empty); userSearchResult.classList.remove('hidden'); return; }
       const uniqueMap = new Map();
-      profiles.forEach(p => { const key = String(p.username || '').trim().toLowerCase(); if (key && !uniqueMap.has(key)) uniqueMap.set(key, p); });
-
+      profiles.forEach(p => { const key = String(p.username || p.id || '').trim().toLowerCase(); if (key && !uniqueMap.has(key)) uniqueMap.set(key, p); });
       Array.from(uniqueMap.values()).forEach(profile => {
         const card = document.createElement('div'); card.className = 'search-card';
-        const av = document.createElement('div'); av.className = 'avatar'; fillAvatarElement(av, profile.avatar, 'Avatar');
+        const av = document.createElement('div'); av.className = 'avatar'; fillAvatarElement(av, profile.deleted ? 'emoji:👻' : profile.avatar, 'Avatar');
         const meta = document.createElement('div'); meta.className = 'chat-meta';
         const title = document.createElement('div'); title.className = 'chat-title';
         title.appendChild(document.createTextNode(sanitizeNick(profile.nickname) || dict[lang].noNick));
-        if (profile.verified) title.appendChild(createVerifiedBadge());
-        const uname = document.createElement('div'); uname.className = 'username-display'; uname.style.textAlign = 'left'; uname.textContent = '@' + profile.username;
+        if (!profile.deleted && profile.verified) title.appendChild(createVerifiedBadge());
+        const uname = document.createElement('div'); uname.className = 'username-display'; uname.style.textAlign = 'left'; uname.textContent = profile.username ? '@' + profile.username : '';
         const statusInfo = formatLastSeen(profile.last_seen);
-        const statusEl = document.createElement('div'); statusEl.className = 'status-line' + (statusInfo.online ? ' online' : ''); statusEl.textContent = statusInfo.text;
+        const statusEl = document.createElement('div'); statusEl.className = 'status-line' + (!profile.deleted && statusInfo.online ? ' online' : ''); statusEl.textContent = profile.deleted ? 'удалён' : statusInfo.text;
         const bio = document.createElement('div'); bio.className = 'chat-preview'; bio.style.whiteSpace = 'normal'; bio.textContent = profile.bio || dict[lang].noBio;
         meta.append(title, uname, statusEl, bio); card.append(av, meta);
         card.addEventListener('click', () => openUserProfileView(profile));
@@ -2797,6 +2825,10 @@
     async function searchProfileByUsername(raw) {
       const q = raw.trim().replace(/^@+/, '').toLowerCase();
       if (!q) { userSearchResult.classList.add('hidden'); userSearchResult.innerHTML = ''; return; }
+      if (hasManagerAccess() && (q === 'все удаленые' || q === 'все удалённые')) {
+        renderUserCards(loadDeletedAccounts());
+        return;
+      }
       if (!sb) { renderSearchError('Ошибка: Supabase SDK не загрузился'); return; }
       try {
         if (hasManagerAccess() && (q === 'все' || q === 'all')) {
@@ -2807,60 +2839,39 @@
         }
         const { data, error } = await sb.from('profiles').select('username,nickname,bio,phone,avatar,verified,last_seen').ilike('username', q + '%').limit(20);
         if (error) { renderSearchError('Ошибка базы: ' + error.message); return; }
-        const sorted = (data || []).sort((a, b) => {
-          const au = String(a.username || '').toLowerCase(), bu = String(b.username || '').toLowerCase();
-          if (au === q) return -1; if (bu === q) return 1; return au.localeCompare(bu);
-        });
+        const sorted = (data || []).sort((a, b) => { const au = String(a.username || '').toLowerCase(), bu = String(b.username || '').toLowerCase(); if (au === q) return -1; if (bu === q) return 1; return au.localeCompare(bu); });
         renderUserCards(sorted);
       } catch (e) { renderSearchError('Сбой: ' + (e && e.message ? e.message : e)); }
     }
 
     userSearchInput.addEventListener('input', () => { clearTimeout(searchTimer); searchTimer = setTimeout(() => searchProfileByUsername(userSearchInput.value), 200); });
-    userMessageBtn.addEventListener('click', () => { if (activeViewedUser) openDirectChat(activeViewedUser); });
+    userMessageBtn.addEventListener('click', () => { if (activeViewedUser && !activeViewedUser.deleted) openDirectChat(activeViewedUser); });
 
     userBlockBtn.addEventListener('click', async () => {
       if (!activeViewedUser) return;
       const peerUser = String(activeViewedUser.username || '').replace(/^@+/, '').toLowerCase();
       if (!peerUser) return;
       const nextBlock = !currentBlockState.iBlocked;
-      await setUserBlocked(peerUser, nextBlock);
-      currentBlockState.iBlocked = nextBlock;
+      await setUserBlocked(peerUser, nextBlock); currentBlockState.iBlocked = nextBlock;
       userBlockBtn.textContent = currentBlockState.iBlocked ? dict[lang].unblockBtn : dict[lang].blockBtn;
       showToast(currentBlockState.iBlocked ? dict[lang].youBlocked : dict[lang].unblockBtn, 2000);
     });
 
-    unblockBtn.addEventListener('click', async () => {
-      if (!activeDmPeer) return;
-      await setUserBlocked(activeDmPeer.username, false);
-      currentBlockState.iBlocked = false;
-      renderBlockBanner();
-    });
+    unblockBtn.addEventListener('click', async () => { if (!activeDmPeer) return; await setUserBlocked(activeDmPeer.username, false); currentBlockState.iBlocked = false; renderBlockBanner(); });
 
     deleteChatBtn.addEventListener('click', async () => {
       if (!activeViewedUser) return;
-      const ownUser = getCleanOwnUsername();
-      const peerUser = String(activeViewedUser.username || '').replace(/^@+/, '').toLowerCase();
-      if (sb && ownUser && peerUser) {
-        await sb.from('direct_messages').delete().eq('chat_key', getDmKey(ownUser, peerUser));
-      }
-      removeDmChatMeta(peerUser);
-      deleteChatBtn.classList.add('hidden');
-      showToast(dict[lang].deleteChatBtn, 1800);
-      setView('chats');
+      const ownUser = getCleanOwnUsername(), peerUser = String(activeViewedUser.username || '').replace(/^@+/, '').toLowerCase();
+      if (sb && ownUser && peerUser) await sb.from('direct_messages').delete().eq('chat_key', getDmKey(ownUser, peerUser));
+      removeDmChatMeta(peerUser); deleteChatBtn.classList.add('hidden'); showToast(dict[lang].deleteChatBtn, 1800); setView('chats');
     });
 
     function fallbackCopy(text) {
-      try {
-        const ta = document.createElement('textarea'); ta.value = text; ta.setAttribute('readonly', '');
-        ta.style.position = 'fixed'; ta.style.top = '-9999px'; ta.style.left = '-9999px';
-        document.body.appendChild(ta); ta.focus(); ta.select(); ta.setSelectionRange(0, ta.value.length);
-        const ok = document.execCommand('copy'); document.body.removeChild(ta); return ok;
-      } catch { return false; }
+      try { const ta = document.createElement('textarea'); ta.value = text; ta.setAttribute('readonly', ''); ta.style.position = 'fixed'; ta.style.top = '-9999px'; document.body.appendChild(ta); ta.focus(); ta.select(); const ok = document.execCommand('copy'); document.body.removeChild(ta); return ok; } catch { return false; }
     }
     async function copyText(text) {
       let ok = false;
-      if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') { try { await navigator.clipboard.writeText(text); ok = true; } catch { ok = fallbackCopy(text); } }
-      else ok = fallbackCopy(text);
+      if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') { try { await navigator.clipboard.writeText(text); ok = true; } catch { ok = fallbackCopy(text); } } else ok = fallbackCopy(text);
       showToast(ok ? dict[lang].copied : dict[lang].copyFail, 1500);
     }
 
@@ -2870,7 +2881,6 @@
       if (msg.myReaction === emoji) { rx[emoji] = Math.max(0, (rx[emoji] || 0) - 1); msg.myReaction = ''; }
       else { if (msg.myReaction) rx[msg.myReaction] = Math.max(0, (rx[msg.myReaction] || 0) - 1); msg.myReaction = emoji; rx[emoji] = (rx[emoji] || 0) + 1; }
       msg.reactions = rx; saveMsgs(list, activeChatId); renderMessages();
-
       if (isDmChat() && sb && msg.id != null) {
         const ownUser = getCleanOwnUsername();
         const reactionBy = msg.myReaction ? (ownUser + ':' + msg.myReaction) : '';
@@ -2881,24 +2891,17 @@
 
     function renderHelpChat() {
       messagesEl.innerHTML = '';
-      const addBotMsg = (text) => {
-        const wrap = document.createElement('div'); wrap.className = 'msg-wrap peer';
-        const bubble = document.createElement('div'); bubble.className = 'msg peer'; bubble.textContent = text;
-        wrap.appendChild(bubble); messagesEl.appendChild(wrap);
-      };
+      const addBotMsg = (text) => { const wrap = document.createElement('div'); wrap.className = 'msg-wrap peer'; const bubble = document.createElement('div'); bubble.className = 'msg peer'; bubble.textContent = text; wrap.appendChild(bubble); messagesEl.appendChild(wrap); };
       addBotMsg('привет, выбери проблему снизу');
       if (helpStep === 'menu') {
         const row = document.createElement('div'); row.className = 'help-buttons-row';
-        const b1 = document.createElement('button'); b1.type = 'button'; b1.className = 'help-btn'; b1.textContent = 'ограничение';
-        b1.addEventListener('click', () => { helpStep = 'restriction'; applyLang(); });
-        const b2 = document.createElement('button'); b2.type = 'button'; b2.className = 'help-btn'; b2.textContent = 'тех поддержка';
-        b2.addEventListener('click', () => { helpStep = 'support'; applyLang(); msgInput.focus(); });
+        const b1 = document.createElement('button'); b1.type = 'button'; b1.className = 'help-btn'; b1.textContent = 'ограничение'; b1.addEventListener('click', () => { helpStep = 'restriction'; applyLang(); });
+        const b2 = document.createElement('button'); b2.type = 'button'; b2.className = 'help-btn'; b2.textContent = 'тех поддержка'; b2.addEventListener('click', () => { helpStep = 'support'; applyLang(); msgInput.focus(); });
         row.append(b1, b2); messagesEl.appendChild(row);
       } else {
         addBotMsg(helpStep === 'restriction' ? 'у вас нету ограничения' : 'напишите в чат проблему, вам ответят в течении 24 часов');
         const row = document.createElement('div'); row.className = 'help-buttons-row';
-        const cancelB = document.createElement('button'); cancelB.type = 'button'; cancelB.className = 'help-btn cancel'; cancelB.textContent = 'отменить';
-        cancelB.addEventListener('click', () => { helpStep = 'menu'; applyLang(); });
+        const cancelB = document.createElement('button'); cancelB.type = 'button'; cancelB.className = 'help-btn cancel'; cancelB.textContent = 'отменить'; cancelB.addEventListener('click', () => { helpStep = 'menu'; applyLang(); });
         row.appendChild(cancelB); messagesEl.appendChild(row);
       }
       if (hasManagerAccess()) loadMsgs('help').forEach(tMsg => addBotMsg(tMsg.text));
@@ -2910,13 +2913,16 @@
       const t = dict[lang], dmMode = isDmChat(), allowManage = canManageLocalChat(), ownUser = getCleanOwnUsername();
       const list = loadMsgs(activeChatId); messagesEl.innerHTML = '';
 
-      if (!list.length) {
-        const empty = document.createElement('div'); empty.className = 'empty';
-        empty.textContent = dmMode ? t.dmEmpty : t.emptyHint;
-        messagesEl.appendChild(empty); return;
-      }
+      if (!list.length) { const empty = document.createElement('div'); empty.className = 'empty'; empty.textContent = dmMode ? t.dmEmpty : t.emptyHint; messagesEl.appendChild(empty); return; }
 
       list.forEach((msg, idx) => {
+        if (msg.type === 'gift_system') {
+          const box = document.createElement('div'); box.className = 'system-gift-msg';
+          const img = document.createElement('img'); img.className = 'system-gift-img'; img.src = msg.giftImage || BOAR_GIFT_IMG; img.alt = 'Кабан';
+          const txt = document.createElement('div'); txt.textContent = msg.text;
+          box.append(img, txt); messagesEl.appendChild(box);
+          return;
+        }
         const isPeer = dmMode && msg.sender && ownUser && msg.sender !== ownUser;
         const wrap = document.createElement('div'); wrap.className = 'msg-wrap' + (isPeer ? ' peer' : '');
         const bubble = document.createElement('div'); bubble.className = 'msg' + (isPeer ? ' peer' : '') + (activeMsgMenuIndex === idx ? ' selected' : '');
@@ -2931,40 +2937,29 @@
           const bar = document.createElement('div'); bar.className = 'reactions-bar';
           activeChips.forEach(emoji => {
             const chip = document.createElement('button'); chip.type = 'button'; chip.className = 'reaction-chip' + (msg.myReaction === emoji ? ' active' : '');
-            chip.textContent = emoji + ' ' + rx[emoji];
-            chip.addEventListener('click', (e) => { e.stopPropagation(); toggleReaction(idx, emoji); });
-            bar.appendChild(chip);
+            chip.textContent = emoji + ' ' + rx[emoji]; chip.addEventListener('click', (e) => { e.stopPropagation(); toggleReaction(idx, emoji); }); bar.appendChild(chip);
           });
           wrap.appendChild(bar);
         }
 
         if (activeMsgMenuIndex === idx) {
           const picker = document.createElement('div'); picker.className = 'reaction-picker'; picker.addEventListener('click', e => e.stopPropagation());
-          REACTIONS.forEach(emoji => {
-            const rBtn = document.createElement('button'); rBtn.type = 'button'; rBtn.className = 'reaction-btn' + (msg.myReaction === emoji ? ' active' : ''); rBtn.textContent = emoji;
-            rBtn.addEventListener('click', () => { toggleReaction(idx, emoji); activeMsgMenuIndex = null; renderMessages(); });
-            picker.appendChild(rBtn);
-          });
+          REACTIONS.forEach(emoji => { const rBtn = document.createElement('button'); rBtn.type = 'button'; rBtn.className = 'reaction-btn' + (msg.myReaction === emoji ? ' active' : ''); rBtn.textContent = emoji; rBtn.addEventListener('click', () => { toggleReaction(idx, emoji); activeMsgMenuIndex = null; renderMessages(); }); picker.appendChild(rBtn); });
           wrap.appendChild(picker);
 
           const actions = document.createElement('div'); actions.className = 'msg-actions'; actions.addEventListener('click', e => e.stopPropagation());
-          const copyBtn = document.createElement('button'); copyBtn.type = 'button'; copyBtn.className = 'msg-act-btn'; copyBtn.textContent = t.copy;
-          copyBtn.addEventListener('click', async () => { await copyText(msg.text); activeMsgMenuIndex = null; renderMessages(); });
+          const copyBtn = document.createElement('button'); copyBtn.type = 'button'; copyBtn.className = 'msg-act-btn'; copyBtn.textContent = t.copy; copyBtn.addEventListener('click', async () => { await copyText(msg.text); activeMsgMenuIndex = null; renderMessages(); });
           actions.appendChild(copyBtn);
 
           if (allowManage) {
-            const replyBtn = document.createElement('button'); replyBtn.type = 'button'; replyBtn.className = 'msg-act-btn'; replyBtn.textContent = t.reply;
-            replyBtn.addEventListener('click', () => { editingMsgIndex = null; replyToIndex = idx; activeMsgMenuIndex = null; renderComposerBanner(); renderMessages(); msgInput.focus(); });
+            const replyBtn = document.createElement('button'); replyBtn.type = 'button'; replyBtn.className = 'msg-act-btn'; replyBtn.textContent = t.reply; replyBtn.addEventListener('click', () => { editingMsgIndex = null; replyToIndex = idx; activeMsgMenuIndex = null; renderComposerBanner(); renderMessages(); msgInput.focus(); });
             actions.appendChild(replyBtn);
-
             if (!isPeer) {
               const delBtn = document.createElement('button'); delBtn.type = 'button'; delBtn.className = 'msg-act-btn danger'; delBtn.textContent = t.del;
               delBtn.addEventListener('click', async () => {
                 if (dmMode && sb && msg.id != null) await sb.from('direct_messages').delete().eq('id', msg.id);
-                const next = loadMsgs(activeChatId); next.splice(idx, 1); saveMsgs(next, activeChatId);
-                activeMsgMenuIndex = null;
-                if (editingMsgIndex === idx) { editingMsgIndex = null; msgInput.value = ''; }
-                if (replyToIndex === idx) replyToIndex = null;
+                const next = loadMsgs(activeChatId); next.splice(idx, 1); saveMsgs(next, activeChatId); activeMsgMenuIndex = null;
+                if (editingMsgIndex === idx) { editingMsgIndex = null; msgInput.value = ''; } if (replyToIndex === idx) replyToIndex = null;
                 renderMessages(); applyLang();
               });
               const editBtn = document.createElement('button'); editBtn.type = 'button'; editBtn.className = 'msg-act-btn'; editBtn.textContent = t.edit;
@@ -2992,16 +2987,13 @@
     function submitCodeModal() {
       const code = codeInput.value.trim(); closeCodeModal();
       if (code === MANAGER_CODE) {
-        updateActiveAcc({ verified: true });
-        renderAccountsList();
-        showToast(dict[lang].managerGranted, 2500);
+        updateActiveAcc({ verified: true }); renderAccountsList(); showToast(dict[lang].managerGranted, 2500);
         applyLang(); upsertProfileToCloud(); syncSupportTickets();
         if (userSearchInput.value.trim()) searchProfileByUsername(userSearchInput.value);
       }
     }
     codeModalCard.addEventListener('click', e => e.stopPropagation());
-    codeModal.addEventListener('click', closeCodeModal); codeCancelBtn.addEventListener('click', closeCodeModal);
-    codeSubmitBtn.addEventListener('click', submitCodeModal); codeInput.addEventListener('keydown', e => { if (e.key === 'Enter') submitCodeModal(); });
+    codeModal.addEventListener('click', closeCodeModal); codeCancelBtn.addEventListener('click', closeCodeModal); codeSubmitBtn.addEventListener('click', submitCodeModal); codeInput.addEventListener('keydown', e => { if (e.key === 'Enter') submitCodeModal(); });
 
     function closeRenameModal() { renameModal.classList.add('hidden'); }
     renameModalCard.addEventListener('click', e => e.stopPropagation());
@@ -3012,11 +3004,11 @@
     pillBalance.addEventListener('click', () => setView('balance'));
     openQuestsBtn.addEventListener('click', () => setView('quests'));
     questsBackBtn.addEventListener('click', () => setView('balance'));
+    openGiftShopBtn.addEventListener('click', () => setView('giftShop'));
+    giftShopBackBtn.addEventListener('click', () => setView('balance'));
     pillSettings.addEventListener('click', () => setView('settings'));
     pillProfile.addEventListener('click', () => setView('profile'));
-    document.querySelectorAll('[data-balance-stub="1"]').forEach(btn => {
-      btn.addEventListener('click', () => showToast('скоро эта кнопка будет доступна', 2000));
-    });
+    document.querySelectorAll('[data-balance-stub="1"]').forEach(btn => btn.addEventListener('click', () => showToast('скоро эта кнопка будет доступна', 2000)));
     openFavEl.addEventListener('click', () => setView('chat', 'fav'));
     openHelpEl.addEventListener('click', () => setView('chat', 'help'));
     backBtn.addEventListener('click', () => setView('chats'));
@@ -3066,71 +3058,52 @@
     savePhoneBtn.addEventListener('click', savePhone); phoneInput.addEventListener('keydown', e => { if (e.key === 'Enter') savePhone(); });
 
     async function sendMsg() {
-      const text = msgInput.value.trim();
-      if (!text) return;
-
+      const text = msgInput.value.trim(); if (!text) return;
       if (isHelpChat()) {
         if (helpStep !== 'support') return;
         const ownUser = getCleanOwnUsername() || 'anonymous';
         if (sb) await sb.from('support_tickets').insert({ sender_username: ownUser, sender_nickname: getNick(), text });
-        msgInput.value = ''; showToast('Отправлено в техподдержку', 2000); syncSupportTickets();
-        return;
+        msgInput.value = ''; showToast('Отправлено в техподдержку', 2000); syncSupportTickets(); return;
       }
-
       if (isDmChat() && activeDmPeer) {
-        const ownUser = getCleanOwnUsername();
-        if (!ownUser) { showToast(dict[lang].needOwnUsername, 2600); return; }
-        const blockNow = await checkBlockState(activeDmPeer.username);
-        currentBlockState = blockNow; renderBlockBanner();
+        if (activeDmPeer.deleted) { showToast('удаленый аккаунт', 2000); return; }
+        const ownUser = getCleanOwnUsername(); if (!ownUser) { showToast(dict[lang].needOwnUsername, 2600); return; }
+        const blockNow = await checkBlockState(activeDmPeer.username); currentBlockState = blockNow; renderBlockBanner();
         if (blockNow.iBlocked || blockNow.blockedMe) return;
-
         const list = loadMsgs(activeChatId);
         const replyQuote = (replyToIndex !== null && list[replyToIndex]) ? list[replyToIndex].text : '';
         const payloadText = replyQuote ? `↩ ${replyQuote}\n${text}` : text;
-
         if (!sb) { showToast('Нет Supabase SDK', 2500); return; }
         if (editingMsgIndex !== null && list[editingMsgIndex] && list[editingMsgIndex].id != null) {
           const { error } = await sb.from('direct_messages').update({ text: payloadText }).eq('id', list[editingMsgIndex].id);
           if (error) { showToast('Edit err: ' + error.message, 3500); return; }
           editingMsgIndex = null; replyToIndex = null; msgInput.value = ''; renderComposerBanner();
-          const chatKey = getDmKey(ownUser, activeDmPeer.username);
-          await syncDmMessagesFromCloud(chatKey, activeDmPeer.username);
-          return;
+          await syncDmMessagesFromCloud(getDmKey(ownUser, activeDmPeer.username), activeDmPeer.username); return;
         }
-
         const chatKey = getDmKey(ownUser, activeDmPeer.username);
         const { error } = await sb.from('direct_messages').insert({ chat_key: chatKey, sender_username: ownUser, recipient_username: activeDmPeer.username, text: payloadText });
         if (error) { showToast('DM err: ' + error.message, 3500); return; }
         recordSentDmForQuests(activeDmPeer.username);
-        replyToIndex = null; msgInput.value = ''; renderComposerBanner();
-        upsertDmChatMeta(activeDmPeer, text);
-        await syncDmMessagesFromCloud(chatKey, activeDmPeer.username);
-        return;
+        replyToIndex = null; msgInput.value = ''; renderComposerBanner(); upsertDmChatMeta(activeDmPeer, text);
+        await syncDmMessagesFromCloud(chatKey, activeDmPeer.username); return;
       }
-
       const list = loadMsgs(activeChatId);
       if (editingMsgIndex !== null && list[editingMsgIndex]) {
         const target = list[editingMsgIndex]; target.text = text; target.edited = true; editingMsgIndex = null;
         saveMsgs(list, activeChatId); msgInput.value = ''; renderComposerBanner(); renderMessages(); applyLang(); return;
       }
       const replyQuote = (replyToIndex !== null && list[replyToIndex]) ? list[replyToIndex].text : '';
-      list.push({ id: null, text, sender: '', edited: false, replyTo: replyQuote, reactions: normalizeReactions(null), myReaction: '' });
+      list.push({ id: null, type: 'text', giftImage: '', text, sender: '', edited: false, replyTo: replyQuote, reactions: normalizeReactions(null), myReaction: '' });
       replyToIndex = null; saveMsgs(list, activeChatId); msgInput.value = ''; renderComposerBanner(); renderMessages(); applyLang();
     }
 
     sendBtn.addEventListener('click', sendMsg);
     msgInput.addEventListener('keydown', e => { if (e.key === 'Enter') sendMsg(); });
 
-    loadAccounts();
-    applyTheme();
-    applyLang();
-    renderBalance();
-    renderDmChatsList();
+    loadAccounts(); applyTheme(); applyLang(); renderBalance(); renderDmChatsList();
     upsertProfileToCloud().then(() => { syncIncomingChatsFromCloud(); syncSupportTickets(); });
     setInterval(() => { touchLastSeen(); syncIncomingChatsFromCloud(); syncSupportTickets(); }, 15000);
-    document.addEventListener('visibilitychange', () => {
-      if (!document.hidden) { touchLastSeen(); syncIncomingChatsFromCloud(); syncSupportTickets(); }
-    });
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) { touchLastSeen(); syncIncomingChatsFromCloud(); syncSupportTickets(); } });
   </script>
 </body>
 </html>
