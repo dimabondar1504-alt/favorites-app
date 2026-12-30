@@ -331,16 +331,8 @@
       padding: 26px 20px;
       text-align: center;
     }
-    .balance-amount {
-      font-size: 38px;
-      font-weight: 800;
-      line-height: 1.1;
-    }
-    .balance-sub {
-      margin-top: 8px;
-      color: var(--muted);
-      font-size: 14px;
-    }
+    .balance-amount { font-size: 38px; font-weight: 800; line-height: 1.1; }
+    .balance-sub { margin-top: 8px; color: var(--muted); font-size: 14px; }
     .balance-grid {
       width: 100%;
       display: grid;
@@ -356,6 +348,14 @@
       font-size: 15px;
       font-weight: 700;
       cursor: pointer;
+    }
+    .balance-action-btn.premium {
+      border-color: #f59e0b;
+      background: linear-gradient(135deg, rgba(245, 158, 11, 0.18), var(--panel));
+    }
+    .balance-action-btn.gift-diamonds {
+      border-color: #38bdf8;
+      background: linear-gradient(135deg, rgba(56, 189, 248, 0.16), var(--panel));
     }
     .balance-action-btn:active { background: var(--accent); color: #fff; }
     .balance-shop-stack {
@@ -375,24 +375,20 @@
       margin: 0 auto;
       position: relative;
     }
-    .quests-top-title {
-      font-size: 22px;
-      font-weight: 800;
-      text-align: center;
-    }
-    .quests-sub-heading {
-      font-size: 15px;
-      font-weight: 700;
-      color: var(--muted);
-      text-align: center;
-      margin-top: -4px;
-    }
+    .quests-top-title { font-size: 22px; font-weight: 800; text-align: center; }
+    .quests-sub-heading { font-size: 15px; font-weight: 700; color: var(--muted); text-align: center; margin-top: -4px; }
     .quests-center-list {
       flex: 1;
       display: flex;
       flex-direction: column;
       justify-content: center;
       gap: 14px;
+    }
+    .shop-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+      width: 100%;
     }
     .quest-card {
       background: var(--panel);
@@ -403,23 +399,9 @@
       flex-direction: column;
       gap: 10px;
     }
-    .quest-title {
-      font-size: 15px;
-      font-weight: 700;
-      line-height: 1.35;
-    }
-    .quest-meta {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      font-size: 13px;
-      color: var(--muted);
-      font-weight: 600;
-    }
-    .quest-reward {
-      color: #38bdf8;
-      font-weight: 700;
-    }
+    .quest-title { font-size: 15px; font-weight: 700; line-height: 1.35; }
+    .quest-meta { display: flex; align-items: center; justify-content: space-between; font-size: 13px; color: var(--muted); font-weight: 600; }
+    .quest-reward { color: #38bdf8; font-weight: 700; }
     .quest-claim-btn {
       width: 100%;
       padding: 12px 14px;
@@ -454,29 +436,52 @@
       box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
     }
     .gift-shop-card {
+      position: relative;
       background: var(--panel);
       border: 1px solid var(--border);
       border-radius: 22px;
-      padding: 20px;
+      padding: 18px 14px;
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 12px;
+      gap: 10px;
       cursor: pointer;
       transition: transform 0.12s ease, border-color 0.12s ease;
     }
     .gift-shop-card:hover { border-color: var(--accent-hover); }
     .gift-shop-card:active { transform: scale(0.98); }
+    .gift-shop-card.sold-out {
+      opacity: 0.72;
+      border-color: #ef4444;
+    }
+    .gift-edition-badge {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      font-size: 11px;
+      font-weight: 800;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: rgba(56, 189, 248, 0.18);
+      border: 1px solid #38bdf8;
+      color: #e0f2fe;
+    }
+    .gift-edition-badge.sold-out {
+      background: rgba(239, 68, 68, 0.22);
+      border-color: #ef4444;
+      color: #fecaca;
+    }
     .gift-shop-img {
-      width: 140px;
-      height: 140px;
+      width: 116px;
+      height: 116px;
       object-fit: contain;
-      border-radius: 20px;
+      border-radius: 18px;
       background: var(--bg);
       padding: 8px;
     }
-    .gift-shop-name { font-size: 18px; font-weight: 800; }
-    .gift-shop-price { font-size: 15px; font-weight: 700; color: #38bdf8; }
+    .gift-shop-name { font-size: 16px; font-weight: 800; text-align: center; }
+    .gift-shop-price { font-size: 14px; font-weight: 700; color: #38bdf8; }
+    .gift-shop-sub { font-size: 11px; color: var(--muted); text-align: center; }
     .gifts-section {
       width: 100%;
       max-width: 420px;
@@ -488,11 +493,7 @@
       gap: 10px;
     }
     .gifts-heading { font-size: 15px; font-weight: 700; text-align: center; }
-    .gifts-grid {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 10px;
-    }
+    .gifts-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
     .gift-item-card {
       background: var(--panel);
       border: 1px solid var(--border);
@@ -511,7 +512,7 @@
       display: flex;
       flex-direction: column;
       gap: 8px;
-      max-height: 280px;
+      max-height: 240px;
       overflow-y: auto;
     }
     .recipient-btn {
@@ -545,10 +546,10 @@
       font-weight: 700;
     }
     .system-gift-img { width: 92px; height: 92px; object-fit: contain; }
-    .account-card-wrap {
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
+    .account-card-wrap { display: flex; flex-direction: column; gap: 6px; }
+    .account-card.selected-for-delete {
+      border-color: #ef4444;
+      box-shadow: 0 0 0 2px rgba(239, 68, 68, 0.75);
     }
     .account-delete-btn {
       width: 100%;
@@ -572,14 +573,7 @@
       gap: 24px;
       background: var(--bg);
     }
-    .user-view-top {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 12px;
-      width: 100%;
-      max-width: 380px;
-    }
+    .user-view-top { display: flex; flex-direction: column; align-items: center; gap: 12px; width: 100%; max-width: 380px; }
     .user-view-avatar {
       width: 120px;
       height: 120px;
@@ -592,13 +586,7 @@
       font-size: 56px;
       overflow: hidden;
     }
-    .user-view-actions {
-      width: 100%;
-      max-width: 380px;
-      display: flex;
-      gap: 10px;
-      flex-wrap: wrap;
-    }
+    .user-view-actions { width: 100%; max-width: 380px; display: flex; gap: 10px; flex-wrap: wrap; }
     .user-action-btn {
       flex: 1 1 45%;
       padding: 13px 14px;
@@ -610,23 +598,10 @@
       font-weight: 600;
       cursor: pointer;
     }
-    .user-action-btn.danger {
-      border-color: #dc2626;
-      background: #7f1d1d;
-      color: #fecaca;
-    }
-    .settings-box {
-      padding: 16px;
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-    }
+    .user-action-btn.danger { border-color: #dc2626; background: #7f1d1d; color: #fecaca; }
+    .settings-box { padding: 16px; display: flex; flex-direction: column; gap: 12px; }
     .section-label { font-size: 13px; color: var(--muted); font-weight: 600; }
-    .lang-grid, .theme-grid {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 10px;
-    }
+    .lang-grid, .theme-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
     .lang-btn, .theme-btn {
       padding: 13px 14px;
       border-radius: 16px;
@@ -638,18 +613,8 @@
       cursor: pointer;
       text-align: center;
     }
-    .lang-btn.active, .theme-btn.active {
-      border-color: var(--accent-hover);
-      background: var(--accent);
-      color: #fff;
-    }
-    .profile-box {
-      padding: 24px 16px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 14px;
-    }
+    .lang-btn.active, .theme-btn.active { border-color: var(--accent-hover); background: var(--accent); color: #fff; }
+    .profile-box { padding: 24px 16px; display: flex; flex-direction: column; align-items: center; gap: 14px; }
     .accounts-section {
       width: 100%;
       max-width: 420px;
@@ -673,6 +638,7 @@
       cursor: pointer;
       user-select: none;
       -webkit-user-select: none;
+      transition: border-color 0.12s ease, box-shadow 0.12s ease;
     }
     .account-card.active { border-color: var(--accent-hover); box-shadow: 0 0 0 1px var(--accent-hover); }
     .account-badge {
@@ -684,14 +650,7 @@
       font-weight: 700;
       flex-shrink: 0;
     }
-    .avatar-row {
-      display: flex;
-      align-items: flex-start;
-      justify-content: center;
-      gap: 12px;
-      flex-wrap: wrap;
-      max-width: 440px;
-    }
+    .avatar-row { display: flex; align-items: flex-start; justify-content: center; gap: 12px; flex-wrap: wrap; max-width: 440px; }
     .avatar-wrap { display: flex; flex-direction: column; align-items: center; gap: 6px; }
     .avatar-circle {
       width: 72px;
@@ -711,73 +670,19 @@
       transition: transform 0.12s ease, border-color 0.12s ease;
     }
     .avatar-circle:active { transform: scale(0.96); }
-    .avatar-circle.more-av {
-      background: #334155;
-      color: #f8fafc;
-      font-size: 12px;
-      font-weight: 700;
-      line-height: 1.15;
-      text-align: center;
-      padding: 6px;
-    }
+    .avatar-circle.more-av { background: #334155; color: #f8fafc; font-size: 12px; font-weight: 700; line-height: 1.15; text-align: center; padding: 6px; }
     .avatar-circle.emoji-av { background: #e2e8f0; color: #0f172a; }
     .avatar-circle.cat-av { background: #fde68a; }
     .avatar-circle.dog-av { background: #bae6fd; }
-    .avatar-circle.plus-av {
-      background: #cbd5e1;
-      color: #0f172a;
-      font-size: 36px;
-      font-weight: 700;
-      border-color: #94a3b8;
-    }
+    .avatar-circle.plus-av { background: #cbd5e1; color: #0f172a; font-size: 36px; font-weight: 700; border-color: #94a3b8; }
     .avatar-circle.selected { border-color: #000000; box-shadow: 0 0 0 2px var(--ring); }
     .avatar-circle img { width: 100%; height: 100%; object-fit: cover; display: block; pointer-events: none; }
-    .del-av-btn {
-      padding: 4px 10px;
-      border-radius: 10px;
-      border: none;
-      background: #dc2626;
-      color: #fff;
-      font-size: 12px;
-      font-weight: 600;
-      cursor: pointer;
-    }
-    .emoji-picker-grid {
-      display: grid;
-      grid-template-columns: repeat(6, 1fr);
-      gap: 8px;
-      max-height: 260px;
-      overflow-y: auto;
-    }
-    .emoji-pick-btn {
-      font-size: 24px;
-      padding: 8px 4px;
-      border-radius: 12px;
-      border: 1px solid var(--border);
-      background: var(--bg);
-      cursor: pointer;
-      line-height: 1;
-    }
-    .nick-display {
-      font-size: 20px;
-      font-weight: 700;
-      color: var(--text);
-      min-height: 26px;
-      text-align: center;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
+    .del-av-btn { padding: 4px 10px; border-radius: 10px; border: none; background: #dc2626; color: #fff; font-size: 12px; font-weight: 600; cursor: pointer; }
+    .emoji-picker-grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; max-height: 260px; overflow-y: auto; }
+    .emoji-pick-btn { font-size: 24px; padding: 8px 4px; border-radius: 12px; border: 1px solid var(--border); background: var(--bg); cursor: pointer; line-height: 1; }
+    .nick-display { font-size: 20px; font-weight: 700; color: var(--text); min-height: 26px; text-align: center; display: flex; align-items: center; justify-content: center; }
     .username-display { font-size: 14px; font-weight: 600; color: var(--accent-hover); text-align: center; }
-    .bio-display {
-      font-size: 14px;
-      color: var(--muted);
-      max-width: 340px;
-      text-align: center;
-      white-space: pre-wrap;
-      word-break: break-word;
-      line-height: 1.4;
-    }
+    .bio-display { font-size: 14px; color: var(--muted); max-width: 340px; text-align: center; white-space: pre-wrap; word-break: break-word; line-height: 1.4; }
     .form-error { font-size: 12px; color: #f87171; text-align: center; }
     .form-info { font-size: 12px; color: #4ade80; text-align: center; }
     .profile-actions { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; }
@@ -794,34 +699,9 @@
     .nick-btn:active { background: var(--accent); color: #fff; }
     .nick-form { width: 100%; max-width: 340px; display: flex; flex-direction: column; gap: 10px; }
     .nick-actions { display: flex; gap: 8px; flex-wrap: wrap; }
-    .save-btn {
-      flex: 1;
-      padding: 11px 14px;
-      border-radius: 14px;
-      border: none;
-      background: var(--accent);
-      color: #fff;
-      font-weight: 600;
-      cursor: pointer;
-    }
-    .cancel-btn {
-      padding: 11px 14px;
-      border-radius: 14px;
-      border: 1px solid var(--border);
-      background: var(--panel);
-      color: var(--pill-text);
-      font-weight: 600;
-      cursor: pointer;
-    }
-    .messages {
-      flex: 1;
-      overflow-y: auto;
-      padding: 14px;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-      background: var(--bg-chat);
-    }
+    .save-btn { flex: 1; padding: 11px 14px; border-radius: 14px; border: none; background: var(--accent); color: #fff; font-weight: 600; cursor: pointer; }
+    .cancel-btn { padding: 11px 14px; border-radius: 14px; border: 1px solid var(--border); background: var(--panel); color: var(--pill-text); font-weight: 600; cursor: pointer; }
+    .messages { flex: 1; overflow-y: auto; padding: 14px; display: flex; flex-direction: column; gap: 8px; background: var(--bg-chat); }
     .empty { text-align: center; color: var(--empty); margin-top: 30px; font-size: 14px; }
     .msg-wrap { max-width: 82%; align-self: flex-end; display: flex; flex-direction: column; gap: 4px; }
     .msg-wrap.peer { align-self: flex-start; }
@@ -838,169 +718,34 @@
     .msg.peer { background: var(--peer-msg-bg); color: var(--peer-msg-text); }
     .msg.selected { outline: 2px solid #93c5fd; }
     .help-buttons-row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 4px; align-self: flex-start; }
-    .help-btn {
-      padding: 9px 14px;
-      border-radius: 14px;
-      border: 1px solid var(--border);
-      background: var(--panel);
-      color: var(--text);
-      font-size: 14px;
-      font-weight: 600;
-      cursor: pointer;
-    }
+    .help-btn { padding: 9px 14px; border-radius: 14px; border: 1px solid var(--border); background: var(--panel); color: var(--text); font-size: 14px; font-weight: 600; cursor: pointer; }
     .help-btn.cancel { border-color: #dc2626; color: #fca5a5; }
-    .block-banner {
-      padding: 14px;
-      background: var(--panel);
-      border-top: 1px solid var(--border);
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 10px;
-      text-align: center;
-      font-size: 14px;
-      font-weight: 600;
-    }
-    .reply-quote {
-      font-size: 12px;
-      color: #ffffff;
-      background: var(--quote-bg);
-      border-left: 3px solid var(--quote-border);
-      padding: 4px 8px;
-      border-radius: 6px;
-      margin-bottom: 5px;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
+    .block-banner { padding: 14px; background: var(--panel); border-top: 1px solid var(--border); display: flex; flex-direction: column; align-items: center; gap: 10px; text-align: center; font-size: 14px; font-weight: 600; }
+    .reply-quote { font-size: 12px; color: #ffffff; background: var(--quote-bg); border-left: 3px solid var(--quote-border); padding: 4px 8px; border-radius: 6px; margin-bottom: 5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .msg-footer { display: flex; justify-content: flex-end; font-size: 11px; color: var(--footer-text); margin-top: 4px; min-height: 14px; }
     .reactions-bar { display: flex; gap: 5px; flex-wrap: wrap; justify-content: flex-end; margin-top: 2px; }
     .msg-wrap.peer .reactions-bar,
     .msg-wrap.peer .reaction-picker,
     .msg-wrap.peer .msg-actions { justify-content: flex-start; }
-    .reaction-chip {
-      font-size: 12px;
-      padding: 2px 8px;
-      border-radius: 999px;
-      background: var(--panel);
-      border: 1px solid var(--border);
-      color: var(--text);
-      cursor: pointer;
-    }
+    .reaction-chip { font-size: 12px; padding: 2px 8px; border-radius: 999px; background: var(--panel); border: 1px solid var(--border); color: var(--text); cursor: pointer; }
     .reaction-chip.active { border-color: var(--accent-hover); background: var(--accent); color: #fff; }
     .reaction-picker { display: flex; gap: 6px; justify-content: flex-end; }
-    .reaction-btn {
-      font-size: 16px;
-      padding: 4px 9px;
-      border-radius: 999px;
-      border: 1px solid var(--border);
-      background: var(--panel);
-      cursor: pointer;
-    }
+    .reaction-btn { font-size: 16px; padding: 4px 9px; border-radius: 999px; border: 1px solid var(--border); background: var(--panel); cursor: pointer; }
     .reaction-btn.active { border-color: var(--accent-hover); background: var(--accent); }
     .msg-actions { display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
-    .msg-act-btn {
-      padding: 5px 10px;
-      border-radius: 10px;
-      border: 1px solid var(--border);
-      background: var(--panel);
-      color: var(--text);
-      font-size: 12px;
-      font-weight: 600;
-      cursor: pointer;
-    }
+    .msg-act-btn { padding: 5px 10px; border-radius: 10px; border: 1px solid var(--border); background: var(--panel); color: var(--text); font-size: 12px; font-weight: 600; cursor: pointer; }
     .msg-act-btn.danger { background: #7f1d1d; border-color: #dc2626; color: #fecaca; }
-    .composer-banner {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      padding: 8px 12px;
-      background: var(--banner-bg);
-      border-top: 1px solid var(--banner-border);
-      font-size: 13px;
-      color: var(--banner-text);
-    }
+    .composer-banner { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 12px; background: var(--banner-bg); border-top: 1px solid var(--banner-border); font-size: 13px; color: var(--banner-text); }
     .composer-banner-text { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .composer-cancel { background: none; border: none; color: var(--accent-hover); font-size: 16px; cursor: pointer; padding: 0 4px; }
-    .input-bar {
-      display: flex;
-      gap: 8px;
-      padding: 10px;
-      background: var(--panel);
-      border-top: 1px solid var(--border);
-    }
-    input {
-      flex: 1;
-      padding: 11px 14px;
-      border-radius: 20px;
-      border: 1px solid var(--border);
-      background: var(--input-bg);
-      color: var(--text);
-      font-size: 15px;
-      outline: none;
-    }
-    button.send {
-      padding: 0 16px;
-      border-radius: 20px;
-      border: none;
-      background: var(--accent-hover);
-      color: #fff;
-      font-weight: 600;
-      cursor: pointer;
-    }
-    .secret-dot {
-      position: fixed;
-      right: 8px;
-      bottom: 8px;
-      width: 14px;
-      height: 14px;
-      border-radius: 50%;
-      border: none;
-      padding: 0;
-      background: #000000;
-      opacity: 0.14;
-      cursor: pointer;
-      z-index: 40;
-    }
-    .modal-backdrop {
-      position: fixed;
-      inset: 0;
-      background: rgba(0, 0, 0, 0.65);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 16px;
-      z-index: 60;
-    }
-    .modal-card {
-      width: 100%;
-      max-width: 340px;
-      background: var(--panel);
-      border: 1px solid var(--border);
-      border-radius: 18px;
-      padding: 16px;
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-    }
+    .input-bar { display: flex; gap: 8px; padding: 10px; background: var(--panel); border-top: 1px solid var(--border); }
+    input { flex: 1; padding: 11px 14px; border-radius: 20px; border: 1px solid var(--border); background: var(--input-bg); color: var(--text); font-size: 15px; outline: none; }
+    button.send { padding: 0 16px; border-radius: 20px; border: none; background: var(--accent-hover); color: #fff; font-weight: 600; cursor: pointer; }
+    .secret-dot { position: fixed; right: 8px; bottom: 8px; width: 14px; height: 14px; border-radius: 50%; border: none; padding: 0; background: #000000; opacity: 0.14; cursor: pointer; z-index: 40; }
+    .modal-backdrop { position: fixed; inset: 0; background: rgba(0, 0, 0, 0.65); display: flex; align-items: center; justify-content: center; padding: 16px; z-index: 60; }
+    .modal-card { width: 100%; max-width: 350px; background: var(--panel); border: 1px solid var(--border); border-radius: 18px; padding: 16px; display: flex; flex-direction: column; gap: 12px; }
     .modal-title { font-weight: 700; font-size: 16px; }
-    .toast {
-      position: fixed;
-      bottom: 76px;
-      left: 50%;
-      transform: translateX(-50%);
-      background: var(--panel);
-      border: 1px solid var(--accent-hover);
-      color: var(--text);
-      padding: 8px 16px;
-      border-radius: 999px;
-      font-size: 13px;
-      font-weight: 600;
-      z-index: 70;
-      pointer-events: none;
-      white-space: nowrap;
-    }
+    .toast { position: fixed; bottom: 76px; left: 50%; transform: translateX(-50%); background: var(--panel); border: 1px solid var(--accent-hover); color: var(--text); padding: 8px 16px; border-radius: 999px; font-size: 13px; font-weight: 600; z-index: 70; pointer-events: none; white-space: nowrap; }
     .hidden { display: none !important; }
   </style>
 </head>
@@ -1014,7 +759,7 @@
       <button class="icon-btn hidden" id="peerProfileBtn" title="Profile">👤</button>
       <button class="icon-btn hidden" id="renameChatBtn" title="Rename">✎</button>
       <span class="badge" id="headerBadge">BETA</span>
-      <span class="version-tag" id="versionTag">1.3.2</span>
+      <span class="version-tag" id="versionTag">1.3.3</span>
     </div>
   </header>
 
@@ -1057,6 +802,8 @@
         <div class="balance-sub">вот сколько у вас алмазов</div>
       </div>
       <div class="balance-grid">
+        <button type="button" class="balance-action-btn premium" id="buyPremiumBtn">купить премиум</button>
+        <button type="button" class="balance-action-btn gift-diamonds" id="giftDiamondsBtn">подарить алмазы</button>
         <button type="button" class="balance-action-btn" id="openQuestsBtn">Задания</button>
         <button type="button" class="balance-action-btn" data-balance-stub="1">Статистика</button>
         <button type="button" class="balance-action-btn" data-balance-stub="1">Пополнить</button>
@@ -1080,10 +827,20 @@
   <section id="giftShopScreen" class="quests-screen hidden">
     <div class="quests-top-title">магазин подарков</div>
     <div class="quests-center-list">
-      <div class="gift-shop-card" id="boarGiftCard">
-        <img class="gift-shop-img" alt="Кабан" />
-        <div class="gift-shop-name">Кабан</div>
-        <div class="gift-shop-price">10 💎</div>
+      <div class="shop-grid">
+        <div class="gift-shop-card" id="boarGiftCard">
+          <img class="gift-shop-img" id="boarGiftImg" alt="Кабан" />
+          <div class="gift-shop-name">Кабан</div>
+          <div class="gift-shop-price">10 💎</div>
+          <div class="gift-shop-sub">коллекционный</div>
+        </div>
+        <div class="gift-shop-card" id="vaseGiftCard">
+          <span class="gift-edition-badge" id="vaseEditionBadge">1 / 1</span>
+          <img class="gift-shop-img" id="vaseGiftImg" alt="Цветы в вазе" />
+          <div class="gift-shop-name">Цветы в вазе</div>
+          <div class="gift-shop-price">30 💎</div>
+          <div class="gift-shop-sub" id="vaseEditionSub">остался 1 подарок</div>
+        </div>
       </div>
     </div>
     <button type="button" class="quests-back-btn" id="giftShopBackBtn" title="Назад">←</button>
@@ -1180,6 +937,7 @@
 
       <div class="accounts-section">
         <div class="accounts-heading">ваши аккаунты</div>
+        <div class="chat-preview" style="text-align:center;">1 клик — обводка, 2 клик — вход в аккаунт</div>
         <div class="accounts-list" id="accountsList"></div>
         <button type="button" class="nick-btn" id="addAccountBtn">добавить аккаунт</button>
       </div>
@@ -1224,9 +982,32 @@
 
   <button type="button" class="secret-dot" id="secretDotBtn" aria-label="Code"></button>
 
+  <div class="modal-backdrop hidden" id="giftDiamondsModal">
+    <div class="modal-card" id="giftDiamondsModalCard">
+      <div class="modal-title" id="giftDiamondsTitle">Подарить алмазы (50 – 5 000 💎)</div>
+      <div id="giftDiamondsStepAmount">
+        <input id="giftDiamondsAmountInput" type="number" min="50" max="5000" step="1" placeholder="Введите сумму от 50 до 5000..." />
+        <div class="form-error hidden" id="giftDiamondsError"></div>
+        <div class="nick-actions" style="margin-top:10px;">
+          <button type="button" class="save-btn" id="giftDiamondsNextBtn">Далее</button>
+          <button type="button" class="cancel-btn" id="giftDiamondsCancelBtn1">Отмена</button>
+        </div>
+      </div>
+      <div id="giftDiamondsStepRecipient" class="hidden">
+        <input id="giftDiamondsSearchInput" type="search" placeholder="Поиск по @юз или нику..." autocomplete="off" />
+        <div class="recipient-list" id="giftDiamondsRecipientList" style="margin-top:8px;"></div>
+        <div class="form-error hidden" id="giftDiamondsSendError"></div>
+        <div class="nick-actions" style="margin-top:10px;">
+          <button type="button" class="cancel-btn" id="giftDiamondsBackBtn">Назад</button>
+          <button type="button" class="cancel-btn" id="giftDiamondsCancelBtn2">Отмена</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <div class="modal-backdrop hidden" id="giftRecipientModal">
     <div class="modal-card" id="giftRecipientModalCard">
-      <div class="modal-title">Кому отправить подарок «Кабан» (10 💎)?</div>
+      <div class="modal-title" id="giftRecipientTitle">Кому отправить подарок?</div>
       <div class="recipient-list" id="giftRecipientList"></div>
       <div class="nick-actions">
         <button type="button" class="cancel-btn" id="giftRecipientCancelBtn" style="flex:1;">Отмена</button>
@@ -1247,7 +1028,6 @@
   <div class="modal-backdrop hidden" id="addAccountModal">
     <div class="modal-card" id="addAccountModalCard">
       <div class="modal-title" id="accModalTitle">Добавить аккаунт</div>
-
       <div id="accStepEmail">
         <input id="accEmailInput" type="email" placeholder="Введите электронную почту..." />
         <div class="form-error hidden" id="accEmailError"></div>
@@ -1256,7 +1036,6 @@
           <button type="button" class="cancel-btn" id="accCloseBtn1">Выйти</button>
         </div>
       </div>
-
       <div id="accStepCode" class="hidden">
         <div class="chat-preview" id="accCodeHint" style="white-space:normal;margin-bottom:8px;"></div>
         <input id="accCodeInput" type="text" inputmode="numeric" maxlength="6" placeholder="6-значный код" />
@@ -1268,7 +1047,6 @@
           <button type="button" class="cancel-btn" id="accCloseBtn2">Выйти</button>
         </div>
       </div>
-
       <div id="accStepNick" class="hidden">
         <input id="accNickInput" type="text" maxlength="32" placeholder="Введите ник нового аккаунта..." />
         <div class="form-error hidden" id="accNickError"></div>
@@ -1331,7 +1109,17 @@
     const USED_EMAILS_KEY = 'keeper_used_emails_v1';
     const DELETED_ACCOUNTS_KEY = 'keeper_deleted_accounts_v1';
     const GIFTS_BY_USER_KEY = 'keeper_gifts_by_user_v1';
-    const BOAR_GIFT_IMG = 'image_generation_content/13573578556288322146';
+    const LIMITED_GIFTS_KEY = 'keeper_limited_gifts_v1';
+
+    // Подставь сюда реальные пути/ссылки на картинки подарков в своём проекте:
+    const BOAR_GIFT_IMG = './assets/boar_gift.png';
+    const VASE_GIFT_IMG = './assets/vase_flowers.png';
+
+    const GIFTS_CATALOG = {
+      boar: { id: 'boar', name: 'Кабан', price: 10, image: BOAR_GIFT_IMG, limited: false },
+      vase: { id: 'vase', name: 'Цветы в вазе', price: 30, image: VASE_GIFT_IMG, limited: true, maxSupply: 1 }
+    };
+
     const MANAGER_CODE = '211921';
     const MAX_ACCOUNTS = 3;
     const MAX_CUSTOM_AVATARS = 5;
@@ -1519,13 +1307,17 @@
     let replyToIndex = null;
     let editingMsgIndex = null;
     let visibleAvatarDeleteIndex = null;
-    let expandedDeleteAccId = null;
+    let selectedAccountForDeleteId = null;
     let pendingDeleteAccId = null;
     let toastTimer = null;
     let dmPollTimer = null;
     let dmChannel = null;
     let helpStep = 'menu';
     let currentBlockState = { iBlocked: false, blockedMe: false };
+    let searchTimer = null;
+
+    let pendingGiftId = 'boar';
+    let pendingDiamondAmount = 0;
 
     let pendingAccountEmail = '';
     let wrongCodeAttempts = 0;
@@ -1538,6 +1330,8 @@
     const tabChats = document.getElementById('tabChats');
     const tabBalance = document.getElementById('tabBalance');
     const balanceDiamondsEl = document.getElementById('balanceDiamonds');
+    const buyPremiumBtn = document.getElementById('buyPremiumBtn');
+    const giftDiamondsBtn = document.getElementById('giftDiamondsBtn');
     const openQuestsBtn = document.getElementById('openQuestsBtn');
     const questsScreen = document.getElementById('questsScreen');
     const questsListEl = document.getElementById('questsList');
@@ -1546,10 +1340,29 @@
     const giftShopScreen = document.getElementById('giftShopScreen');
     const giftShopBackBtn = document.getElementById('giftShopBackBtn');
     const boarGiftCard = document.getElementById('boarGiftCard');
+    const vaseGiftCard = document.getElementById('vaseGiftCard');
+    const vaseEditionBadge = document.getElementById('vaseEditionBadge');
+    const vaseEditionSub = document.getElementById('vaseEditionSub');
     const giftRecipientModal = document.getElementById('giftRecipientModal');
     const giftRecipientModalCard = document.getElementById('giftRecipientModalCard');
+    const giftRecipientTitle = document.getElementById('giftRecipientTitle');
     const giftRecipientList = document.getElementById('giftRecipientList');
     const giftRecipientCancelBtn = document.getElementById('giftRecipientCancelBtn');
+
+    const giftDiamondsModal = document.getElementById('giftDiamondsModal');
+    const giftDiamondsModalCard = document.getElementById('giftDiamondsModalCard');
+    const giftDiamondsStepAmount = document.getElementById('giftDiamondsStepAmount');
+    const giftDiamondsStepRecipient = document.getElementById('giftDiamondsStepRecipient');
+    const giftDiamondsAmountInput = document.getElementById('giftDiamondsAmountInput');
+    const giftDiamondsError = document.getElementById('giftDiamondsError');
+    const giftDiamondsNextBtn = document.getElementById('giftDiamondsNextBtn');
+    const giftDiamondsCancelBtn1 = document.getElementById('giftDiamondsCancelBtn1');
+    const giftDiamondsSearchInput = document.getElementById('giftDiamondsSearchInput');
+    const giftDiamondsRecipientList = document.getElementById('giftDiamondsRecipientList');
+    const giftDiamondsSendError = document.getElementById('giftDiamondsSendError');
+    const giftDiamondsBackBtn = document.getElementById('giftDiamondsBackBtn');
+    const giftDiamondsCancelBtn2 = document.getElementById('giftDiamondsCancelBtn2');
+
     const myGiftsGrid = document.getElementById('myGiftsGrid');
     const userViewGiftsGrid = document.getElementById('userViewGiftsGrid');
     const deleteAccountModal = document.getElementById('deleteAccountModal');
@@ -1599,11 +1412,10 @@
     const sendBtn = document.getElementById('sendBtn');
     const toastEl = document.getElementById('toast');
 
-    document.querySelectorAll('.gift-shop-img').forEach(img => { img.src = BOAR_GIFT_IMG; });
+    document.getElementById('boarGiftImg').src = BOAR_GIFT_IMG;
+    document.getElementById('vaseGiftImg').src = VASE_GIFT_IMG;
 
-    function sanitizeNick(val) {
-      return String(val || '').replace(/[✔✓☑️✅]/g, '').trim();
-    }
+    function sanitizeNick(val) { return String(val || '').replace(/[✔✓☑️✅]/g, '').trim(); }
 
     function showToast(text, duration = 2200) {
       toastEl.textContent = text;
@@ -1646,16 +1458,11 @@
       return acc ? acc.ownerId : 'u_default';
     }
 
-    function accKey(prefix, accId = getActiveAccId()) {
-      return `${prefix}_${accId}`;
-    }
+    function accKey(prefix, accId = getActiveAccId()) { return `${prefix}_${accId}`; }
 
     function getTodayKey() {
       const now = new Date();
-      const y = now.getFullYear();
-      const m = String(now.getMonth() + 1).padStart(2, '0');
-      const d = String(now.getDate()).padStart(2, '0');
-      return `${y}-${m}-${d}`;
+      return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
     }
 
     function getBalance() {
@@ -1664,17 +1471,79 @@
     }
 
     function setBalance(val) {
-      const rounded = Math.round(Number(val) * 100) / 100;
+      const rounded = Math.max(0, Math.round(Number(val) * 100) / 100);
       localStorage.setItem(accKey('keeper_balance'), String(rounded));
       renderBalance();
     }
 
-    function formatDiamonds(val) {
-      return String(val).replace('.', ',');
+    function formatDiamonds(val) { return String(val).replace('.', ','); }
+    function renderBalance() { balanceDiamondsEl.textContent = `${formatDiamonds(getBalance())} 💎`; }
+
+    function loadLimitedGiftsState() {
+      try {
+        const raw = JSON.parse(localStorage.getItem(LIMITED_GIFTS_KEY) || '{}');
+        return raw && typeof raw === 'object' ? raw : {};
+      } catch { return {}; }
     }
 
-    function renderBalance() {
-      balanceDiamondsEl.textContent = `${formatDiamonds(getBalance())} 💎`;
+    function saveLimitedGiftsState(state) {
+      localStorage.setItem(LIMITED_GIFTS_KEY, JSON.stringify(state));
+    }
+
+    function getVaseRemaining() {
+      const state = loadLimitedGiftsState();
+      if (state.vaseSoldOut) return 0;
+      return 1;
+    }
+
+    async function syncLimitedGiftsFromCloud() {
+      if (!sb) return;
+      try {
+        const { data, error } = await sb.from('limited_gifts').select('gift_id,remaining').eq('gift_id', 'vase').maybeSingle();
+        if (!error && data) {
+          const state = loadLimitedGiftsState();
+          state.vaseSoldOut = Number(data.remaining) <= 0;
+          saveLimitedGiftsState(state);
+          renderGiftShop();
+        }
+      } catch {}
+    }
+
+    async function claimLimitedGiftInCloud(giftId) {
+      const state = loadLimitedGiftsState();
+      if (giftId === 'vase') {
+        if (state.vaseSoldOut) return false;
+        if (sb) {
+          try {
+            const { data } = await sb.from('limited_gifts').select('remaining').eq('gift_id', 'vase').maybeSingle();
+            if (data && Number(data.remaining) <= 0) {
+              state.vaseSoldOut = true;
+              saveLimitedGiftsState(state);
+              renderGiftShop();
+              return false;
+            }
+            await sb.from('limited_gifts').upsert({ gift_id: 'vase', remaining: 0 }, { onConflict: 'gift_id' });
+          } catch {}
+        }
+        state.vaseSoldOut = true;
+        saveLimitedGiftsState(state);
+        renderGiftShop();
+        return true;
+      }
+      return true;
+    }
+
+    function renderGiftShop() {
+      const rem = getVaseRemaining();
+      vaseGiftCard.classList.toggle('sold-out', rem <= 0);
+      vaseEditionBadge.classList.toggle('sold-out', rem <= 0);
+      if (rem > 0) {
+        vaseEditionBadge.textContent = '1 / 1';
+        vaseEditionSub.textContent = 'остался 1 подарок';
+      } else {
+        vaseEditionBadge.textContent = 'SOLD OUT';
+        vaseEditionSub.textContent = 'больше таких подарков нету';
+      }
     }
 
     function loadGiftsMap() {
@@ -1684,9 +1553,7 @@
       } catch { return {}; }
     }
 
-    function saveGiftsMap(map) {
-      localStorage.setItem(GIFTS_BY_USER_KEY, JSON.stringify(map));
-    }
+    function saveGiftsMap(map) { localStorage.setItem(GIFTS_BY_USER_KEY, JSON.stringify(map)); }
 
     function addGiftToUser(userKey, gift) {
       const cleanKey = String(userKey || '').replace(/^@+/, '').toLowerCase();
@@ -1721,13 +1588,13 @@
         const img = document.createElement('img');
         img.className = 'gift-item-img';
         img.src = g.image || BOAR_GIFT_IMG;
-        img.alt = g.name || 'Кабан';
+        img.alt = g.name || 'Подарок';
         const title = document.createElement('div');
         title.className = 'gift-item-title';
-        title.textContent = g.name || 'Кабан';
+        title.textContent = g.name || 'Подарок';
         const sub = document.createElement('div');
         sub.className = 'gift-item-sub';
-        sub.textContent = g.from ? `от ${g.from}` : '10 💎';
+        sub.textContent = g.from ? `от ${g.from}` : `${g.price || 10} 💎`;
         card.append(img, title, sub);
         container.appendChild(card);
       });
@@ -1780,9 +1647,7 @@
 
     function loadDailyQuests() {
       const today = getTodayKey();
-      const fallback = {
-        date: today, dmSentCount: 0, sentPeers: [], repliedPeers: [], claimedMsg: false, claimedChat: false
-      };
+      const fallback = { date: today, dmSentCount: 0, sentPeers: [], repliedPeers: [], claimedMsg: false, claimedChat: false };
       try {
         const raw = JSON.parse(localStorage.getItem(accKey('keeper_daily_quests')) || 'null');
         if (!raw || raw.date !== today) return fallback;
@@ -1857,67 +1722,232 @@
       });
     }
 
-    function openGiftRecipientModal() {
+    // --- Подарить алмазы ---
+    function openGiftDiamondsModal() {
+      pendingDiamondAmount = 0;
+      giftDiamondsAmountInput.value = '';
+      giftDiamondsSearchInput.value = '';
+      giftDiamondsError.classList.add('hidden');
+      giftDiamondsSendError.classList.add('hidden');
+      giftDiamondsStepAmount.classList.remove('hidden');
+      giftDiamondsStepRecipient.classList.add('hidden');
+      giftDiamondsModal.classList.remove('hidden');
+      giftDiamondsAmountInput.focus();
+    }
+
+    function closeGiftDiamondsModal() { giftDiamondsModal.classList.add('hidden'); }
+
+    function getKnownRecipients(query = '') {
+      const q = String(query || '').trim().replace(/^@+/, '').toLowerCase();
+      const map = new Map();
+      loadDmChats().forEach(c => {
+        const u = String(c.username || '').replace(/^@+/, '').toLowerCase();
+        if (!u || getDeletedAccountByUsername(u)) return;
+        map.set(u, { username: u, nickname: sanitizeNick(c.nickname) || ('@' + u), avatar: c.avatar || 'cat', verified: Boolean(c.verified) });
+      });
+      const dq = loadDailyQuests();
+      [...(dq.sentPeers || []), ...(dq.repliedPeers || [])].forEach(u => {
+        const clean = String(u || '').replace(/^@+/, '').toLowerCase();
+        if (!clean || getDeletedAccountByUsername(clean) || map.has(clean)) return;
+        map.set(clean, { username: clean, nickname: '@' + clean, avatar: 'cat', verified: false });
+      });
+      const ownUser = getCleanOwnUsername();
+      map.delete(ownUser);
+      const list = Array.from(map.values());
+      if (!q) return list;
+      return list.filter(p => p.username.toLowerCase().includes(q) || p.nickname.toLowerCase().includes(q));
+    }
+
+    function renderGiftDiamondsRecipients() {
+      giftDiamondsRecipientList.innerHTML = '';
+      const peers = getKnownRecipients(giftDiamondsSearchInput.value);
+      if (!peers.length) {
+        const empty = document.createElement('div');
+        empty.className = 'chat-preview';
+        empty.style.textAlign = 'center';
+        empty.textContent = 'Нет подходящих пользователей в переписках';
+        giftDiamondsRecipientList.appendChild(empty);
+        return;
+      }
+      peers.forEach(peer => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'recipient-btn';
+        const av = document.createElement('div');
+        av.className = 'avatar';
+        av.style.width = '34px';
+        av.style.height = '34px';
+        av.style.fontSize = '16px';
+        fillAvatarElement(av, peer.avatar, 'Avatar');
+        const label = document.createElement('span');
+        label.textContent = `${peer.nickname} (@${peer.username})`;
+        btn.append(av, label);
+        btn.addEventListener('click', () => sendDiamondsToPeer(peer));
+        giftDiamondsRecipientList.appendChild(btn);
+      });
+    }
+
+    async function sendDiamondsToPeer(peer) {
+      const amount = pendingDiamondAmount;
+      const ownUser = getCleanOwnUsername();
+      if (!ownUser) {
+        giftDiamondsSendError.textContent = dict[lang].needOwnUsername;
+        giftDiamondsSendError.classList.remove('hidden');
+        return;
+      }
+      const currentBal = getBalance();
+      if (amount < 50 || amount > 5000 || currentBal < amount) {
+        giftDiamondsSendError.textContent = 'Недостаточно алмазов или неверная сумма.';
+        giftDiamondsSendError.classList.remove('hidden');
+        return;
+      }
+      setBalance(currentBal - amount);
+
+      const peerUser = String(peer.username || '').replace(/^@+/, '').toLowerCase();
+      const senderLabel = getNick() || ('@' + ownUser);
+      const chatKey = getDmKey(ownUser, peerUser);
+      const storageId = 'dm_' + chatKey;
+      const text = `💎 ${senderLabel} подарил ${amount} алмазов`;
+
+      const localList = loadMsgs(storageId);
+      localList.push({
+        id: null, type: 'text', giftImage: '', text,
+        sender: ownUser, edited: false, replyTo: '', reactions: normalizeReactions(null), myReaction: ''
+      });
+      saveMsgs(localList, storageId);
+      upsertDmChatMeta(peer, text);
+
+      if (sb) {
+        try {
+          const { data: prof } = await sb.from('profiles').select('diamonds').eq('username', peerUser).maybeSingle();
+          const peerBal = Number((prof && prof.diamonds) || 0);
+          await sb.from('profiles').update({ diamonds: peerBal + amount }).eq('username', peerUser);
+          await sb.from('direct_messages').insert({
+            chat_key: chatKey,
+            sender_username: ownUser,
+            recipient_username: peerUser,
+            text: JSON.stringify({ __keeper_diamonds: true, amount, senderLabel })
+          });
+        } catch {}
+      }
+
+      closeGiftDiamondsModal();
+      showToast(`Подарено ${amount} 💎 для @${peerUser}!`, 2400);
+      if (currentView === 'chat' && activeChatId === storageId) renderMessages();
+    }
+
+    buyPremiumBtn.addEventListener('click', () => showToast('скоро эта кнопка будет доступна', 2200));
+    giftDiamondsBtn.addEventListener('click', openGiftDiamondsModal);
+    giftDiamondsNextBtn.addEventListener('click', () => {
+      const val = Number(giftDiamondsAmountInput.value);
+      if (!Number.isFinite(val) || val < 50 || val > 5000) {
+        giftDiamondsError.textContent = 'Введите сумму от 50 до 5 000 алмазов.';
+        giftDiamondsError.classList.remove('hidden');
+        return;
+      }
+      if (getBalance() < val) {
+        giftDiamondsError.textContent = 'У вас недостаточно алмазов для перевода.';
+        giftDiamondsError.classList.remove('hidden');
+        return;
+      }
+      giftDiamondsError.classList.add('hidden');
+      giftDiamondsSendError.classList.add('hidden');
+      pendingDiamondAmount = Math.floor(val);
+      giftDiamondsStepAmount.classList.add('hidden');
+      giftDiamondsStepRecipient.classList.remove('hidden');
+      renderGiftDiamondsRecipients();
+      giftDiamondsSearchInput.focus();
+    });
+    giftDiamondsSearchInput.addEventListener('input', renderGiftDiamondsRecipients);
+    giftDiamondsBackBtn.addEventListener('click', () => {
+      giftDiamondsStepRecipient.classList.add('hidden');
+      giftDiamondsStepAmount.classList.remove('hidden');
+    });
+    giftDiamondsCancelBtn1.addEventListener('click', closeGiftDiamondsModal);
+    giftDiamondsCancelBtn2.addEventListener('click', closeGiftDiamondsModal);
+    giftDiamondsModalCard.addEventListener('click', e => e.stopPropagation());
+    giftDiamondsModal.addEventListener('click', closeGiftDiamondsModal);
+
+    // --- Магазин подарков ---
+    function openGiftRecipientModal(giftId) {
+      const gift = GIFTS_CATALOG[giftId];
+      if (!gift) return;
+      if (gift.limited && getVaseRemaining() <= 0) {
+        showToast('больше таких подарков нету', 2400);
+        return;
+      }
+      pendingGiftId = giftId;
+      giftRecipientTitle.textContent = `Кому отправить «${gift.name}» (${gift.price} 💎)?`;
       giftRecipientList.innerHTML = '';
+
       const selfBtn = document.createElement('button');
       selfBtn.type = 'button';
       selfBtn.className = 'recipient-btn';
       selfBtn.textContent = 'Себе';
-      selfBtn.addEventListener('click', () => { giftRecipientModal.classList.add('hidden'); buyBoarGiftForSelf(); });
+      selfBtn.addEventListener('click', () => { giftRecipientModal.classList.add('hidden'); buyGiftForSelf(giftId); });
       giftRecipientList.appendChild(selfBtn);
 
-      const peers = loadDmChats();
-      peers.forEach(peer => {
+      loadDmChats().forEach(peer => {
         const cleanUser = String(peer.username || '').replace(/^@+/, '').toLowerCase();
         if (!cleanUser || getDeletedAccountByUsername(cleanUser)) return;
         const btn = document.createElement('button');
         btn.type = 'button';
         btn.className = 'recipient-btn';
         btn.textContent = sanitizeNick(peer.nickname) || ('@' + cleanUser);
-        btn.addEventListener('click', () => { giftRecipientModal.classList.add('hidden'); buyBoarGiftForPeer(peer); });
+        btn.addEventListener('click', () => { giftRecipientModal.classList.add('hidden'); buyGiftForPeer(giftId, peer); });
         giftRecipientList.appendChild(btn);
       });
       giftRecipientModal.classList.remove('hidden');
     }
 
-    async function buyBoarGiftForSelf() {
-      if (getBalance() < 10) { showToast('недостаточно алмазов', 2200); return; }
-      setBalance(getBalance() - 10);
+    async function buyGiftForSelf(giftId) {
+      const gift = GIFTS_CATALOG[giftId];
+      if (!gift) return;
+      if (getBalance() < gift.price) { showToast('недостаточно алмазов', 2200); return; }
+      if (gift.limited) {
+        const ok = await claimLimitedGiftInCloud(giftId);
+        if (!ok) { showToast('больше таких подарков нету', 2400); return; }
+      }
+      setBalance(getBalance() - gift.price);
       const ownUser = getCleanOwnUsername() || getActiveAccId();
       const senderLabel = getNick() || (ownUser ? '@' + ownUser : 'Вы');
-      addGiftToUser(ownUser, { name: 'Кабан', price: 10, image: BOAR_GIFT_IMG, from: senderLabel, date: new Date().toISOString() });
+      addGiftToUser(ownUser, { name: gift.name, price: gift.price, image: gift.image, from: senderLabel, date: new Date().toISOString() });
       const favList = loadMsgs('fav');
+      const sysText = `вы купили себе подарок «${gift.name}» за ${gift.price} алмазов`;
       favList.push({
-        id: null, type: 'gift_system',
-        text: 'вы купили себе подарок за 10 алмазов',
-        giftImage: BOAR_GIFT_IMG, sender: '', edited: false, replyTo: '',
-        reactions: normalizeReactions(null), myReaction: ''
+        id: null, type: 'gift_system', text: sysText, giftImage: gift.image,
+        sender: '', edited: false, replyTo: '', reactions: normalizeReactions(null), myReaction: ''
       });
       saveMsgs(favList, 'fav');
-      favPreview.textContent = 'вы купили себе подарок за 10 алмазов';
+      favPreview.textContent = sysText;
       renderGiftsGrid(myGiftsGrid, getGiftsForUser(ownUser));
-      showToast('Подарок «Кабан» куплен!', 2200);
+      showToast(`Подарок «${gift.name}» куплен!`, 2200);
     }
 
-    async function buyBoarGiftForPeer(peer) {
-      if (getBalance() < 10) { showToast('недостаточно алмазов', 2200); return; }
+    async function buyGiftForPeer(giftId, peer) {
+      const gift = GIFTS_CATALOG[giftId];
+      if (!gift) return;
+      if (getBalance() < gift.price) { showToast('недостаточно алмазов', 2200); return; }
       const ownUser = getCleanOwnUsername();
       if (!ownUser) { showToast(dict[lang].needOwnUsername, 2600); return; }
+      if (gift.limited) {
+        const ok = await claimLimitedGiftInCloud(giftId);
+        if (!ok) { showToast('больше таких подарков нету', 2400); return; }
+      }
       const peerUser = String(peer.username || '').replace(/^@+/, '').toLowerCase();
-      setBalance(getBalance() - 10);
+      setBalance(getBalance() - gift.price);
 
       const senderLabel = getNick() || ('@' + ownUser);
       const peerLabel = sanitizeNick(peer.nickname) || ('@' + peerUser);
-      addGiftToUser(peerUser, { name: 'Кабан', price: 10, image: BOAR_GIFT_IMG, from: senderLabel, date: new Date().toISOString() });
+      addGiftToUser(peerUser, { name: gift.name, price: gift.price, image: gift.image, from: senderLabel, date: new Date().toISOString() });
 
       const chatKey = getDmKey(ownUser, peerUser);
       const storageId = 'dm_' + chatKey;
-      const buyerText = `вы купили подарок ${peerLabel} за 10 алмазов`;
-      const receiverText = `${senderLabel} подарил вам подарок за 10 алмазов`;
+      const buyerText = `вы купили подарок «${gift.name}» для ${peerLabel} за ${gift.price} алмазов`;
 
       const localList = loadMsgs(storageId);
       localList.push({
-        id: null, type: 'gift_system', text: buyerText, giftImage: BOAR_GIFT_IMG,
+        id: null, type: 'gift_system', text: buyerText, giftImage: gift.image,
         sender: ownUser, edited: false, replyTo: '', reactions: normalizeReactions(null), myReaction: ''
       });
       saveMsgs(localList, storageId);
@@ -1929,20 +1959,22 @@
             chat_key: chatKey,
             sender_username: ownUser,
             recipient_username: peerUser,
-            text: JSON.stringify({ __keeper_gift: true, name: 'Кабан', price: 10, image: BOAR_GIFT_IMG, senderLabel, peerLabel })
+            text: JSON.stringify({ __keeper_gift: true, name: gift.name, price: gift.price, image: gift.image, senderLabel, peerLabel })
           });
         } catch {}
       }
 
-      showToast(`Подарок отправлен ${peerLabel}!`, 2200);
+      showToast(`Подарок «${gift.name}» отправлен ${peerLabel}!`, 2200);
       if (currentView === 'chat' && activeChatId === storageId) renderMessages();
     }
 
-    boarGiftCard.addEventListener('click', openGiftRecipientModal);
+    boarGiftCard.addEventListener('click', () => openGiftRecipientModal('boar'));
+    vaseGiftCard.addEventListener('click', () => openGiftRecipientModal('vase'));
     giftRecipientCancelBtn.addEventListener('click', () => giftRecipientModal.classList.add('hidden'));
     giftRecipientModalCard.addEventListener('click', e => e.stopPropagation());
     giftRecipientModal.addEventListener('click', () => giftRecipientModal.classList.add('hidden'));
 
+    // --- Остальная логика ---
     function normalizePhone(raw) {
       const cleaned = String(raw || '').replace(/[^\d+]/g, '');
       if (!cleaned) return '';
@@ -2005,9 +2037,7 @@
       const acc = getActiveAcc();
       return String((acc && acc.username) || '').trim().replace(/^@+/, '').toLowerCase();
     }
-    function getDmKey(userA, userB) {
-      return [String(userA).toLowerCase(), String(userB).toLowerCase()].sort().join('__');
-    }
+    function getDmKey(userA, userB) { return [String(userA).toLowerCase(), String(userB).toLowerCase()].sort().join('__'); }
 
     function loadHiddenChats() {
       try { const raw = JSON.parse(localStorage.getItem(accKey('keeper_hidden_chats')) || '[]'); return new Set(Array.isArray(raw) ? raw : []); } catch { return new Set(); }
@@ -2022,6 +2052,15 @@
     }
     function saveDmChats(list) { localStorage.setItem(accKey('keeper_dm_chats'), JSON.stringify(list)); }
 
+    function formatPreviewText(raw) {
+      try {
+        const parsed = JSON.parse(raw);
+        if (parsed && parsed.__keeper_gift) return `🎁 ${parsed.name || 'Подарок'}`;
+        if (parsed && parsed.__keeper_diamonds) return `💎 ${parsed.amount || 0} алмазов`;
+      } catch {}
+      return String(raw || '');
+    }
+
     function upsertDmChatMeta(peer, lastText = '') {
       const peerUser = String(peer.username || '').replace(/^@+/, '').toLowerCase();
       if (!peerUser) return;
@@ -2035,7 +2074,7 @@
         avatar: deleted ? 'emoji:👻' : (peer.avatar || (prev ? prev.avatar : 'cat') || 'cat'),
         verified: deleted ? false : (peer.verified !== undefined ? Boolean(peer.verified) : Boolean(prev && prev.verified)),
         deleted: Boolean(deleted),
-        lastText: lastText || (prev ? prev.lastText : '') || ''
+        lastText: formatPreviewText(lastText) || (prev ? prev.lastText : '') || ''
       };
       if (idx >= 0) list[idx] = item; else list.unshift(item);
       saveDmChats(list);
@@ -2110,7 +2149,7 @@
         title.appendChild(document.createTextNode(deleted ? 'удаленый аккаунт' : (peer.nickname || ('@' + peer.username))));
         if (!deleted && peer.verified) title.appendChild(createVerifiedBadge());
         const preview = document.createElement('div'); preview.className = 'chat-preview';
-        preview.textContent = peer.lastText || ('@' + peer.username);
+        preview.textContent = formatPreviewText(peer.lastText) || ('@' + peer.username);
         meta.append(title, preview);
 
         const moreBtn = document.createElement('button'); moreBtn.type = 'button'; moreBtn.className = 'chat-more-btn'; moreBtn.textContent = '⋮'; moreBtn.title = 'Меню';
@@ -2183,21 +2222,24 @@
       const list = loadAccounts();
       if (!list.some(a => a.id === accId)) return;
       localStorage.setItem(ACTIVE_ACC_KEY, accId);
-      expandedDeleteAccId = null;
+      selectedAccountForDeleteId = null;
       renderProfile(); renderBalance(); renderDmChatsList(); applyLang();
       upsertProfileToCloud().then(() => syncIncomingChatsFromCloud());
       const acc = getActiveAcc();
       showToast('Переключено на аккаунт: ' + (acc.nickname || acc.username || 'KEEPER'), 1800);
     }
 
+    // 1 клик — обводка + кнопка удалить; 2 клик по обведённому — вход в аккаунт
     function renderAccountsList() {
       const list = loadAccounts();
       const activeId = getActiveAccId();
       accountsListEl.innerHTML = '';
 
       list.forEach(acc => {
+        const isSelected = selectedAccountForDeleteId === acc.id;
         const wrap = document.createElement('div'); wrap.className = 'account-card-wrap';
-        const card = document.createElement('div'); card.className = 'account-card' + (acc.id === activeId ? ' active' : '');
+        const card = document.createElement('div');
+        card.className = 'account-card' + (acc.id === activeId ? ' active' : '') + (isSelected ? ' selected-for-delete' : '');
 
         const av = document.createElement('div'); av.className = 'avatar';
         fillAvatarElement(av, getAvatarValueForCloudOfAcc(acc), 'Avatar');
@@ -2216,33 +2258,20 @@
           card.appendChild(badge);
         }
 
-        let pressTimer = null;
-        let longPressed = false;
-        const startPress = () => {
-          longPressed = false;
-          pressTimer = setTimeout(() => {
-            longPressed = true;
-            expandedDeleteAccId = expandedDeleteAccId === acc.id ? null : acc.id;
+        card.addEventListener('click', (e) => {
+          e.stopPropagation();
+          if (selectedAccountForDeleteId === acc.id) {
+            selectedAccountForDeleteId = null;
+            switchToAccount(acc.id);
+          } else {
+            selectedAccountForDeleteId = acc.id;
             renderAccountsList();
-          }, 550);
-        };
-        const cancelPress = () => clearTimeout(pressTimer);
-        card.addEventListener('pointerdown', startPress);
-        card.addEventListener('pointerup', cancelPress);
-        card.addEventListener('pointerleave', cancelPress);
-        card.addEventListener('contextmenu', (e) => {
-          e.preventDefault();
-          expandedDeleteAccId = expandedDeleteAccId === acc.id ? null : acc.id;
-          renderAccountsList();
-        });
-        card.addEventListener('click', () => {
-          if (longPressed) { longPressed = false; return; }
-          switchToAccount(acc.id);
+          }
         });
 
         wrap.appendChild(card);
 
-        if (expandedDeleteAccId === acc.id) {
+        if (isSelected) {
           const delBtn = document.createElement('button');
           delBtn.type = 'button';
           delBtn.className = 'account-delete-btn';
@@ -2291,7 +2320,7 @@
         if (getActiveAccId() === accId) localStorage.setItem(ACTIVE_ACC_KEY, remaining[0].id);
       }
 
-      expandedDeleteAccId = null;
+      selectedAccountForDeleteId = null;
       pendingDeleteAccId = null;
       deleteAccountModal.classList.add('hidden');
       renderProfile(); renderBalance(); renderDmChatsList(); applyLang();
@@ -2413,7 +2442,7 @@
         const nowIso = new Date().toISOString();
         const { error } = await sb.from('profiles').upsert({
           username, owner_id: ownerId, nickname: getNick(), bio: getBio(), phone: getPhone(),
-          avatar: getAvatarValueForCloud(), verified: hasManagerAccess(), last_seen: nowIso, updated_at: nowIso
+          avatar: getAvatarValueForCloud(), verified: hasManagerAccess(), diamonds: getBalance(), last_seen: nowIso, updated_at: nowIso
         }, { onConflict: 'username' });
         if (error) { showToast('Save err: ' + error.message, 3500); return false; }
         return true;
@@ -2615,7 +2644,7 @@
       } else if (currentView === 'user') { headerTitle.textContent = t.profile; peerProfileBtn.classList.add('hidden'); renameChatBtn.classList.add('hidden'); }
       else { headerTitle.textContent = 'KEEPER'; peerProfileBtn.classList.add('hidden'); renameChatBtn.classList.add('hidden'); }
 
-      renderProfile(); renderBalance(); renderComposerBanner(); renderDmChatsList();
+      renderProfile(); renderBalance(); renderGiftShop(); renderComposerBanner(); renderDmChatsList();
       if (currentView === 'chat') renderMessages();
       if (currentView === 'quests') renderQuests();
     }
@@ -2649,6 +2678,7 @@
 
       visibleAvatarDeleteIndex = null; activeMsgMenuIndex = null; replyToIndex = null; editingMsgIndex = null; msgInput.value = '';
       if (chatId === 'help') { helpStep = 'menu'; syncSupportTickets(); }
+      if (view === 'giftShop') { renderGiftShop(); syncLimitedGiftsFromCloud(); }
       if (view === 'chat') renderMessages();
       if (view === 'quests') renderQuests();
       applyLang();
@@ -2717,8 +2747,15 @@
           try {
             const parsed = JSON.parse(rawText);
             if (parsed && parsed.__keeper_gift) {
-              type = 'gift_system'; giftImage = parsed.image || BOAR_GIFT_IMG;
-              rawText = sender === ownUser ? `вы купили подарок ${parsed.peerLabel || peerUsername} за 10 алмазов` : `${parsed.senderLabel || sender} подарил вам подарок за 10 алмазов`;
+              type = 'gift_system';
+              giftImage = parsed.image || BOAR_GIFT_IMG;
+              const gName = parsed.name || 'Кабан';
+              const gPrice = parsed.price || 10;
+              rawText = sender === ownUser
+                ? `вы купили подарок «${gName}» для ${parsed.peerLabel || peerUsername} за ${gPrice} алмазов`
+                : `${parsed.senderLabel || sender} подарил вам подарок «${gName}» за ${gPrice} алмазов`;
+            } else if (parsed && parsed.__keeper_diamonds) {
+              rawText = `💎 ${parsed.senderLabel || sender} подарил ${parsed.amount || 0} алмазов`;
             }
           } catch {}
           const rx = normalizeReactions(row.reactions);
@@ -2918,7 +2955,7 @@
       list.forEach((msg, idx) => {
         if (msg.type === 'gift_system') {
           const box = document.createElement('div'); box.className = 'system-gift-msg';
-          const img = document.createElement('img'); img.className = 'system-gift-img'; img.src = msg.giftImage || BOAR_GIFT_IMG; img.alt = 'Кабан';
+          const img = document.createElement('img'); img.className = 'system-gift-img'; img.src = msg.giftImage || BOAR_GIFT_IMG; img.alt = 'Подарок';
           const txt = document.createElement('div'); txt.textContent = msg.text;
           box.append(img, txt); messagesEl.appendChild(box);
           return;
@@ -2977,6 +3014,7 @@
     document.addEventListener('click', () => {
       closeAllChatMenus();
       let needRender = false;
+      if (selectedAccountForDeleteId !== null) { selectedAccountForDeleteId = null; if (currentView === 'profile') renderAccountsList(); }
       if (visibleAvatarDeleteIndex !== null) { visibleAvatarDeleteIndex = null; needRender = true; }
       if (activeMsgMenuIndex !== null) { activeMsgMenuIndex = null; needRender = true; }
       if (needRender) { if (currentView === 'profile') renderAvatars(); if (currentView === 'chat') renderMessages(); }
@@ -3100,10 +3138,10 @@
     sendBtn.addEventListener('click', sendMsg);
     msgInput.addEventListener('keydown', e => { if (e.key === 'Enter') sendMsg(); });
 
-    loadAccounts(); applyTheme(); applyLang(); renderBalance(); renderDmChatsList();
-    upsertProfileToCloud().then(() => { syncIncomingChatsFromCloud(); syncSupportTickets(); });
-    setInterval(() => { touchLastSeen(); syncIncomingChatsFromCloud(); syncSupportTickets(); }, 15000);
-    document.addEventListener('visibilitychange', () => { if (!document.hidden) { touchLastSeen(); syncIncomingChatsFromCloud(); syncSupportTickets(); } });
+    loadAccounts(); applyTheme(); applyLang(); renderBalance(); renderGiftShop(); renderDmChatsList();
+    upsertProfileToCloud().then(() => { syncIncomingChatsFromCloud(); syncSupportTickets(); syncLimitedGiftsFromCloud(); });
+    setInterval(() => { touchLastSeen(); syncIncomingChatsFromCloud(); syncSupportTickets(); syncLimitedGiftsFromCloud(); }, 15000);
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) { touchLastSeen(); syncIncomingChatsFromCloud(); syncSupportTickets(); syncLimitedGiftsFromCloud(); } });
   </script>
 </body>
 </html>
