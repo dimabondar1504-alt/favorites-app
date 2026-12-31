@@ -107,6 +107,10 @@
       --ring: #eff6ff;
     }
     * { box-sizing: border-box; }
+    html {
+      scroll-behavior: smooth;
+      -webkit-tap-highlight-color: transparent;
+    }
     body {
       margin: 0;
       font-family: system-ui, -apple-system, sans-serif;
@@ -115,7 +119,14 @@
       height: 100vh;
       display: flex;
       flex-direction: column;
-      transition: background 0.15s ease, color 0.15s ease;
+      transition: background 0.22s cubic-bezier(0.22, 1, 0.36, 1), color 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    button, .pill-cloud, .chat-item, .gift-shop-card, .recipient-btn, .account-card, .avatar-circle, .msg, .reaction-chip {
+      touch-action: manipulation;
+      transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease, opacity 0.2s ease;
+    }
+    button:active, .pill-cloud:active, .recipient-btn:active, .reaction-chip:active {
+      transform: scale(0.96);
     }
     header {
       display: flex;
@@ -151,8 +162,10 @@
       color: var(--accent-hover);
       font-size: 18px;
       cursor: pointer;
-      padding: 0 6px;
+      padding: 4px 8px;
+      border-radius: 10px;
     }
+    .icon-btn:hover { background: rgba(148, 163, 184, 0.14); }
     .pill-bar {
       display: flex;
       justify-content: center;
@@ -178,7 +191,14 @@
       border-color: var(--accent-hover);
       color: #fff;
     }
-    main { flex: 1; overflow-y: auto; display: flex; flex-direction: column; }
+    main {
+      flex: 1;
+      overflow-y: auto;
+      scroll-behavior: smooth;
+      -webkit-overflow-scrolling: touch;
+      display: flex;
+      flex-direction: column;
+    }
     .search-box {
       padding: 10px 12px;
       border-bottom: 1px solid var(--subborder);
@@ -194,7 +214,7 @@
     }
     .search-error { color: #f87171; font-size: 13px; white-space: normal; word-break: break-word; }
     .search-card { display: flex; gap: 12px; align-items: center; padding: 8px 6px; border-radius: 14px; cursor: pointer; }
-    .search-card:active { background: var(--bg); }
+    .search-card:active { background: var(--bg); transform: scale(0.99); }
     .status-line { font-size: 12px; color: var(--muted); margin-top: 2px; }
     .status-line.online { color: #4ade80; font-weight: 600; }
     .phone-line {
@@ -210,7 +230,8 @@
     }
     .avatar-img-fill { width: 100%; height: 100%; object-fit: cover; border-radius: 50%; display: block; }
     .chat-item { position: relative; display: flex; align-items: center; gap: 12px; padding: 12px 16px; cursor: pointer; border-bottom: 1px solid var(--subborder); }
-    .chat-item:active { background: var(--panel); }
+    .chat-item:hover { background: rgba(148, 163, 184, 0.08); }
+    .chat-item:active { background: var(--panel); transform: scale(0.992); }
     .chat-more-btn { background: none; border: none; color: var(--muted); font-size: 20px; line-height: 1; padding: 6px 10px; border-radius: 10px; cursor: pointer; flex-shrink: 0; }
     .chat-more-btn:hover { background: var(--panel); color: var(--text); }
     .chat-menu {
@@ -239,12 +260,14 @@
       padding: 15px 14px; border-radius: 16px; border: 1px solid var(--border);
       background: var(--panel); color: var(--text); font-size: 15px; font-weight: 700; cursor: pointer;
     }
+    .balance-action-btn:hover { border-color: var(--accent-hover); }
     .balance-action-btn.premium { border-color: #f59e0b; background: linear-gradient(135deg, rgba(245, 158, 11, 0.18), var(--panel)); }
     .balance-action-btn.gift-diamonds { border-color: #38bdf8; background: linear-gradient(135deg, rgba(56, 189, 248, 0.16), var(--panel)); }
     .balance-action-btn:active { background: var(--accent); color: #fff; }
     .balance-shop-stack { width: 100%; display: flex; flex-direction: column; gap: 10px; }
     .quests-screen {
-      flex: 1; display: flex; flex-direction: column; padding: 18px 16px 84px;
+      flex: 1; overflow-y: auto; scroll-behavior: smooth; -webkit-overflow-scrolling: touch;
+      display: flex; flex-direction: column; padding: 18px 16px 84px;
       gap: 14px; max-width: 480px; width: 100%; margin: 0 auto; position: relative;
     }
     .quests-top-title { font-size: 22px; font-weight: 800; text-align: center; }
@@ -265,10 +288,10 @@
     .gift-shop-card {
       position: relative; background: var(--panel); border: 1px solid var(--border);
       border-radius: 22px; padding: 16px 12px; display: flex; flex-direction: column;
-      align-items: center; gap: 8px; cursor: pointer; transition: transform 0.12s ease, border-color 0.12s ease;
+      align-items: center; gap: 8px; cursor: pointer;
     }
-    .gift-shop-card:hover { border-color: var(--accent-hover); }
-    .gift-shop-card:active { transform: scale(0.98); }
+    .gift-shop-card:hover { border-color: var(--accent-hover); transform: translateY(-2px); }
+    .gift-shop-card:active { transform: scale(0.97); }
     .gift-shop-card.sold-out { opacity: 0.72; border-color: #ef4444; }
     .gift-edition-badge {
       position: absolute; top: 10px; right: 10px; font-size: 11px; font-weight: 800;
@@ -284,6 +307,19 @@
     .gift-shop-name { font-size: 15px; font-weight: 800; text-align: center; }
     .gift-shop-price { font-size: 14px; font-weight: 700; color: #38bdf8; }
     .gift-shop-sub { font-size: 11px; color: var(--muted); text-align: center; }
+    .username-shop-card {
+      background: var(--panel); border: 1px solid var(--border); border-radius: 20px;
+      padding: 16px; display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    }
+    .username-shop-info { display: flex; flex-direction: column; gap: 4px; }
+    .username-shop-handle { font-size: 18px; font-weight: 800; color: var(--accent-hover); }
+    .username-shop-price { font-size: 14px; font-weight: 700; color: #38bdf8; }
+    .username-buy-btn {
+      padding: 11px 18px; border-radius: 14px; border: none; background: var(--accent);
+      color: #fff; font-size: 14px; font-weight: 700; cursor: pointer; flex-shrink: 0;
+    }
+    .username-buy-btn:hover { background: var(--accent-hover); }
+    .username-buy-btn.owned { background: var(--bg); border: 1px solid var(--border); color: var(--muted); cursor: default; }
     .gifts-section { width: 100%; max-width: 440px; margin-top: 8px; padding-top: 14px; border-top: 1px solid var(--border); display: flex; flex-direction: column; gap: 10px; }
     .gifts-heading { font-size: 15px; font-weight: 700; text-align: center; }
     .gifts-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
@@ -312,7 +348,7 @@
     .history-amount { font-size: 14px; font-weight: 800; white-space: nowrap; }
     .history-amount.minus { color: #f87171; }
     .history-amount.plus { color: #4ade80; }
-    .recipient-list { display: flex; flex-direction: column; gap: 8px; max-height: 240px; overflow-y: auto; }
+    .recipient-list { display: flex; flex-direction: column; gap: 8px; max-height: 240px; overflow-y: auto; scroll-behavior: smooth; }
     .recipient-btn {
       display: flex; align-items: center; gap: 10px; padding: 10px 12px;
       border-radius: 14px; border: 1px solid var(--border); background: var(--bg);
@@ -339,7 +375,8 @@
       background: #7f1d1d; color: #fecaca; font-size: 13px; font-weight: 700; cursor: pointer;
     }
     .user-view-screen {
-      flex: 1; overflow-y: auto; padding: 28px 20px; display: flex;
+      flex: 1; overflow-y: auto; scroll-behavior: smooth; -webkit-overflow-scrolling: touch;
+      padding: 28px 20px; display: flex;
       flex-direction: column; align-items: center; justify-content: space-between;
       gap: 24px; background: var(--bg);
     }
@@ -391,7 +428,7 @@
     .avatar-circle.selected { border-color: #000000; box-shadow: 0 0 0 2px var(--ring); }
     .avatar-circle img { width: 100%; height: 100%; object-fit: cover; display: block; pointer-events: none; }
     .del-av-btn { padding: 4px 10px; border-radius: 10px; border: none; background: #dc2626; color: #fff; font-size: 12px; font-weight: 600; cursor: pointer; }
-    .emoji-picker-grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; max-height: 260px; overflow-y: auto; }
+    .emoji-picker-grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; max-height: 260px; overflow-y: auto; scroll-behavior: smooth; }
     .emoji-pick-btn { font-size: 24px; padding: 8px 4px; border-radius: 12px; border: 1px solid var(--border); background: var(--bg); cursor: pointer; line-height: 1; }
     .nick-display { font-size: 20px; font-weight: 700; color: var(--text); min-height: 26px; text-align: center; display: flex; align-items: center; justify-content: center; }
     .username-display { font-size: 14px; font-weight: 600; color: var(--accent-hover); text-align: center; }
@@ -405,7 +442,7 @@
     .nick-actions { display: flex; gap: 8px; flex-wrap: wrap; }
     .save-btn { flex: 1; padding: 11px 14px; border-radius: 14px; border: none; background: var(--accent); color: #fff; font-weight: 600; cursor: pointer; }
     .cancel-btn { padding: 11px 14px; border-radius: 14px; border: 1px solid var(--border); background: var(--panel); color: var(--pill-text); font-weight: 600; cursor: pointer; }
-    .messages { flex: 1; overflow-y: auto; padding: 14px; display: flex; flex-direction: column; gap: 8px; background: var(--bg-chat); }
+    .messages { flex: 1; overflow-y: auto; scroll-behavior: smooth; -webkit-overflow-scrolling: touch; padding: 14px; display: flex; flex-direction: column; gap: 8px; background: var(--bg-chat); }
     .empty { text-align: center; color: var(--empty); margin-top: 30px; font-size: 14px; }
     .msg-wrap { max-width: 82%; align-self: flex-end; display: flex; flex-direction: column; gap: 4px; }
     .msg-wrap.peer { align-self: flex-start; }
@@ -432,17 +469,21 @@
     .composer-banner-text { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .composer-cancel { background: none; border: none; color: var(--accent-hover); font-size: 16px; cursor: pointer; padding: 0 4px; }
     .input-bar { display: flex; gap: 8px; padding: 10px; background: var(--panel); border-top: 1px solid var(--border); }
-    input { flex: 1; padding: 11px 14px; border-radius: 20px; border: 1px solid var(--border); background: var(--input-bg); color: var(--text); font-size: 15px; outline: none; }
+    input { flex: 1; padding: 11px 14px; border-radius: 20px; border: 1px solid var(--border); background: var(--input-bg); color: var(--text); font-size: 15px; outline: none; transition: border-color 0.2s ease, box-shadow 0.2s ease; }
+    input:focus { border-color: var(--accent-hover); box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.25); }
     button.send { padding: 0 16px; border-radius: 20px; border: none; background: var(--accent-hover); color: #fff; font-weight: 600; cursor: pointer; }
     .secret-dot { position: fixed; right: 8px; bottom: 8px; width: 14px; height: 14px; border-radius: 50%; border: none; padding: 0; background: #000000; opacity: 0.14; cursor: pointer; z-index: 40; }
-    .modal-backdrop { position: fixed; inset: 0; background: rgba(0, 0, 0, 0.65); display: flex; align-items: center; justify-content: center; padding: 16px; z-index: 60; }
-    .modal-card { width: 100%; max-width: 350px; background: var(--panel); border: 1px solid var(--border); border-radius: 18px; padding: 16px; display: flex; flex-direction: column; gap: 12px; }
-    .modal-title { font-weight: 700; font-size: 16px; }
+    .modal-backdrop { position: fixed; inset: 0; background: rgba(0, 0, 0, 0.65); display: flex; align-items: center; justify-content: center; padding: 16px; z-index: 60; animation: fadeIn 0.18s ease; }
+    .modal-card { width: 100%; max-width: 350px; background: var(--panel); border: 1px solid var(--border); border-radius: 18px; padding: 16px; display: flex; flex-direction: column; gap: 12px; animation: popIn 0.2s cubic-bezier(0.22, 1, 0.36, 1); }
+    .modal-title { font-weight: 700; font-size: 16px; line-height: 1.35; }
+    @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+    @keyframes popIn { from { opacity: 0; transform: scale(0.95) translateY(6px); } to { opacity: 1; transform: scale(1) translateY(0); } }
     .toast {
       position: fixed; bottom: 76px; left: 50%; transform: translateX(-50%);
       background: var(--panel); border: 1px solid var(--accent-hover); color: var(--text);
       padding: 8px 16px; border-radius: 999px; font-size: 13px; font-weight: 600;
       z-index: 70; pointer-events: auto; white-space: nowrap; display: flex; align-items: center; gap: 10px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
     }
     .toast-undo-btn {
       background: var(--accent); color: #fff; border: none; border-radius: 999px;
@@ -461,7 +502,7 @@
       <button class="icon-btn hidden" id="peerProfileBtn" title="Profile">👤</button>
       <button class="icon-btn hidden" id="renameChatBtn" title="Rename">✎</button>
       <span class="badge" id="headerBadge">BETA</span>
-      <span class="version-tag" id="versionTag">1.3.5</span>
+      <span class="version-tag" id="versionTag">1.3.6</span>
     </div>
   </header>
 
@@ -513,7 +554,7 @@
       </div>
       <div class="balance-shop-stack">
         <button type="button" class="balance-action-btn" id="openGiftShopBtn">магазин подарков</button>
-        <button type="button" class="balance-action-btn" data-balance-stub="1">магазин юзернеймов</button>
+        <button type="button" class="balance-action-btn" id="openUsernameShopBtn">магазин юзернеймов</button>
         <button type="button" class="balance-action-btn" id="openHistoryBtn">история покупок</button>
       </div>
     </div>
@@ -526,6 +567,12 @@
     <div class="quests-sub-heading" style="margin-top:8px;">еженедельные задания</div>
     <div class="quests-center-list" id="weeklyQuestsList"></div>
     <button type="button" class="quests-back-btn" id="questsBackBtn" title="Назад">←</button>
+  </section>
+
+  <section id="usernameShopScreen" class="quests-screen hidden">
+    <div class="quests-top-title">магазин юзернеймов</div>
+    <div class="quests-center-list" id="usernameShopList"></div>
+    <button type="button" class="quests-back-btn" id="usernameShopBackBtn" title="Назад">←</button>
   </section>
 
   <section id="historyScreen" class="quests-screen hidden">
@@ -551,16 +598,16 @@
         <div class="gift-shop-sub" id="vaseEditionSub">остался 1 подарок</div>
       </div>
       <div class="gift-shop-card" id="cactusGiftCard">
-        <div class="gift-shop-emoji">🌵</div>
+        <img class="gift-shop-img" id="cactusGiftImg" alt="Кактус" />
         <div class="gift-shop-name">Кактус</div>
         <div class="gift-shop-price">20 💎</div>
-        <div class="gift-shop-sub">новинка 1.3.5</div>
+        <div class="gift-shop-sub">новинка 1.3.6</div>
       </div>
       <div class="gift-shop-card" id="bombGiftCard">
-        <div class="gift-shop-emoji">💣</div>
+        <img class="gift-shop-img" id="bombGiftImg" alt="Бомба" />
         <div class="gift-shop-name">Бомба</div>
         <div class="gift-shop-price">20 💎</div>
-        <div class="gift-shop-sub">новинка 1.3.5</div>
+        <div class="gift-shop-sub">новинка 1.3.6</div>
       </div>
     </div>
     <button type="button" class="quests-back-btn" id="giftShopBackBtn" title="Назад">←</button>
@@ -697,6 +744,16 @@
   </section>
 
   <button type="button" class="secret-dot" id="secretDotBtn" aria-label="Code"></button>
+
+  <div class="modal-backdrop hidden" id="confirmBuyUsernameModal">
+    <div class="modal-card" id="confirmBuyUsernameModalCard">
+      <div class="modal-title" id="confirmBuyUsernameText"></div>
+      <div class="nick-actions">
+        <button type="button" class="cancel-btn" id="confirmBuyUsernameNoBtn" style="flex:1;">Нет</button>
+        <button type="button" class="save-btn" id="confirmBuyUsernameYesBtn" style="flex:1;">Да</button>
+      </div>
+    </div>
+  </div>
 
   <div class="modal-backdrop hidden" id="giftDiamondsModal">
     <div class="modal-card" id="giftDiamondsModalCard">
@@ -841,13 +898,20 @@
 
     const BOAR_GIFT_IMG = 'https://i.ibb.co/zhBpgJNx/1798630770783.png';
     const VASE_GIFT_IMG = 'https://i.ibb.co/jdfKRHY/1798644506088.png';
+    const CACTUS_GIFT_IMG = 'data:image/svg+xml;utf8,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120"><rect width="120" height="120" rx="24" fill="#0f291e"/><path d="M60 22c-9 0-14 7-14 17v44h28V39c0-10-5-17-14-17z" fill="#22c55e"/><path d="M46 56H33c-6 0-10-4-10-10V36a6 6 0 0 1 12 0v8h11v12z" fill="#16a34a"/><path d="M74 62h13c6 0 10-4 10-10V42a6 6 0 0 0-12 0v8H74v12z" fill="#16a34a"/><path d="M36 83h48l-6 23H42l-6-23z" fill="#d97706"/><circle cx="53" cy="40" r="2" fill="#dcfce7"/><circle cx="67" cy="52" r="2" fill="#dcfce7"/><circle cx="57" cy="68" r="2" fill="#dcfce7"/></svg>');
+    const BOMB_GIFT_IMG = 'data:image/svg+xml;utf8,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120"><rect width="120" height="120" rx="24" fill="#1e1b2e"/><path d="M76 34c7-10 17-12 24-8" stroke="#f59e0b" stroke-width="5" stroke-linecap="round" fill="none"/><circle cx="101" cy="25" r="7" fill="#f97316"/><circle cx="96" cy="29" r="3" fill="#fde047"/><rect x="52" y="34" width="16" height="12" rx="3" transform="rotate(28 60 40)" fill="#94a3b8"/><circle cx="58" cy="68" r="29" fill="#334155"/><circle cx="48" cy="58" r="7" fill="#64748b" opacity="0.6"/></svg>');
 
     const GIFTS_CATALOG = {
       boar: { id: 'boar', name: 'Кабан', price: 10, image: BOAR_GIFT_IMG, limited: false },
       vase: { id: 'vase', name: 'Цветы в вазе', price: 30, image: VASE_GIFT_IMG, limited: true, maxSupply: 1 },
-      cactus: { id: 'cactus', name: 'Кактус', price: 20, emoji: '🌵', limited: false },
-      bomb: { id: 'bomb', name: 'Бомба', price: 20, emoji: '💣', limited: false }
+      cactus: { id: 'cactus', name: 'Кактус', price: 20, image: CACTUS_GIFT_IMG, limited: false },
+      bomb: { id: 'bomb', name: 'Бомба', price: 20, image: BOMB_GIFT_IMG, limited: false }
     };
+
+    const USERNAME_SHOP_CATALOG = [
+      { username: 'auto', price: 4 },
+      { username: 'hello', price: 6 }
+    ];
 
     const MANAGER_CODE = '211921';
     const MANAGER_DIAMOND_PIN = '1149';
@@ -859,11 +923,11 @@
       'throwawaymail.com', 'yopmail.com', 'sharklasers.com', 'getnada.com'
     ]);
     const FORBIDDEN_USERNAMES = new Set([
-      'hello', 'pavel', 'durov', 'paveldurov', 'durovpavel', 'dobro', 'plohoy',
+      'pavel', 'durov', 'paveldurov', 'durovpavel', 'dobro', 'plohoy',
       'boss', 'keeper', 'pelmen', 'pelmen149', 'yeloo', 'play', 'game', 'tort',
       'kasino', 'godbay', 'yess', 'telegram', 'rubup', 'konys', 'sigma', 'catt',
       'dogg', 'hameleon', 'krot', 'papa', 'baba', 'robot', 'tiktok', 'instagram',
-      'gram', 'admin', 'fish', 'auto', 'chat', 'google'
+      'gram', 'admin', 'fish', 'chat', 'google'
     ]);
     const EMOJI_AVATARS = [
       '😎', '🤠', '🥳', '🤖', '👻', '👽',
@@ -927,6 +991,7 @@
     let pendingGiftId = 'boar';
     let pendingDiamondAmount = 0;
     let pendingDiamondRecipient = null;
+    let pendingBuyUsernameItem = null;
     let pendingAccountEmail = '';
     let wrongCodeAttempts = 0;
 
@@ -945,6 +1010,15 @@
     const dailyQuestsListEl = document.getElementById('dailyQuestsList');
     const weeklyQuestsListEl = document.getElementById('weeklyQuestsList');
     const questsBackBtn = document.getElementById('questsBackBtn');
+    const openUsernameShopBtn = document.getElementById('openUsernameShopBtn');
+    const usernameShopScreen = document.getElementById('usernameShopScreen');
+    const usernameShopListEl = document.getElementById('usernameShopList');
+    const usernameShopBackBtn = document.getElementById('usernameShopBackBtn');
+    const confirmBuyUsernameModal = document.getElementById('confirmBuyUsernameModal');
+    const confirmBuyUsernameModalCard = document.getElementById('confirmBuyUsernameModalCard');
+    const confirmBuyUsernameText = document.getElementById('confirmBuyUsernameText');
+    const confirmBuyUsernameYesBtn = document.getElementById('confirmBuyUsernameYesBtn');
+    const confirmBuyUsernameNoBtn = document.getElementById('confirmBuyUsernameNoBtn');
     const openHistoryBtn = document.getElementById('openHistoryBtn');
     const historyScreen = document.getElementById('historyScreen');
     const historyListEl = document.getElementById('historyList');
@@ -1038,6 +1112,8 @@
 
     document.getElementById('boarGiftImg').src = BOAR_GIFT_IMG;
     document.getElementById('vaseGiftImg').src = VASE_GIFT_IMG;
+    document.getElementById('cactusGiftImg').src = CACTUS_GIFT_IMG;
+    document.getElementById('bombGiftImg').src = BOMB_GIFT_IMG;
 
     function sanitizeNick(val) { return String(val || '').replace(/[✔✓☑️✅]/g, '').trim(); }
 
@@ -1097,6 +1173,26 @@
     }
 
     function accKey(prefix, accId = getActiveAccId()) { return `${prefix}_${accId}`; }
+
+    function getOwnedUsernames() {
+      const acc = getActiveAcc();
+      const list = Array.isArray(acc && acc.ownedUsernames) ? acc.ownedUsernames.slice() : [];
+      const primary = String((acc && acc.username) || '').replace(/^@+/, '').toLowerCase();
+      if (primary && !list.includes(primary)) list.unshift(primary);
+      return list;
+    }
+
+    function formatProfileUsernames(acc = getActiveAcc()) {
+      const list = [];
+      const primary = String((acc && acc.username) || '').replace(/^@+/, '').trim();
+      if (primary) list.push('@' + primary);
+      const owned = Array.isArray(acc && acc.ownedUsernames) ? acc.ownedUsernames : [];
+      owned.forEach(u => {
+        const clean = String(u || '').replace(/^@+/, '').trim();
+        if (clean && !list.some(x => x.toLowerCase() === ('@' + clean).toLowerCase())) list.push('@' + clean);
+      });
+      return list.slice(0, 2);
+    }
 
     function getTodayKey() {
       const now = new Date();
@@ -1264,6 +1360,13 @@
     }
 
     function renderGiftVisual(gift, classNameImg, classNameEmoji) {
+      if (gift && gift.image) {
+        const img = document.createElement('img');
+        img.className = classNameImg;
+        img.src = gift.image;
+        img.alt = (gift && gift.name) || 'Подарок';
+        return img;
+      }
       if (gift && gift.emoji) {
         const el = document.createElement('div');
         el.className = classNameEmoji;
@@ -1272,7 +1375,7 @@
       }
       const img = document.createElement('img');
       img.className = classNameImg;
-      img.src = (gift && gift.image) || BOAR_GIFT_IMG;
+      img.src = BOAR_GIFT_IMG;
       img.alt = (gift && gift.name) || 'Подарок';
       return img;
     }
@@ -1417,13 +1520,15 @@
       const fallback = {
         day: today, week,
         dmSentCount: 0, sentPeers: [], repliedPeers: [],
-        giftsSentCount: 0, chatsCount: 0,
+        weeklyMsgCount: 0,
+        giftsSentCount: 0, giftsBoughtOrSentCount: 0, chatsCount: 0,
         claimedMsg: false, claimedChat: false,
-        claimedWeekGifts: false, claimedWeekChats: false
+        claimedWeekMsg: false, claimedWeekGifts: false
       };
       try {
         const raw = JSON.parse(localStorage.getItem(accKey('keeper_quests_135')) || 'null');
         if (!raw) return fallback;
+        const weekGifts = raw.week === week ? Number(raw.giftsSentCount || 0) : 0;
         return {
           day: today,
           week,
@@ -1432,21 +1537,31 @@
           repliedPeers: raw.day === today && Array.isArray(raw.repliedPeers) ? raw.repliedPeers : [],
           claimedMsg: raw.day === today ? Boolean(raw.claimedMsg) : false,
           claimedChat: raw.day === today ? Boolean(raw.claimedChat) : false,
-          giftsSentCount: raw.week === week ? Number(raw.giftsSentCount || 0) : 0,
+          weeklyMsgCount: raw.week === week ? Number(raw.weeklyMsgCount || 0) : 0,
+          giftsSentCount: weekGifts,
+          giftsBoughtOrSentCount: raw.week === week ? Math.max(Number(raw.giftsBoughtOrSentCount || 0), weekGifts) : 0,
           chatsCount: raw.week === week ? Number(raw.chatsCount || 0) : Math.max(Number(raw.chatsCount || 0), loadDmChats().length),
-          claimedWeekGifts: raw.week === week ? Boolean(raw.claimedWeekGifts) : false,
-          claimedWeekChats: raw.week === week ? Boolean(raw.claimedWeekChats) : false
+          claimedWeekMsg: raw.week === week ? Boolean(raw.claimedWeekMsg) : false,
+          claimedWeekGifts: raw.week === week ? Boolean(raw.claimedWeekGifts) : false
         };
       } catch { return fallback; }
     }
 
     function saveQuestsState(q) { localStorage.setItem(accKey('keeper_quests_135'), JSON.stringify(q)); }
 
+    function recordWeeklyMessageForQuests(count = 1) {
+      const q = loadQuestsState();
+      q.weeklyMsgCount += Math.max(1, Number(count) || 1);
+      saveQuestsState(q);
+      if (currentView === 'quests') renderQuests();
+    }
+
     function recordSentDmForQuests(peerUsername) {
       const peer = String(peerUsername || '').replace(/^@+/, '').toLowerCase();
       if (!peer) return;
       const q = loadQuestsState();
       q.dmSentCount += 1;
+      q.weeklyMsgCount += 1;
       if (!q.sentPeers.includes(peer)) q.sentPeers.push(peer);
       q.chatsCount = Math.max(q.chatsCount, loadDmChats().length);
       saveQuestsState(q);
@@ -1465,6 +1580,14 @@
     function recordGiftSentForQuests() {
       const q = loadQuestsState();
       q.giftsSentCount += 1;
+      q.giftsBoughtOrSentCount += 1;
+      saveQuestsState(q);
+      if (currentView === 'quests') renderQuests();
+    }
+
+    function recordGiftBoughtForQuests() {
+      const q = loadQuestsState();
+      q.giftsBoughtOrSentCount += 1;
       saveQuestsState(q);
       if (currentView === 'quests') renderQuests();
     }
@@ -1512,7 +1635,6 @@
     function renderQuests() {
       const q = loadQuestsState();
       const mutualPeers = q.sentPeers.filter(p => q.repliedPeers.includes(p));
-      const chatCount = Math.max(q.chatsCount, loadDmChats().length);
 
       dailyQuestsListEl.innerHTML = '';
       dailyQuestsListEl.append(
@@ -1539,25 +1661,103 @@
       weeklyQuestsListEl.innerHTML = '';
       weeklyQuestsListEl.append(
         makeQuestCard(
-          'отправить 3 подарка другим пользователям за неделю',
-          `${Math.min(q.giftsSentCount, 3)} / 3`,
-          '+5 💎',
-          5,
-          q.giftsSentCount >= 3,
-          q.claimedWeekGifts,
-          () => { const cur = loadQuestsState(); cur.claimedWeekGifts = true; saveQuestsState(cur); }
+          'напиши 150 сообщений до конца недели',
+          `${Math.min(q.weeklyMsgCount, 150)} / 150`,
+          '+1 💎',
+          1,
+          q.weeklyMsgCount >= 150,
+          q.claimedWeekMsg,
+          () => { const cur = loadQuestsState(); cur.claimedWeekMsg = true; saveQuestsState(cur); }
         ),
         makeQuestCard(
-          'начать 5 личных чатов за неделю',
-          `${Math.min(chatCount, 5)} / 5`,
-          '+3 💎',
-          3,
-          chatCount >= 5,
-          q.claimedWeekChats,
-          () => { const cur = loadQuestsState(); cur.claimedWeekChats = true; saveQuestsState(cur); }
+          'купи или подари подарок',
+          `${Math.min(q.giftsBoughtOrSentCount, 1)} / 1`,
+          '+1 💎',
+          1,
+          q.giftsBoughtOrSentCount >= 1,
+          q.claimedWeekGifts,
+          () => { const cur = loadQuestsState(); cur.claimedWeekGifts = true; saveQuestsState(cur); }
         )
       );
     }
+
+    // --- Магазин юзернеймов ---
+    function renderUsernameShop() {
+      const owned = getOwnedUsernames().map(u => u.toLowerCase());
+      usernameShopListEl.innerHTML = '';
+      USERNAME_SHOP_CATALOG.forEach(item => {
+        const isOwned = owned.includes(item.username.toLowerCase());
+        const card = document.createElement('div');
+        card.className = 'username-shop-card';
+
+        const info = document.createElement('div');
+        info.className = 'username-shop-info';
+        const handle = document.createElement('div');
+        handle.className = 'username-shop-handle';
+        handle.textContent = '@' + item.username;
+        const price = document.createElement('div');
+        price.className = 'username-shop-price';
+        price.textContent = `${item.price} 💎`;
+        info.append(handle, price);
+
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'username-buy-btn' + (isOwned ? ' owned' : '');
+        btn.textContent = isOwned ? 'Куплено' : 'купить';
+        btn.disabled = isOwned;
+        btn.addEventListener('click', () => {
+          pendingBuyUsernameItem = item;
+          confirmBuyUsernameText.textContent = `вы уверены что хотите купить юзернейм @${item.username} за ${item.price} алмазов?`;
+          confirmBuyUsernameModal.classList.remove('hidden');
+        });
+
+        card.append(info, btn);
+        usernameShopListEl.appendChild(card);
+      });
+    }
+
+    async function executeUsernamePurchase(item) {
+      if (!item) return;
+      const bal = getBalance();
+      if (bal < item.price) {
+        showToast('у вас нету столько алмазов', 2400);
+        return;
+      }
+      const acc = getActiveAcc();
+      if (!acc) return;
+      const cleanNew = String(item.username || '').replace(/^@+/, '').toLowerCase();
+      const prevPrimary = String(acc.username || '').replace(/^@+/, '').toLowerCase();
+      const owned = getOwnedUsernames();
+      if (!owned.includes(cleanNew)) owned.push(cleanNew);
+
+      setBalance(bal - item.price);
+      const patch = { ownedUsernames: owned.slice(0, 2) };
+      if (!prevPrimary) {
+        patch.username = '@' + cleanNew;
+      }
+      updateActiveAcc(patch);
+      addHistoryEntry(`Покупка юзернейма @${cleanNew}`, -item.price, 'Магазин юзернеймов');
+      await upsertProfileToCloud();
+      renderUsernameShop();
+      renderProfile();
+      showToast(`Юзернейм @${cleanNew} куплен!`, 2400);
+    }
+
+    confirmBuyUsernameYesBtn.addEventListener('click', async () => {
+      const item = pendingBuyUsernameItem;
+      pendingBuyUsernameItem = null;
+      confirmBuyUsernameModal.classList.add('hidden');
+      if (item) await executeUsernamePurchase(item);
+    });
+    confirmBuyUsernameNoBtn.addEventListener('click', () => {
+      pendingBuyUsernameItem = null;
+      confirmBuyUsernameModal.classList.add('hidden');
+    });
+    confirmBuyUsernameModalCard.addEventListener('click', e => e.stopPropagation());
+    confirmBuyUsernameModal.addEventListener('click', () => {
+      pendingBuyUsernameItem = null;
+      confirmBuyUsernameModal.classList.add('hidden');
+    });
 
     // --- Подарить алмазы ---
     function openGiftDiamondsModal() {
@@ -1648,6 +1848,33 @@
       });
     }
 
+    async function creditDiamondsInCloud(senderUser, recipientUser, amount, isManagerTransfer) {
+      if (!sb) return false;
+      try {
+        const { error: rpcError } = await sb.rpc('transfer_diamonds', {
+          p_sender: senderUser,
+          p_recipient: recipientUser,
+          p_amount: amount,
+          p_is_manager: Boolean(isManagerTransfer)
+        });
+        if (!rpcError) return true;
+      } catch {}
+
+      try {
+        if (!isManagerTransfer) {
+          const { data: sProf } = await sb.from('profiles').select('diamonds').eq('username', senderUser).maybeSingle();
+          const sBal = Number((sProf && sProf.diamonds) || 0);
+          await sb.from('profiles').update({ diamonds: Math.max(0, sBal - amount) }).eq('username', senderUser);
+        }
+        const { data: rProf } = await sb.from('profiles').select('diamonds').eq('username', recipientUser).maybeSingle();
+        const rBal = Number((rProf && rProf.diamonds) || 0);
+        const { error: upErr } = await sb.from('profiles').update({ diamonds: rBal + amount }).eq('username', recipientUser);
+        return !upErr;
+      } catch {
+        return false;
+      }
+    }
+
     async function sendDiamondsToPeer(peer, isManagerTransfer) {
       const amount = pendingDiamondAmount;
       const ownUser = getCleanOwnUsername();
@@ -1690,15 +1917,21 @@
       upsertDmChatMeta(peer, `💎 ${amount} алмазов`);
 
       if (sb) {
+        await creditDiamondsInCloud(ownUser, peerUser, amount, isManagerTransfer);
         try {
-          const { data: prof } = await sb.from('profiles').select('diamonds').eq('username', peerUser).maybeSingle();
-          const peerBal = Number((prof && prof.diamonds) || 0);
-          await sb.from('profiles').update({ diamonds: peerBal + amount }).eq('username', peerUser);
           await sb.from('direct_messages').insert({
             chat_key: chatKey, sender_username: ownUser, recipient_username: peerUser,
             text: JSON.stringify({ __keeper_diamonds: true, amount, senderLabel, peerLabel })
           });
         } catch {}
+      }
+
+      // Если получатель залогинен в другом аккаунте на этом же устройстве — начисляем и ему локально
+      const localAccounts = loadAccounts();
+      const targetAcc = localAccounts.find(a => String(a.username || '').replace(/^@+/, '').toLowerCase() === peerUser);
+      if (targetAcc && targetAcc.id !== getActiveAccId()) {
+        const curPeerBal = Number(localStorage.getItem(accKey('keeper_balance', targetAcc.id)) || '0');
+        localStorage.setItem(accKey('keeper_balance', targetAcc.id), String(Math.round((curPeerBal + amount) * 100) / 100));
       }
 
       closeGiftDiamondsModal();
@@ -1788,6 +2021,7 @@
         from: senderLabel, date: new Date().toISOString()
       });
       addHistoryEntry(`Покупка «${gift.name}» (себе)`, -gift.price, 'Магазин подарков');
+      recordGiftBoughtForQuests();
       const favList = loadMsgs('fav');
       const sysText = `вы купили себе подарок «${gift.name}» за ${gift.price} алмазов`;
       favList.push({
@@ -2012,7 +2246,7 @@
     function getAvatarValueForCloud() { return getAvatarValueForCloudOfAcc(getActiveAcc()); }
     function loadAccounts() {
       try { const raw = JSON.parse(localStorage.getItem(ACCOUNTS_KEY) || '[]'); if (Array.isArray(raw) && raw.length) return raw.slice(0, MAX_ACCOUNTS); } catch {}
-      const initial = { id: 'acc_0', email: '', ownerId: 'u_' + Math.random().toString(36).slice(2) + '_' + Date.now().toString(36), nickname: '', username: '', bio: '', phone: '', avatarSelected: 'cat', avatarCustom: [], avatarEmoji: '', verified: false };
+      const initial = { id: 'acc_0', email: '', ownerId: 'u_' + Math.random().toString(36).slice(2) + '_' + Date.now().toString(36), nickname: '', username: '', ownedUsernames: [], bio: '', phone: '', avatarSelected: 'cat', avatarCustom: [], avatarEmoji: '', verified: false };
       saveAccounts([initial]); localStorage.setItem(ACTIVE_ACC_KEY, initial.id); return [initial];
     }
     function saveAccounts(list) { localStorage.setItem(ACCOUNTS_KEY, JSON.stringify(list.slice(0, MAX_ACCOUNTS))); }
@@ -2035,7 +2269,8 @@
         title.appendChild(document.createTextNode(acc.nickname || dict[lang].noNick));
         if (acc.verified) title.appendChild(createVerifiedBadge());
         const sub = document.createElement('div'); sub.className = 'chat-preview';
-        const uText = acc.username ? (acc.username.startsWith('@') ? acc.username : '@' + acc.username) : dict[lang].noUsername;
+        const handles = formatProfileUsernames(acc);
+        const uText = handles.length ? handles.join(' ') : dict[lang].noUsername;
         sub.textContent = `${uText} • ${acc.bio || dict[lang].noBio}`;
         meta.append(title, sub); card.append(av, meta);
         if (acc.id === activeId) { const badge = document.createElement('span'); badge.className = 'account-badge'; badge.textContent = 'Активен'; card.appendChild(badge); }
@@ -2058,7 +2293,7 @@
       ['keeper_balance', 'keeper_quests_135', 'keeper_history_135', 'keeper_fav_messages', 'keeper_help_messages', 'keeper_dm_chats', 'keeper_hidden_chats', 'keeper_blocked_peers'].forEach(p => localStorage.removeItem(`${p}_${accId}`));
       const remaining = list.filter(a => a.id !== accId);
       if (!remaining.length) {
-        const fresh = { id: 'acc_' + Date.now(), email: '', ownerId: 'u_' + Math.random().toString(36).slice(2), nickname: '', username: '', bio: '', phone: '', avatarSelected: 'cat', avatarCustom: [], avatarEmoji: '', verified: false };
+        const fresh = { id: 'acc_' + Date.now(), email: '', ownerId: 'u_' + Math.random().toString(36).slice(2), nickname: '', username: '', ownedUsernames: [], bio: '', phone: '', avatarSelected: 'cat', avatarCustom: [], avatarEmoji: '', verified: false };
         saveAccounts([fresh]); localStorage.setItem(ACTIVE_ACC_KEY, fresh.id);
       } else { saveAccounts(remaining); if (getActiveAccId() === accId) localStorage.setItem(ACTIVE_ACC_KEY, remaining[0].id); }
       selectedAccountForDeleteId = null; pendingDeleteAccId = null; deleteAccountModal.classList.add('hidden');
@@ -2116,7 +2351,7 @@
       const list = loadAccounts(); if (list.length >= MAX_ACCOUNTS) return;
       const newId = 'acc_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6);
       const newOwnerId = 'u_' + Math.random().toString(36).slice(2) + '_' + Date.now().toString(36);
-      list.push({ id: newId, email: pendingAccountEmail, ownerId: newOwnerId, nickname: nick, username: '', bio: '', phone: '', avatarSelected: 'cat', avatarCustom: [], avatarEmoji: '', verified: false });
+      list.push({ id: newId, email: pendingAccountEmail, ownerId: newOwnerId, nickname: nick, username: '', ownedUsernames: [], bio: '', phone: '', avatarSelected: 'cat', avatarCustom: [], avatarEmoji: '', verified: false });
       saveAccounts(list); saveLocalUsedEmail(pendingAccountEmail);
       if (sb && pendingAccountEmail) { try { await sb.from('account_emails').upsert({ email: pendingAccountEmail, owner_id: newOwnerId }); } catch {} }
       localStorage.setItem(ACTIVE_ACC_KEY, newId);
@@ -2271,10 +2506,10 @@
     });
 
     function renderProfile() {
-      const t = dict[lang], nick = getNick(), username = getUsername(), bio = getBio(), phone = getPhone();
+      const t = dict[lang], nick = getNick(), handles = formatProfileUsernames(), bio = getBio(), phone = getPhone();
       nickDisplay.innerHTML = ''; nickDisplay.appendChild(document.createTextNode(nick || t.noNick));
       if (hasManagerAccess()) nickDisplay.appendChild(createVerifiedBadge());
-      usernameDisplay.textContent = username ? (username.startsWith('@') ? username : '@' + username) : t.noUsername;
+      usernameDisplay.textContent = handles.length ? handles.join(' ') : t.noUsername;
       bioDisplay.textContent = bio || t.noBio;
       if (phone) { phoneDisplay.textContent = phone; phoneDisplay.classList.remove('hidden'); } else phoneDisplay.classList.add('hidden');
       const ownerKey = getCleanOwnUsername() || getActiveAccId();
@@ -2316,6 +2551,7 @@
       renderProfile(); renderBalance(); renderGiftShop(); renderComposerBanner(); renderDmChatsList();
       if (currentView === 'chat') renderMessages();
       if (currentView === 'quests') renderQuests();
+      if (currentView === 'usernameShop') renderUsernameShop();
       if (currentView === 'history') renderHistory();
     }
     function stopDmSync() { clearInterval(dmPollTimer); dmPollTimer = null; if (dmChannel && sb) { try { sb.removeChannel(dmChannel); } catch {} dmChannel = null; } }
@@ -2324,19 +2560,20 @@
       if (view !== 'chat' || !chatId.startsWith('dm_')) stopDmSync();
       currentView = view; if (view === 'chat') activeChatId = chatId;
       pillChats.classList.toggle('active', view === 'chats');
-      pillBalance.classList.toggle('active', view === 'balance' || view === 'quests' || view === 'giftShop' || view === 'history');
+      pillBalance.classList.toggle('active', view === 'balance' || view === 'quests' || view === 'giftShop' || view === 'usernameShop' || view === 'history');
       pillSettings.classList.toggle('active', view === 'settings');
       pillProfile.classList.toggle('active', view === 'profile');
       tabChats.classList.toggle('hidden', view !== 'chats');
       tabBalance.classList.toggle('hidden', view !== 'balance');
       questsScreen.classList.toggle('hidden', view !== 'quests');
+      usernameShopScreen.classList.toggle('hidden', view !== 'usernameShop');
       historyScreen.classList.toggle('hidden', view !== 'history');
       giftShopScreen.classList.toggle('hidden', view !== 'giftShop');
       tabSettings.classList.toggle('hidden', view !== 'settings');
       tabProfile.classList.toggle('hidden', view !== 'profile');
       userViewScreen.classList.toggle('hidden', view !== 'user');
       chatScreen.classList.toggle('hidden', view !== 'chat');
-      const hideChrome = ['chat', 'user', 'quests', 'giftShop', 'history'].includes(view);
+      const hideChrome = ['chat', 'user', 'quests', 'giftShop', 'usernameShop', 'history'].includes(view);
       pillBar.classList.toggle('hidden', hideChrome);
       headerBadge.classList.toggle('hidden', hideChrome);
       document.getElementById('versionTag').classList.toggle('hidden', hideChrome);
@@ -2346,6 +2583,7 @@
       if (view === 'giftShop') { renderGiftShop(); syncLimitedGiftsFromCloud(); }
       if (view === 'chat') renderMessages();
       if (view === 'quests') renderQuests();
+      if (view === 'usernameShop') renderUsernameShop();
       if (view === 'history') renderHistory();
       applyLang();
     }
@@ -2390,14 +2628,25 @@
       openUserProfileView(activeDmPeer);
     });
 
+    function loadCreditedDiamondMsgIds() {
+      try { const raw = JSON.parse(localStorage.getItem(accKey('keeper_credited_diamond_ids')) || '[]'); return new Set(Array.isArray(raw) ? raw.map(String) : []); } catch { return new Set(); }
+    }
+    function saveCreditedDiamondMsgIds(set) {
+      localStorage.setItem(accKey('keeper_credited_diamond_ids'), JSON.stringify(Array.from(set).slice(-300)));
+    }
+
     async function syncDmMessagesFromCloud(chatKey, peerUsername) {
       if (!sb || !chatKey) return;
       try {
         const { data, error } = await sb.from('direct_messages').select('id,sender_username,recipient_username,text,reactions,reaction_by,created_at').eq('chat_key', chatKey).order('created_at', { ascending: true }).limit(200);
         if (error || !Array.isArray(data)) return;
         const ownUser = getCleanOwnUsername();
+        const creditedSet = loadCreditedDiamondMsgIds();
+        let creditedChanged = false;
+
         const normalized = data.map(row => {
           const sender = String(row.sender_username || '').toLowerCase();
+          const recipient = String(row.recipient_username || '').toLowerCase();
           if (ownUser && sender && sender !== ownUser) recordReceivedDmForQuests(sender);
           let rawText = String(row.text || ''), type = 'text', giftImage = '', giftEmoji = '';
           try {
@@ -2407,8 +2656,14 @@
               const gName = parsed.name || 'Кабан', gPrice = parsed.price || 10;
               rawText = sender === ownUser ? `вы купили подарок «${gName}» для ${parsed.peerLabel || peerUsername} за ${gPrice} алмазов` : `${parsed.senderLabel || sender} подарил вам подарок «${gName}» за ${gPrice} алмазов`;
             } else if (parsed && parsed.__keeper_diamonds) {
-              type = 'diamond_system'; const amt = parsed.amount || 0;
+              type = 'diamond_system'; const amt = Number(parsed.amount || 0);
               rawText = sender === ownUser ? `вы отправили ${amt} алмазов ${parsed.peerLabel || peerUsername}` : `вам отправил ${amt} алмазов ${parsed.senderLabel || sender}`;
+              if (ownUser && recipient === ownUser && sender !== ownUser && amt > 0 && row.id != null && !creditedSet.has(String(row.id))) {
+                creditedSet.add(String(row.id));
+                creditedChanged = true;
+                setBalance(getBalance() + amt);
+                addHistoryEntry(`Получено от @${sender}`, amt, 'Перевод алмазов');
+              }
             }
           } catch {}
           const rx = normalizeReactions(row.reactions);
@@ -2416,6 +2671,7 @@
           if (row.reaction_by && row.reaction_by.startsWith(ownUser + ':')) { const em = row.reaction_by.slice(ownUser.length + 1); if (REACTIONS.includes(em)) myReaction = em; }
           return { id: row.id, type, giftImage, giftEmoji, sender, text: rawText, edited: false, replyTo: '', reactions: rx, myReaction };
         });
+        if (creditedChanged) saveCreditedDiamondMsgIds(creditedSet);
         const storageId = 'dm_' + chatKey;
         saveMsgs(normalized, storageId);
         if (normalized.length) upsertDmChatMeta({ username: peerUsername }, normalized[normalized.length - 1].text);
@@ -2657,6 +2913,8 @@
     pillBalance.addEventListener('click', () => setView('balance'));
     openQuestsBtn.addEventListener('click', () => setView('quests'));
     questsBackBtn.addEventListener('click', () => setView('balance'));
+    openUsernameShopBtn.addEventListener('click', () => setView('usernameShop'));
+    usernameShopBackBtn.addEventListener('click', () => setView('balance'));
     openHistoryBtn.addEventListener('click', () => setView('history'));
     historyBackBtn.addEventListener('click', () => setView('balance'));
     openGiftShopBtn.addEventListener('click', () => setView('giftShop'));
@@ -2689,7 +2947,11 @@
       if (isForbiddenUsername(raw)) { usernameError.textContent = dict[lang].usernameForbidden; usernameError.classList.remove('hidden'); return; }
       if (isRepeatedUsernameBody(raw)) { usernameError.textContent = dict[lang].usernameRepeated; usernameError.classList.remove('hidden'); return; }
       if (!isValidUsernameWithAt(raw)) { usernameError.textContent = dict[lang].usernameErr; usernameError.classList.remove('hidden'); return; }
-      const prevUser = getUsername(); updateActiveAcc({ username: raw });
+      const prevUser = getUsername();
+      const cleanNew = raw.replace(/^@+/, '').toLowerCase();
+      const owned = getOwnedUsernames();
+      if (!owned.includes(cleanNew)) owned.unshift(cleanNew);
+      updateActiveAcc({ username: raw, ownedUsernames: owned.slice(0, 2) });
       const ok = await upsertProfileToCloud(prevUser);
       if (!ok) { updateActiveAcc({ username: prevUser }); usernameError.textContent = dict[lang].usernameTaken; usernameError.classList.remove('hidden'); return; }
       usernameForm.classList.add('hidden'); usernameError.classList.add('hidden'); renderProfile(); syncIncomingChatsFromCloud();
@@ -2752,7 +3014,9 @@
         }
         const replyQuote = (replyToIndex !== null && list[replyToIndex]) ? list[replyToIndex].text : '';
         list.push({ id: null, type: 'text', giftImage: '', giftEmoji: '', text, sender: '', edited: false, replyTo: replyQuote, reactions: normalizeReactions(null), myReaction: '' });
-        replyToIndex = null; saveMsgs(list, activeChatId); msgInput.value = ''; renderComposerBanner(); renderMessages(); applyLang();
+        replyToIndex = null; saveMsgs(list, activeChatId);
+        if (activeChatId === 'fav') recordWeeklyMessageForQuests(1);
+        msgInput.value = ''; renderComposerBanner(); renderMessages(); applyLang();
       } finally { isSendingMsg = false; }
     }
 
