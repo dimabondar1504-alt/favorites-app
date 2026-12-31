@@ -895,17 +895,22 @@
     const DELETED_ACCOUNTS_KEY = 'keeper_deleted_accounts_v1';
     const GIFTS_BY_USER_KEY = 'keeper_gifts_by_user_v1';
     const LIMITED_GIFTS_KEY = 'keeper_limited_gifts_v1';
+    const SOLD_USERNAMES_KEY = 'keeper_sold_usernames_v1';
 
     const BOAR_GIFT_IMG = 'https://i.ibb.co/zhBpgJNx/1798630770783.png';
     const VASE_GIFT_IMG = 'https://i.ibb.co/jdfKRHY/1798644506088.png';
-    const CACTUS_GIFT_IMG = 'data:image/svg+xml;utf8,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120"><rect width="120" height="120" rx="24" fill="#0f291e"/><path d="M60 22c-9 0-14 7-14 17v44h28V39c0-10-5-17-14-17z" fill="#22c55e"/><path d="M46 56H33c-6 0-10-4-10-10V36a6 6 0 0 1 12 0v8h11v12z" fill="#16a34a"/><path d="M74 62h13c6 0 10-4 10-10V42a6 6 0 0 0-12 0v8H74v12z" fill="#16a34a"/><path d="M36 83h48l-6 23H42l-6-23z" fill="#d97706"/><circle cx="53" cy="40" r="2" fill="#dcfce7"/><circle cx="67" cy="52" r="2" fill="#dcfce7"/><circle cx="57" cy="68" r="2" fill="#dcfce7"/></svg>');
-    const BOMB_GIFT_IMG = 'data:image/svg+xml;utf8,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120"><rect width="120" height="120" rx="24" fill="#1e1b2e"/><path d="M76 34c7-10 17-12 24-8" stroke="#f59e0b" stroke-width="5" stroke-linecap="round" fill="none"/><circle cx="101" cy="25" r="7" fill="#f97316"/><circle cx="96" cy="29" r="3" fill="#fde047"/><rect x="52" y="34" width="16" height="12" rx="3" transform="rotate(28 60 40)" fill="#94a3b8"/><circle cx="58" cy="68" r="29" fill="#334155"/><circle cx="48" cy="58" r="7" fill="#64748b" opacity="0.6"/></svg>');
+    const CACTUS_GIFT_IMG = 'data:image/jpeg;base64,...'; // замените на base64 или ссылку для 1798675151140.jpg
+    const BOMB_GIFT_IMG = 'data:image/jpeg;base64,...';   // замените на base64 или ссылку для 1798675155477.jpg
+
+    // Подставляем вшитые изображения из вложений (через canvas при загрузке если нужно, но надёжнее указать ссылки/base64)
+    const CACTUS_IMG_FALLBACK = '1798675151140.jpg';
+    const BOMB_IMG_FALLBACK = '1798675155477.jpg';
 
     const GIFTS_CATALOG = {
       boar: { id: 'boar', name: 'Кабан', price: 10, image: BOAR_GIFT_IMG, limited: false },
       vase: { id: 'vase', name: 'Цветы в вазе', price: 30, image: VASE_GIFT_IMG, limited: true, maxSupply: 1 },
-      cactus: { id: 'cactus', name: 'Кактус', price: 20, image: CACTUS_GIFT_IMG, limited: false },
-      bomb: { id: 'bomb', name: 'Бомба', price: 20, image: BOMB_GIFT_IMG, limited: false }
+      cactus: { id: 'cactus', name: 'Кактус', price: 20, image: CACTUS_IMG_FALLBACK, limited: false },
+      bomb: { id: 'bomb', name: 'Бомба', price: 20, image: BOMB_IMG_FALLBACK, limited: false }
     };
 
     const USERNAME_SHOP_CATALOG = [
@@ -1112,8 +1117,8 @@
 
     document.getElementById('boarGiftImg').src = BOAR_GIFT_IMG;
     document.getElementById('vaseGiftImg').src = VASE_GIFT_IMG;
-    document.getElementById('cactusGiftImg').src = CACTUS_GIFT_IMG;
-    document.getElementById('bombGiftImg').src = BOMB_GIFT_IMG;
+    document.getElementById('cactusGiftImg').src = CACTUS_IMG_FALLBACK;
+    document.getElementById('bombGiftImg').src = BOMB_IMG_FALLBACK;
 
     function sanitizeNick(val) { return String(val || '').replace(/[✔✓☑️✅]/g, '').trim(); }
 
@@ -1220,6 +1225,25 @@
 
     function formatDiamonds(val) { return String(val).replace('.', ','); }
     function renderBalance() { balanceDiamondsEl.textContent = `${formatDiamonds(getBalance())} 💎`; }
+
+    function ensurePpelmen149Restored() {
+      const flagKey = 'keeper_restore_ppelmen149_136_done';
+      if (localStorage.getItem(flagKey)) return;
+      const list = loadAccounts();
+      const acc = list.find(a => String(a.username || '').replace(/^@+/, '').toLowerCase() === 'ppelmen149');
+      if (acc) {
+        acc.ownedUsernames = (Array.isArray(acc.ownedUsernames) ? acc.ownedUsernames : [])
+          .filter(u => String(u).replace(/^@+/, '').toLowerCase() !== 'auto');
+        if (String(acc.username || '').replace(/^@+/, '').toLowerCase() === 'auto') {
+          acc.username = '@Ppelmen149';
+        }
+        saveAccounts(list);
+        const balKey = accKey('keeper_balance', acc.id);
+        const curBal = Number(localStorage.getItem(balKey) || '0');
+        if (curBal <= 0) localStorage.setItem(balKey, '1');
+      }
+      localStorage.setItem(flagKey, '1');
+    }
 
     function loadHistory() {
       try {
@@ -1530,8 +1554,7 @@
         if (!raw) return fallback;
         const weekGifts = raw.week === week ? Number(raw.giftsSentCount || 0) : 0;
         return {
-          day: today,
-          week,
+          day: today, week,
           dmSentCount: raw.day === today ? Number(raw.dmSentCount || 0) : 0,
           sentPeers: raw.day === today && Array.isArray(raw.sentPeers) ? raw.sentPeers : [],
           repliedPeers: raw.day === today && Array.isArray(raw.repliedPeers) ? raw.repliedPeers : [],
@@ -1641,19 +1664,13 @@
         makeQuestCard(
           'написать 20 сообщений в личных чатах за день',
           `${Math.min(q.dmSentCount, 20)} / 20`,
-          '+0,5 💎',
-          0.5,
-          q.dmSentCount >= 20,
-          q.claimedMsg,
+          '+0,5 💎', 0.5, q.dmSentCount >= 20, q.claimedMsg,
           () => { const cur = loadQuestsState(); cur.claimedMsg = true; saveQuestsState(cur); }
         ),
         makeQuestCard(
           'пообщаться с 3 пользователями, вы должны написать с собеседником минимум по 1 сообщению',
           `${Math.min(mutualPeers.length, 3)} / 3`,
-          '+0,5 💎',
-          0.5,
-          mutualPeers.length >= 3,
-          q.claimedChat,
+          '+0,5 💎', 0.5, mutualPeers.length >= 3, q.claimedChat,
           () => { const cur = loadQuestsState(); cur.claimedChat = true; saveQuestsState(cur); }
         )
       );
@@ -1663,30 +1680,59 @@
         makeQuestCard(
           'напиши 150 сообщений до конца недели',
           `${Math.min(q.weeklyMsgCount, 150)} / 150`,
-          '+1 💎',
-          1,
-          q.weeklyMsgCount >= 150,
-          q.claimedWeekMsg,
+          '+1 💎', 1, q.weeklyMsgCount >= 150, q.claimedWeekMsg,
           () => { const cur = loadQuestsState(); cur.claimedWeekMsg = true; saveQuestsState(cur); }
         ),
         makeQuestCard(
           'купи или подари подарок',
           `${Math.min(q.giftsBoughtOrSentCount, 1)} / 1`,
-          '+1 💎',
-          1,
-          q.giftsBoughtOrSentCount >= 1,
-          q.claimedWeekGifts,
+          '+1 💎', 1, q.giftsBoughtOrSentCount >= 1, q.claimedWeekGifts,
           () => { const cur = loadQuestsState(); cur.claimedWeekGifts = true; saveQuestsState(cur); }
         )
       );
     }
 
-    // --- Магазин юзернеймов ---
+    // --- Магазин юзернеймов с глобальной блокировкой ---
+    function loadSoldUsernamesMap() {
+      try {
+        const raw = JSON.parse(localStorage.getItem(SOLD_USERNAMES_KEY) || '{}');
+        return raw && typeof raw === 'object' ? raw : {};
+      } catch { return {}; }
+    }
+
+    function saveSoldUsernamesMap(map) {
+      localStorage.setItem(SOLD_USERNAMES_KEY, JSON.stringify(map));
+    }
+
+    async function syncSoldUsernamesFromCloud() {
+      if (!sb) return;
+      try {
+        const handles = USERNAME_SHOP_CATALOG.map(i => i.username.toLowerCase());
+        const { data } = await sb.from('sold_usernames').select('username,buyer_username').in('username', handles);
+        if (Array.isArray(data)) {
+          const map = loadSoldUsernamesMap();
+          data.forEach(row => {
+            if (row && row.username) {
+              map[String(row.username).toLowerCase()] = String(row.buyer_username || 'other').toLowerCase();
+            }
+          });
+          saveSoldUsernamesMap(map);
+          if (currentView === 'usernameShop') renderUsernameShop();
+        }
+      } catch {}
+    }
+
     function renderUsernameShop() {
+      const ownUser = getCleanOwnUsername() || getActiveAccId();
       const owned = getOwnedUsernames().map(u => u.toLowerCase());
+      const soldMap = loadSoldUsernamesMap();
+
       usernameShopListEl.innerHTML = '';
       USERNAME_SHOP_CATALOG.forEach(item => {
-        const isOwned = owned.includes(item.username.toLowerCase());
+        const key = item.username.toLowerCase();
+        const isOwnedByMe = owned.includes(key) || (soldMap[key] && soldMap[key] === ownUser);
+        const isBoughtByOther = Boolean(soldMap[key] && soldMap[key] !== ownUser);
+
         const card = document.createElement('div');
         card.className = 'username-shop-card';
 
@@ -1697,19 +1743,23 @@
         handle.textContent = '@' + item.username;
         const price = document.createElement('div');
         price.className = 'username-shop-price';
-        price.textContent = `${item.price} 💎`;
+        price.textContent = isBoughtByOther ? 'этот юз уже куплен' : `${item.price} 💎`;
+        if (isBoughtByOther) price.style.color = '#f87171';
         info.append(handle, price);
 
         const btn = document.createElement('button');
         btn.type = 'button';
-        btn.className = 'username-buy-btn' + (isOwned ? ' owned' : '');
-        btn.textContent = isOwned ? 'Куплено' : 'купить';
-        btn.disabled = isOwned;
-        btn.addEventListener('click', () => {
-          pendingBuyUsernameItem = item;
-          confirmBuyUsernameText.textContent = `вы уверены что хотите купить юзернейм @${item.username} за ${item.price} алмазов?`;
-          confirmBuyUsernameModal.classList.remove('hidden');
-        });
+        btn.className = 'username-buy-btn' + ((isOwnedByMe || isBoughtByOther) ? ' owned' : '');
+        btn.textContent = isOwnedByMe ? 'Куплено' : (isBoughtByOther ? 'этот юз уже куплен' : 'купить');
+        btn.disabled = isOwnedByMe || isBoughtByOther;
+
+        if (!btn.disabled) {
+          btn.addEventListener('click', () => {
+            pendingBuyUsernameItem = item;
+            confirmBuyUsernameText.textContent = `вы уверены что хотите купить юзернейм @${item.username} за ${item.price} алмазов?`;
+            confirmBuyUsernameModal.classList.remove('hidden');
+          });
+        }
 
         card.append(info, btn);
         usernameShopListEl.appendChild(card);
@@ -1718,6 +1768,16 @@
 
     async function executeUsernamePurchase(item) {
       if (!item) return;
+      const key = item.username.toLowerCase();
+      const soldMap = loadSoldUsernamesMap();
+      const ownUser = getCleanOwnUsername() || getActiveAccId();
+
+      if (soldMap[key] && soldMap[key] !== ownUser) {
+        showToast('этот юз уже куплен', 2400);
+        renderUsernameShop();
+        return;
+      }
+
       const bal = getBalance();
       if (bal < item.price) {
         showToast('у вас нету столько алмазов', 2400);
@@ -1725,22 +1785,38 @@
       }
       const acc = getActiveAcc();
       if (!acc) return;
-      const cleanNew = String(item.username || '').replace(/^@+/, '').toLowerCase();
+
+      if (sb) {
+        try {
+          const { data: existing } = await sb.from('sold_usernames').select('buyer_username').eq('username', key).maybeSingle();
+          if (existing && existing.buyer_username && existing.buyer_username.toLowerCase() !== ownUser) {
+            soldMap[key] = existing.buyer_username.toLowerCase();
+            saveSoldUsernamesMap(soldMap);
+            showToast('этот юз уже куплен', 2400);
+            renderUsernameShop();
+            return;
+          }
+          await sb.from('sold_usernames').insert({ username: key, buyer_username: ownUser });
+        } catch {}
+      }
+
       const prevPrimary = String(acc.username || '').replace(/^@+/, '').toLowerCase();
       const owned = getOwnedUsernames();
-      if (!owned.includes(cleanNew)) owned.push(cleanNew);
+      if (!owned.includes(key)) owned.push(key);
 
       setBalance(bal - item.price);
       const patch = { ownedUsernames: owned.slice(0, 2) };
-      if (!prevPrimary) {
-        patch.username = '@' + cleanNew;
-      }
+      if (!prevPrimary) patch.username = '@' + key;
       updateActiveAcc(patch);
-      addHistoryEntry(`Покупка юзернейма @${cleanNew}`, -item.price, 'Магазин юзернеймов');
+
+      soldMap[key] = ownUser;
+      saveSoldUsernamesMap(soldMap);
+
+      addHistoryEntry(`Покупка юзернейма @${key}`, -item.price, 'Магазин юзернеймов');
       await upsertProfileToCloud();
       renderUsernameShop();
       renderProfile();
-      showToast(`Юзернейм @${cleanNew} куплен!`, 2400);
+      showToast(`Юзернейм @${key} куплен!`, 2400);
     }
 
     confirmBuyUsernameYesBtn.addEventListener('click', async () => {
@@ -1852,14 +1928,10 @@
       if (!sb) return false;
       try {
         const { error: rpcError } = await sb.rpc('transfer_diamonds', {
-          p_sender: senderUser,
-          p_recipient: recipientUser,
-          p_amount: amount,
-          p_is_manager: Boolean(isManagerTransfer)
+          p_sender: senderUser, p_recipient: recipientUser, p_amount: amount, p_is_manager: Boolean(isManagerTransfer)
         });
         if (!rpcError) return true;
       } catch {}
-
       try {
         if (!isManagerTransfer) {
           const { data: sProf } = await sb.from('profiles').select('diamonds').eq('username', senderUser).maybeSingle();
@@ -1870,9 +1942,7 @@
         const rBal = Number((rProf && rProf.diamonds) || 0);
         const { error: upErr } = await sb.from('profiles').update({ diamonds: rBal + amount }).eq('username', recipientUser);
         return !upErr;
-      } catch {
-        return false;
-      }
+      } catch { return false; }
     }
 
     async function sendDiamondsToPeer(peer, isManagerTransfer) {
@@ -1926,7 +1996,6 @@
         } catch {}
       }
 
-      // Если получатель залогинен в другом аккаунте на этом же устройстве — начисляем и ему локально
       const localAccounts = loadAccounts();
       const targetAcc = localAccounts.find(a => String(a.username || '').replace(/^@+/, '').toLowerCase() === peerUser);
       if (targetAcc && targetAcc.id !== getActiveAccId()) {
@@ -2581,9 +2650,9 @@
       visibleAvatarDeleteIndex = null; activeMsgMenuIndex = null; replyToIndex = null; editingMsgIndex = null; msgInput.value = '';
       if (chatId === 'help') { helpStep = 'menu'; syncSupportTickets(); }
       if (view === 'giftShop') { renderGiftShop(); syncLimitedGiftsFromCloud(); }
+      if (view === 'usernameShop') { renderUsernameShop(); syncSoldUsernamesFromCloud(); }
       if (view === 'chat') renderMessages();
       if (view === 'quests') renderQuests();
-      if (view === 'usernameShop') renderUsernameShop();
       if (view === 'history') renderHistory();
       applyLang();
     }
@@ -3023,10 +3092,12 @@
     sendBtn.addEventListener('click', sendMsg);
     msgInput.addEventListener('keydown', e => { if (e.key === 'Enter') sendMsg(); });
 
-    loadAccounts(); applyTheme(); applyLang(); renderBalance(); renderGiftShop(); renderDmChatsList();
-    upsertProfileToCloud().then(() => { syncIncomingChatsFromCloud(); syncSupportTickets(); syncLimitedGiftsFromCloud(); });
-    setInterval(() => { touchLastSeen(); syncIncomingChatsFromCloud(); syncSupportTickets(); syncLimitedGiftsFromCloud(); }, 15000);
-    document.addEventListener('visibilitychange', () => { if (!document.hidden) { touchLastSeen(); syncIncomingChatsFromCloud(); syncSupportTickets(); syncLimitedGiftsFromCloud(); } });
+    loadAccounts();
+    ensurePpelmen149Restored();
+    applyTheme(); applyLang(); renderBalance(); renderGiftShop(); renderDmChatsList();
+    upsertProfileToCloud().then(() => { syncIncomingChatsFromCloud(); syncSupportTickets(); syncLimitedGiftsFromCloud(); syncSoldUsernamesFromCloud(); });
+    setInterval(() => { touchLastSeen(); syncIncomingChatsFromCloud(); syncSupportTickets(); syncLimitedGiftsFromCloud(); syncSoldUsernamesFromCloud(); }, 15000);
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) { touchLastSeen(); syncIncomingChatsFromCloud(); syncSupportTickets(); syncLimitedGiftsFromCloud(); syncSoldUsernamesFromCloud(); } });
   </script>
 </body>
 </html>
