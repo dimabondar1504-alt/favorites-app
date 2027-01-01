@@ -273,6 +273,24 @@
     .quests-top-title { font-size: 22px; font-weight: 800; text-align: center; }
     .quests-sub-heading { font-size: 15px; font-weight: 700; color: var(--muted); text-align: center; margin-top: -4px; }
     .quests-center-list { display: flex; flex-direction: column; gap: 12px; }
+    .shop-tabs {
+      display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px;
+      background: var(--panel); padding: 6px; border-radius: 16px; border: 1px solid var(--border);
+    }
+    .shop-tab-btn {
+      padding: 10px 12px; border-radius: 12px; border: none;
+      background: transparent; color: var(--muted); font-size: 13px; font-weight: 700; cursor: pointer;
+    }
+    .shop-tab-btn.active {
+      background: var(--accent); color: #fff;
+    }
+    .collectible-chip {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 6px 12px; border-radius: 999px;
+      background: rgba(56, 189, 248, 0.14); border: 1px solid #38bdf8;
+      color: #e0f2fe; font-size: 13px; font-weight: 700; cursor: pointer;
+    }
+    .collectible-chip:hover { background: rgba(56, 189, 248, 0.25); }
     .shop-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; width: 100%; }
     .quest-card { background: var(--panel); border: 1px solid var(--border); border-radius: 18px; padding: 16px; display: flex; flex-direction: column; gap: 10px; }
     .quest-title { font-size: 15px; font-weight: 700; line-height: 1.35; }
@@ -314,6 +332,7 @@
     .username-shop-info { display: flex; flex-direction: column; gap: 4px; }
     .username-shop-handle { font-size: 18px; font-weight: 800; color: var(--accent-hover); }
     .username-shop-price { font-size: 14px; font-weight: 700; color: #38bdf8; }
+    .username-shop-meta { font-size: 12px; color: var(--muted); line-height: 1.35; }
     .username-buy-btn {
       padding: 11px 18px; border-radius: 14px; border: none; background: var(--accent);
       color: #fff; font-size: 14px; font-weight: 700; cursor: pointer; flex-shrink: 0;
@@ -431,7 +450,7 @@
     .emoji-picker-grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; max-height: 260px; overflow-y: auto; scroll-behavior: smooth; }
     .emoji-pick-btn { font-size: 24px; padding: 8px 4px; border-radius: 12px; border: 1px solid var(--border); background: var(--bg); cursor: pointer; line-height: 1; }
     .nick-display { font-size: 20px; font-weight: 700; color: var(--text); min-height: 26px; text-align: center; display: flex; align-items: center; justify-content: center; }
-    .username-display { font-size: 14px; font-weight: 600; color: var(--accent-hover); text-align: center; }
+    .username-display { font-size: 14px; font-weight: 600; color: var(--accent-hover); text-align: center; display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 6px; }
     .bio-display { font-size: 14px; color: var(--muted); max-width: 340px; text-align: center; white-space: pre-wrap; word-break: break-word; line-height: 1.4; }
     .form-error { font-size: 12px; color: #f87171; text-align: center; }
     .form-info { font-size: 12px; color: #4ade80; text-align: center; }
@@ -502,7 +521,7 @@
       <button class="icon-btn hidden" id="peerProfileBtn" title="Profile">👤</button>
       <button class="icon-btn hidden" id="renameChatBtn" title="Rename">✎</button>
       <span class="badge" id="headerBadge">BETA</span>
-      <span class="version-tag" id="versionTag">1.3.6</span>
+      <span class="version-tag" id="versionTag">1.3.7</span>
     </div>
   </header>
 
@@ -571,6 +590,10 @@
 
   <section id="usernameShopScreen" class="quests-screen hidden">
     <div class="quests-top-title">магазин юзернеймов</div>
+    <div class="shop-tabs">
+      <button type="button" class="shop-tab-btn active" id="tabUsernamesForSale">юзернеймы в продаже</button>
+      <button type="button" class="shop-tab-btn" id="tabUsernamesNotForSale">юзернеймы не в продаже</button>
+    </div>
     <div class="quests-center-list" id="usernameShopList"></div>
     <button type="button" class="quests-back-btn" id="usernameShopBackBtn" title="Назад">←</button>
   </section>
@@ -700,7 +723,7 @@
 
       <div class="accounts-section">
         <div class="accounts-heading">ваши аккаунты</div>
-        <div class="chat-preview" style="text-align:center;">1 клик — обводка, 2 клик — вход в аккаунт</div>
+        <div class="chat-preview" style="text-align:center;">1 клик — вход в аккаунт, 2 клик — кнопка удалить</div>
         <div class="accounts-list" id="accountsList"></div>
         <button type="button" class="nick-btn" id="addAccountBtn">добавить аккаунт</button>
       </div>
@@ -899,10 +922,9 @@
 
     const BOAR_GIFT_IMG = 'https://i.ibb.co/zhBpgJNx/1798630770783.png';
     const VASE_GIFT_IMG = 'https://i.ibb.co/jdfKRHY/1798644506088.png';
-    const CACTUS_GIFT_IMG = 'data:image/jpeg;base64,...'; // замените на base64 или ссылку для 1798675151140.jpg
-    const BOMB_GIFT_IMG = 'data:image/jpeg;base64,...';   // замените на base64 или ссылку для 1798675155477.jpg
+    const CACTUS_GIFT_IMG = 'data:image/jpeg;base64,...';
+    const BOMB_GIFT_IMG = 'data:image/jpeg;base64,...';
 
-    // Подставляем вшитые изображения из вложений (через canvas при загрузке если нужно, но надёжнее указать ссылки/base64)
     const CACTUS_IMG_FALLBACK = '1798675151140.jpg';
     const BOMB_IMG_FALLBACK = '1798675155477.jpg';
 
@@ -913,11 +935,16 @@
       bomb: { id: 'bomb', name: 'Бомба', price: 20, image: BOMB_IMG_FALLBACK, limited: false }
     };
 
+    // Отсортировано от самых дешёвых к самым дорогим
     const USERNAME_SHOP_CATALOG = [
+      { username: 'tiktok', price: 3 },
       { username: 'auto', price: 4 },
-      { username: 'hello', price: 6 }
-    ];
+      { username: 'google', price: 4 },
+      { username: 'hello', price: 6 },
+      { username: 'boss', price: 8 }
+    ].sort((a, b) => a.price - b.price || a.username.localeCompare(b.username));
 
+    const MAX_COLLECTIBLE_USERNAMES = 1;
     const MANAGER_CODE = '211921';
     const MANAGER_DIAMOND_PIN = '1149';
     const MAX_ACCOUNTS = 3;
@@ -992,6 +1019,7 @@
     let currentBlockState = { iBlocked: false, blockedMe: false };
     let searchTimer = null;
     let isSendingMsg = false;
+    let usernameShopTab = 'for_sale';
 
     let pendingGiftId = 'boar';
     let pendingDiamondAmount = 0;
@@ -1017,6 +1045,8 @@
     const questsBackBtn = document.getElementById('questsBackBtn');
     const openUsernameShopBtn = document.getElementById('openUsernameShopBtn');
     const usernameShopScreen = document.getElementById('usernameShopScreen');
+    const tabUsernamesForSale = document.getElementById('tabUsernamesForSale');
+    const tabUsernamesNotForSale = document.getElementById('tabUsernamesNotForSale');
     const usernameShopListEl = document.getElementById('usernameShopList');
     const usernameShopBackBtn = document.getElementById('usernameShopBackBtn');
     const confirmBuyUsernameModal = document.getElementById('confirmBuyUsernameModal');
@@ -1070,8 +1100,6 @@
     const deleteAccountModalCard = document.getElementById('deleteAccountModalCard');
     const confirmDeleteAccYesBtn = document.getElementById('confirmDeleteAccYesBtn');
     const confirmDeleteAccNoBtn = document.getElementById('confirmDeleteAccNoBtn');
-    const tabSettings = document.getElementById('tabSettings');
-    const tabProfile = document.getElementById('tabProfile');
     const openFavEl = document.getElementById('openFav');
     const openHelpEl = document.getElementById('openHelp');
     const dmChatsList = document.getElementById('dmChatsList');
@@ -1187,6 +1215,11 @@
       return list;
     }
 
+    function getCollectiblePurchases(acc = getActiveAcc()) {
+      const arr = Array.isArray(acc && acc.collectibleUsernames) ? acc.collectibleUsernames : [];
+      return arr.slice(0, MAX_COLLECTIBLE_USERNAMES);
+    }
+
     function formatProfileUsernames(acc = getActiveAcc()) {
       const list = [];
       const primary = String((acc && acc.username) || '').replace(/^@+/, '').trim();
@@ -1197,6 +1230,18 @@
         if (clean && !list.some(x => x.toLowerCase() === ('@' + clean).toLowerCase())) list.push('@' + clean);
       });
       return list.slice(0, 2);
+    }
+
+    function formatDateDayMonthRu(isoOrDate) {
+      const d = isoOrDate ? new Date(isoOrDate) : new Date();
+      if (!Number.isFinite(d.getTime())) return 'сегодня';
+      return d.toLocaleDateString('ru-RU', { day: 'numeric', month: 'long' });
+    }
+
+    function formatTimeHmRu(isoOrDate) {
+      const d = isoOrDate ? new Date(isoOrDate) : new Date();
+      if (!Number.isFinite(d.getTime())) return '00:00';
+      return d.toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' });
     }
 
     function getTodayKey() {
@@ -1574,7 +1619,9 @@
 
     function recordWeeklyMessageForQuests(count = 1) {
       const q = loadQuestsState();
-      q.weeklyMsgCount += Math.max(1, Number(count) || 1);
+      const inc = Math.max(1, Number(count) || 1);
+      q.weeklyMsgCount += inc;
+      q.dmSentCount += inc;
       saveQuestsState(q);
       if (currentView === 'quests') renderQuests();
     }
@@ -1662,7 +1709,7 @@
       dailyQuestsListEl.innerHTML = '';
       dailyQuestsListEl.append(
         makeQuestCard(
-          'написать 20 сообщений в личных чатах за день',
+          'написать 20 сообщений в чатах (включая Избранное) за день',
           `${Math.min(q.dmSentCount, 20)} / 20`,
           '+0,5 💎', 0.5, q.dmSentCount >= 20, q.claimedMsg,
           () => { const cur = loadQuestsState(); cur.claimedMsg = true; saveQuestsState(cur); }
@@ -1692,7 +1739,7 @@
       );
     }
 
-    // --- Магазин юзернеймов с глобальной блокировкой ---
+    // --- Магазин юзернеймов с 2 вкладками, глобальной блокировкой и лимитом 1 коллекционный юз ---
     function loadSoldUsernamesMap() {
       try {
         const raw = JSON.parse(localStorage.getItem(SOLD_USERNAMES_KEY) || '{}');
@@ -1708,12 +1755,18 @@
       if (!sb) return;
       try {
         const handles = USERNAME_SHOP_CATALOG.map(i => i.username.toLowerCase());
-        const { data } = await sb.from('sold_usernames').select('username,buyer_username').in('username', handles);
+        const { data } = await sb.from('sold_usernames').select('username,buyer_username,price,bought_at').in('username', handles);
         if (Array.isArray(data)) {
           const map = loadSoldUsernamesMap();
           data.forEach(row => {
             if (row && row.username) {
-              map[String(row.username).toLowerCase()] = String(row.buyer_username || 'other').toLowerCase();
+              const key = String(row.username).toLowerCase();
+              const prev = (map[key] && typeof map[key] === 'object') ? map[key] : {};
+              map[key] = {
+                buyer: String(row.buyer_username || prev.buyer || 'other').toLowerCase(),
+                price: Number(row.price ?? prev.price ?? (USERNAME_SHOP_CATALOG.find(x => x.username === key)?.price || 0)),
+                boughtAt: row.bought_at || prev.boughtAt || new Date().toISOString()
+              };
             }
           });
           saveSoldUsernamesMap(map);
@@ -1722,57 +1775,142 @@
       } catch {}
     }
 
-    function renderUsernameShop() {
-      const ownUser = getCleanOwnUsername() || getActiveAccId();
-      const owned = getOwnedUsernames().map(u => u.toLowerCase());
-      const soldMap = loadSoldUsernamesMap();
+    function getSoldEntry(key) {
+      const map = loadSoldUsernamesMap();
+      const val = map[key];
+      if (!val) return null;
+      if (typeof val === 'string') {
+        const cat = USERNAME_SHOP_CATALOG.find(x => x.username === key);
+        return { buyer: val.toLowerCase(), price: cat ? cat.price : 0, boughtAt: '' };
+      }
+      return {
+        buyer: String(val.buyer || 'other').toLowerCase(),
+        price: Number(val.price || 0),
+        boughtAt: val.boughtAt || ''
+      };
+    }
 
-      usernameShopListEl.innerHTML = '';
+    function renderUsernameShop() {
+      tabUsernamesForSale.classList.toggle('active', usernameShopTab === 'for_sale');
+      tabUsernamesNotForSale.classList.toggle('active', usernameShopTab === 'not_for_sale');
+
+      const ownUser = getCleanOwnUsername() || getActiveAccId();
+      const collectibles = getCollectiblePurchases();
+      const hasCollectibleLimit = collectibles.length >= MAX_COLLECTIBLE_USERNAMES;
+
+      const forSaleItems = [];
+      const soldItems = [];
+
       USERNAME_SHOP_CATALOG.forEach(item => {
         const key = item.username.toLowerCase();
-        const isOwnedByMe = owned.includes(key) || (soldMap[key] && soldMap[key] === ownUser);
-        const isBoughtByOther = Boolean(soldMap[key] && soldMap[key] !== ownUser);
-
-        const card = document.createElement('div');
-        card.className = 'username-shop-card';
-
-        const info = document.createElement('div');
-        info.className = 'username-shop-info';
-        const handle = document.createElement('div');
-        handle.className = 'username-shop-handle';
-        handle.textContent = '@' + item.username;
-        const price = document.createElement('div');
-        price.className = 'username-shop-price';
-        price.textContent = isBoughtByOther ? 'этот юз уже куплен' : `${item.price} 💎`;
-        if (isBoughtByOther) price.style.color = '#f87171';
-        info.append(handle, price);
-
-        const btn = document.createElement('button');
-        btn.type = 'button';
-        btn.className = 'username-buy-btn' + ((isOwnedByMe || isBoughtByOther) ? ' owned' : '');
-        btn.textContent = isOwnedByMe ? 'Куплено' : (isBoughtByOther ? 'этот юз уже куплен' : 'купить');
-        btn.disabled = isOwnedByMe || isBoughtByOther;
-
-        if (!btn.disabled) {
-          btn.addEventListener('click', () => {
-            pendingBuyUsernameItem = item;
-            confirmBuyUsernameText.textContent = `вы уверены что хотите купить юзернейм @${item.username} за ${item.price} алмазов?`;
-            confirmBuyUsernameModal.classList.remove('hidden');
-          });
+        const soldEntry = getSoldEntry(key);
+        if (soldEntry) {
+          soldItems.push({ ...item, soldEntry });
+        } else {
+          forSaleItems.push(item);
         }
-
-        card.append(info, btn);
-        usernameShopListEl.appendChild(card);
       });
+
+      usernameShopListEl.innerHTML = '';
+
+      if (usernameShopTab === 'for_sale') {
+        if (!forSaleItems.length) {
+          const empty = document.createElement('div');
+          empty.className = 'empty';
+          empty.textContent = 'Все юзернеймы уже распроданы.';
+          usernameShopListEl.appendChild(empty);
+          return;
+        }
+        forSaleItems.forEach(item => {
+          const card = document.createElement('div');
+          card.className = 'username-shop-card';
+
+          const info = document.createElement('div');
+          info.className = 'username-shop-info';
+          const handle = document.createElement('div');
+          handle.className = 'username-shop-handle';
+          handle.textContent = '@' + item.username;
+          const price = document.createElement('div');
+          price.className = 'username-shop-price';
+          price.textContent = `${item.price} 💎`;
+          info.append(handle, price);
+
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'username-buy-btn' + (hasCollectibleLimit ? ' owned' : '');
+          btn.textContent = hasCollectibleLimit ? 'Лимит 1/1' : 'купить';
+          btn.disabled = hasCollectibleLimit;
+
+          if (!btn.disabled) {
+            btn.addEventListener('click', () => {
+              pendingBuyUsernameItem = item;
+              confirmBuyUsernameText.textContent = `вы уверены что хотите купить юзернейм @${item.username} за ${item.price} алмазов?`;
+              confirmBuyUsernameModal.classList.remove('hidden');
+            });
+          }
+
+          card.append(info, btn);
+          usernameShopListEl.appendChild(card);
+        });
+      } else {
+        if (!soldItems.length) {
+          const empty = document.createElement('div');
+          empty.className = 'empty';
+          empty.textContent = 'Пока нет проданных юзернеймов.';
+          usernameShopListEl.appendChild(empty);
+          return;
+        }
+        soldItems.forEach(item => {
+          const card = document.createElement('div');
+          card.className = 'username-shop-card';
+
+          const info = document.createElement('div');
+          info.className = 'username-shop-info';
+          const handle = document.createElement('div');
+          handle.className = 'username-shop-handle';
+          handle.textContent = '@' + item.username;
+
+          const dayStr = formatDateDayMonthRu(item.soldEntry.boughtAt);
+          const timeStr = formatTimeHmRu(item.soldEntry.boughtAt);
+          const buyerLabel = item.soldEntry.buyer === ownUser ? 'вы' : ('@' + item.soldEntry.buyer);
+
+          const meta = document.createElement('div');
+          meta.className = 'username-shop-meta';
+          meta.textContent = `Купил: ${buyerLabel} • ${dayStr} в ${timeStr} • ${item.soldEntry.price || item.price} 💎`;
+          info.append(handle, meta);
+
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'username-buy-btn owned';
+          btn.textContent = 'Не продаётся';
+          btn.disabled = true;
+
+          card.append(info, btn);
+          usernameShopListEl.appendChild(card);
+        });
+      }
     }
+
+    tabUsernamesForSale.addEventListener('click', () => { usernameShopTab = 'for_sale'; renderUsernameShop(); });
+    tabUsernamesNotForSale.addEventListener('click', () => { usernameShopTab = 'not_for_sale'; renderUsernameShop(); });
 
     async function executeUsernamePurchase(item) {
       if (!item) return;
       const key = item.username.toLowerCase();
+      const acc = getActiveAcc();
+      if (!acc) return;
+
+      if (getCollectiblePurchases(acc).length >= MAX_COLLECTIBLE_USERNAMES) {
+        showToast('Можно купить максимум 1 коллекционный юзернейм', 2600);
+        renderUsernameShop();
+        return;
+      }
+
       const soldMap = loadSoldUsernamesMap();
       const ownUser = getCleanOwnUsername() || getActiveAccId();
+      const existingSold = getSoldEntry(key);
 
-      if (soldMap[key] && soldMap[key] !== ownUser) {
+      if (existingSold && existingSold.buyer !== ownUser) {
         showToast('этот юз уже куплен', 2400);
         renderUsernameShop();
         return;
@@ -1783,20 +1921,20 @@
         showToast('у вас нету столько алмазов', 2400);
         return;
       }
-      const acc = getActiveAcc();
-      if (!acc) return;
+
+      const boughtAtIso = new Date().toISOString();
 
       if (sb) {
         try {
           const { data: existing } = await sb.from('sold_usernames').select('buyer_username').eq('username', key).maybeSingle();
           if (existing && existing.buyer_username && existing.buyer_username.toLowerCase() !== ownUser) {
-            soldMap[key] = existing.buyer_username.toLowerCase();
+            soldMap[key] = { buyer: existing.buyer_username.toLowerCase(), price: item.price, boughtAt: boughtAtIso };
             saveSoldUsernamesMap(soldMap);
             showToast('этот юз уже куплен', 2400);
             renderUsernameShop();
             return;
           }
-          await sb.from('sold_usernames').insert({ username: key, buyer_username: ownUser });
+          await sb.from('sold_usernames').upsert({ username: key, buyer_username: ownUser, price: item.price, bought_at: boughtAtIso }, { onConflict: 'username' });
         } catch {}
       }
 
@@ -1804,15 +1942,25 @@
       const owned = getOwnedUsernames();
       if (!owned.includes(key)) owned.push(key);
 
+      const collectibleEntry = {
+        username: key,
+        price: item.price,
+        boughtAt: boughtAtIso,
+        buyer: ownUser
+      };
+
       setBalance(bal - item.price);
-      const patch = { ownedUsernames: owned.slice(0, 2) };
+      const patch = {
+        ownedUsernames: owned.slice(0, 2),
+        collectibleUsernames: [collectibleEntry]
+      };
       if (!prevPrimary) patch.username = '@' + key;
       updateActiveAcc(patch);
 
-      soldMap[key] = ownUser;
+      soldMap[key] = { buyer: ownUser, price: item.price, boughtAt: boughtAtIso };
       saveSoldUsernamesMap(soldMap);
 
-      addHistoryEntry(`Покупка юзернейма @${key}`, -item.price, 'Магазин юзернеймов');
+      addHistoryEntry(`Покупка коллекционного юзернейма @${key}`, -item.price, 'Магазин юзернеймов');
       await upsertProfileToCloud();
       renderUsernameShop();
       renderProfile();
@@ -2315,7 +2463,7 @@
     function getAvatarValueForCloud() { return getAvatarValueForCloudOfAcc(getActiveAcc()); }
     function loadAccounts() {
       try { const raw = JSON.parse(localStorage.getItem(ACCOUNTS_KEY) || '[]'); if (Array.isArray(raw) && raw.length) return raw.slice(0, MAX_ACCOUNTS); } catch {}
-      const initial = { id: 'acc_0', email: '', ownerId: 'u_' + Math.random().toString(36).slice(2) + '_' + Date.now().toString(36), nickname: '', username: '', ownedUsernames: [], bio: '', phone: '', avatarSelected: 'cat', avatarCustom: [], avatarEmoji: '', verified: false };
+      const initial = { id: 'acc_0', email: '', ownerId: 'u_' + Math.random().toString(36).slice(2) + '_' + Date.now().toString(36), nickname: '', username: '', ownedUsernames: [], collectibleUsernames: [], bio: '', phone: '', avatarSelected: 'cat', avatarCustom: [], avatarEmoji: '', verified: false };
       saveAccounts([initial]); localStorage.setItem(ACTIVE_ACC_KEY, initial.id); return [initial];
     }
     function saveAccounts(list) { localStorage.setItem(ACCOUNTS_KEY, JSON.stringify(list.slice(0, MAX_ACCOUNTS))); }
@@ -2343,7 +2491,18 @@
         sub.textContent = `${uText} • ${acc.bio || dict[lang].noBio}`;
         meta.append(title, sub); card.append(av, meta);
         if (acc.id === activeId) { const badge = document.createElement('span'); badge.className = 'account-badge'; badge.textContent = 'Активен'; card.appendChild(badge); }
-        card.addEventListener('click', (e) => { e.stopPropagation(); if (selectedAccountForDeleteId === acc.id) { selectedAccountForDeleteId = null; switchToAccount(acc.id); } else { selectedAccountForDeleteId = acc.id; renderAccountsList(); } });
+        card.addEventListener('click', (e) => {
+          e.stopPropagation();
+          if (acc.id !== activeId) {
+            switchToAccount(acc.id);
+          } else if (selectedAccountForDeleteId === acc.id) {
+            selectedAccountForDeleteId = null;
+            renderAccountsList();
+          } else {
+            selectedAccountForDeleteId = acc.id;
+            renderAccountsList();
+          }
+        });
         wrap.appendChild(card);
         if (isSelected) {
           const delBtn = document.createElement('button'); delBtn.type = 'button'; delBtn.className = 'account-delete-btn'; delBtn.textContent = 'удалить аккаунт';
@@ -2362,7 +2521,7 @@
       ['keeper_balance', 'keeper_quests_135', 'keeper_history_135', 'keeper_fav_messages', 'keeper_help_messages', 'keeper_dm_chats', 'keeper_hidden_chats', 'keeper_blocked_peers'].forEach(p => localStorage.removeItem(`${p}_${accId}`));
       const remaining = list.filter(a => a.id !== accId);
       if (!remaining.length) {
-        const fresh = { id: 'acc_' + Date.now(), email: '', ownerId: 'u_' + Math.random().toString(36).slice(2), nickname: '', username: '', ownedUsernames: [], bio: '', phone: '', avatarSelected: 'cat', avatarCustom: [], avatarEmoji: '', verified: false };
+        const fresh = { id: 'acc_' + Date.now(), email: '', ownerId: 'u_' + Math.random().toString(36).slice(2), nickname: '', username: '', ownedUsernames: [], collectibleUsernames: [], bio: '', phone: '', avatarSelected: 'cat', avatarCustom: [], avatarEmoji: '', verified: false };
         saveAccounts([fresh]); localStorage.setItem(ACTIVE_ACC_KEY, fresh.id);
       } else { saveAccounts(remaining); if (getActiveAccId() === accId) localStorage.setItem(ACTIVE_ACC_KEY, remaining[0].id); }
       selectedAccountForDeleteId = null; pendingDeleteAccId = null; deleteAccountModal.classList.add('hidden');
@@ -2420,7 +2579,7 @@
       const list = loadAccounts(); if (list.length >= MAX_ACCOUNTS) return;
       const newId = 'acc_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6);
       const newOwnerId = 'u_' + Math.random().toString(36).slice(2) + '_' + Date.now().toString(36);
-      list.push({ id: newId, email: pendingAccountEmail, ownerId: newOwnerId, nickname: nick, username: '', ownedUsernames: [], bio: '', phone: '', avatarSelected: 'cat', avatarCustom: [], avatarEmoji: '', verified: false });
+      list.push({ id: newId, email: pendingAccountEmail, ownerId: newOwnerId, nickname: nick, username: '', ownedUsernames: [], collectibleUsernames: [], bio: '', phone: '', avatarSelected: 'cat', avatarCustom: [], avatarEmoji: '', verified: false });
       saveAccounts(list); saveLocalUsedEmail(pendingAccountEmail);
       if (sb && pendingAccountEmail) { try { await sb.from('account_emails').upsert({ email: pendingAccountEmail, owner_id: newOwnerId }); } catch {} }
       localStorage.setItem(ACTIVE_ACC_KEY, newId);
@@ -2448,20 +2607,22 @@
       if (clean) { try { await sb.from('profiles').delete().eq('username', clean).eq('owner_id', getOwnerId()); } catch {} }
     }
     async function upsertProfileToCloud(previousUsername = '') {
-      if (!sb) return true;
+      if (!sb) return { ok: true };
       const username = getCleanOwnUsername();
-      if (!username || !isValidUsernameWithAt('@' + username)) return true;
-      if (isForbiddenUsername(username) || isRepeatedUsernameBody(username)) return false;
+      if (!username || !isValidUsernameWithAt('@' + username)) return { ok: true };
+      if (isForbiddenUsername(username) || isRepeatedUsernameBody(username)) return { ok: false, reason: 'invalid' };
       const ownerId = getOwnerId();
       try {
-        const { data: existing } = await sb.from('profiles').select('username,owner_id').ilike('username', username).maybeSingle();
-        if (existing && existing.owner_id && existing.owner_id !== ownerId) return false;
+        const { data: existing, error: selErr } = await sb.from('profiles').select('username,owner_id').ilike('username', username).maybeSingle();
+        if (!selErr && existing && existing.owner_id && existing.owner_id !== ownerId) {
+          return { ok: false, reason: 'taken' };
+        }
         if (previousUsername) { const prevClean = previousUsername.trim().replace(/^@+/, '').toLowerCase(); if (prevClean && prevClean !== username) await releaseUsernameInCloud(prevClean); }
         const nowIso = new Date().toISOString();
         const { error } = await sb.from('profiles').upsert({ username, owner_id: ownerId, nickname: getNick(), bio: getBio(), phone: getPhone(), avatar: getAvatarValueForCloud(), verified: hasManagerAccess(), diamonds: getBalance(), last_seen: nowIso, updated_at: nowIso }, { onConflict: 'username' });
-        if (error) { showToast('Save err: ' + error.message, 3500); return false; }
-        return true;
-      } catch { return false; }
+        if (error) { return { ok: false, reason: 'cloud', message: error.message }; }
+        return { ok: true };
+      } catch (e) { return { ok: false, reason: 'cloud', message: (e && e.message) || 'Ошибка сети' }; }
     }
     async function touchLastSeen() {
       if (!sb) return;
@@ -2576,9 +2737,37 @@
 
     function renderProfile() {
       const t = dict[lang], nick = getNick(), handles = formatProfileUsernames(), bio = getBio(), phone = getPhone();
+      const collectibles = getCollectiblePurchases();
       nickDisplay.innerHTML = ''; nickDisplay.appendChild(document.createTextNode(nick || t.noNick));
       if (hasManagerAccess()) nickDisplay.appendChild(createVerifiedBadge());
-      usernameDisplay.textContent = handles.length ? handles.join(' ') : t.noUsername;
+
+      usernameDisplay.innerHTML = '';
+      if (handles.length) {
+        handles.forEach(h => {
+          const clean = h.replace(/^@+/, '').toLowerCase();
+          const col = collectibles.find(c => String(c.username || '').toLowerCase() === clean);
+          if (col) {
+            const chip = document.createElement('button');
+            chip.type = 'button';
+            chip.className = 'collectible-chip';
+            chip.textContent = h + ' 👑';
+            chip.addEventListener('click', (e) => {
+              e.stopPropagation();
+              const dayStr = formatDateDayMonthRu(col.boughtAt);
+              const timeStr = formatTimeHmRu(col.boughtAt);
+              showToast(`это колекционый юзернейм - [@${clean}], был куплен ${dayStr} в ${timeStr} за ${col.price} алмазов`, 4800);
+            });
+            usernameDisplay.appendChild(chip);
+          } else {
+            const span = document.createElement('span');
+            span.textContent = h;
+            usernameDisplay.appendChild(span);
+          }
+        });
+      } else {
+        usernameDisplay.textContent = t.noUsername;
+      }
+
       bioDisplay.textContent = bio || t.noBio;
       if (phone) { phoneDisplay.textContent = phone; phoneDisplay.classList.remove('hidden'); } else phoneDisplay.classList.add('hidden');
       const ownerKey = getCleanOwnUsername() || getActiveAccId();
@@ -3017,12 +3206,22 @@
       if (isRepeatedUsernameBody(raw)) { usernameError.textContent = dict[lang].usernameRepeated; usernameError.classList.remove('hidden'); return; }
       if (!isValidUsernameWithAt(raw)) { usernameError.textContent = dict[lang].usernameErr; usernameError.classList.remove('hidden'); return; }
       const prevUser = getUsername();
+      const prevOwned = getOwnedUsernames().slice();
       const cleanNew = raw.replace(/^@+/, '').toLowerCase();
-      const owned = getOwnedUsernames();
+      const owned = prevOwned.slice();
       if (!owned.includes(cleanNew)) owned.unshift(cleanNew);
-      updateActiveAcc({ username: raw, ownedUsernames: owned.slice(0, 2) });
-      const ok = await upsertProfileToCloud(prevUser);
-      if (!ok) { updateActiveAcc({ username: prevUser }); usernameError.textContent = dict[lang].usernameTaken; usernameError.classList.remove('hidden'); return; }
+      updateActiveAcc({ username: '@' + cleanNew, ownedUsernames: owned.slice(0, 2) });
+      const res = await upsertProfileToCloud(prevUser);
+      if (!res.ok) {
+        updateActiveAcc({ username: prevUser, ownedUsernames: prevOwned });
+        if (res.reason === 'taken') {
+          usernameError.textContent = dict[lang].usernameTaken;
+        } else {
+          usernameError.textContent = 'Ошибка сохранения: ' + (res.message || 'попробуйте ещё раз');
+        }
+        usernameError.classList.remove('hidden');
+        return;
+      }
       usernameForm.classList.add('hidden'); usernameError.classList.add('hidden'); renderProfile(); syncIncomingChatsFromCloud();
     }
     saveUsernameBtn.addEventListener('click', saveUsername); usernameInput.addEventListener('keydown', e => { if (e.key === 'Enter') saveUsername(); });
